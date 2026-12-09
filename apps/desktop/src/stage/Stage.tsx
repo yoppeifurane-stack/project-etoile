@@ -4,6 +4,7 @@
  * hides the rest; the old dashboard and the other screens are reached from the commands.
  * @see docs/06_ui_ux.md §4.0
  */
+import { RivalAce } from '../match/RivalAce.tsx';
 import { homeBackground, useHomeCollab } from '../home/background.ts';
 import { useRecentPicture } from '../home/recent.ts';
 import { playVoice } from '../audio/voice.ts';
@@ -595,6 +596,7 @@ export function Stage({
           {who && <NameTag name={who.name} {...(who.jersey !== undefined ? { jersey: who.jersey } : {})} />}
           <SpeechBubble more={false}>
             <p>{greeting}</p>
+            {data.character?.rival && <RivalAce ace={data.character.rival} size={36} />}
           </SpeechBubble>
           {data.lockedScene && (
             <button type="button" className="locked-scene" disabled={busy} onClick={press(() => onUnlock?.(data.lockedScene!.id))}>

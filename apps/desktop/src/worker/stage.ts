@@ -3,6 +3,7 @@
  * the background and the sound are asked by), who stands on it, and the notices beside it.
  * @see docs/06_ui_ux.md §4.0
  */
+import { rivalAceOf } from './rival.ts';
 import { shortTalksLeft } from './shortTalk.ts';
 import { tailwindView } from './tailwind.ts';
 import { pressView } from './press.ts';
@@ -240,6 +241,8 @@ export async function stageData(db: SqlExecutor): Promise<StageData> {
     const speaker = { key: who, personality: def?.personality ?? String(rel?.['personality'] ?? 'LEADER'), level, dating: rel?.['dating'] !== null && rel?.['dating'] !== undefined, romance: settings.romance, fanService: settings.fanService };
     // The night before a game she speaks of it (T20-01, matchday_lines.json), else her home line.
     const [opp] = calendar.game && !calendar.game.played && isGameEve(calendar.kind, calendar.slot) ? await db.query('SELECT nickname FROM teams WHERE abbr = ?', [calendar.game.opponent]) : [];
+    // The opponent's ace by face inside the line the night before (T22-03).
+    const rival = opp && !after && calendar.game ? await rivalAceOf(db, calendar.game.opponent) : undefined;
     const line = after
       ? afterGameLine(content().matchdayLines, who, speaker.personality, after.result, after.opponent, calendar.date)
       : opp
@@ -251,6 +254,7 @@ export async function stageData(db: SqlExecutor): Promise<StageData> {
         level,
         points: Number(rel?.['points'] ?? 0),
         ...(line ? { line } : {}),
+        ...(rival ? { rival } : {}),
         playerId,
         name: def?.nicknameJa ?? `${bio.firstName} ${bio.lastName}`,
         portrait: { seed: bio.portraitSeed, appearance: bio.appearance },

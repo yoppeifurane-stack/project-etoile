@@ -103,6 +103,8 @@ export function RaceFx({
   }, [moment.key]);
   const star = moment.star;
   const starFace = star ? faces[star.playerId] : undefined;
+  // The opponent's ace (T22-03) in her own club's colors.
+  const starClub = star?.rival ? clubs[userSide === 'HOME' ? 'AWAY' : 'HOME'] : clubs[userSide];
   const club = clubs[moment.side];
   const a = moment.ability;
   const face = a ? faces[a.playerId] : undefined;
@@ -114,8 +116,14 @@ export function RaceFx({
         </div>
       )}
       {star && starOn && (
-        <div className="star-cutin" style={{ ['--club' as string]: clubs[userSide].colors.primary, ['--cutin-ms' as string]: `${cutInMs()}ms` }} role="img" aria-label={t('match.starCutin', { player: star.name })}>
-          {starFace && <PlayerPicture p={starFace} slot="CARD" club={clubs[userSide]} size={120} label={star.name} />}
+        <div
+          className={`star-cutin${star.rival ? ' rival' : ''}`}
+          style={{ ['--club' as string]: starClub.colors.primary, ['--cutin-ms' as string]: `${cutInMs()}ms` }}
+          role="img"
+          aria-label={t(star.rival ? 'match.rivalCutin' : 'match.starCutin', { player: star.name })}
+        >
+          {starFace && <PlayerPicture p={starFace} slot="CARD" club={starClub} size={120} label={star.name} />}
+          {star.rival && <span className="star-cutin-tag">{t('rival.ace')}</span>}
           <span className="star-cutin-name">{star.name}</span>
         </div>
       )}

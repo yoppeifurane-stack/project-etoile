@@ -408,6 +408,15 @@ describe('the locked scene (T15-03, ADR-021)', () => {
   });
 });
 
+describe('the rival ace the night before (T22-03)', () => {
+  it('her face, 「相手のエース」 and her name inside the line', () => {
+    const ace = { id: 'luana', playerId: 'P40', name: 'ルアナ', position: 'S', club: { abbr: 'DAL', name: 'Dallas', colors: { primary: '#123456', secondary: '#fff' } }, portrait: { seed: 9, appearance } };
+    show({ ...base, character: { ...base.character!, line: '明日はダラス戦ですね。', rival: ace } });
+    const bubble = screen.getByText('明日はダラス戦ですね。').parentElement!;
+    expect(bubble.querySelector('.rival-ace')!.textContent).toBe('相手のエースルアナDAL・S');
+  });
+});
+
 describe('the home as a model screen (T18-03)', () => {
   const primaries = () => [...document.querySelectorAll('[data-primary]')];
   it("one primary button, the recommendation; 「次の予定へ」 a secondary beside it; her own line", () => {

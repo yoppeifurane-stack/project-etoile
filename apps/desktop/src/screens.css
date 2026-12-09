@@ -4178,3 +4178,31 @@
   object-fit: cover;
   object-position: top;
 }
+
+/* T22-03: the opponent's ace by face — on 「今日の鍵」, in the line the night before, the cut-in. */
+.rival-ace {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 10px 4px 4px;
+  border-radius: 999px;
+  border: 2px solid var(--club, #888);
+  background: color-mix(in srgb, var(--club, #888) 10%, transparent);
+  max-width: 100%;
+}
+.rival-ace .player-picture { border-radius: 50%; flex: none; }
+.rival-ace-text { display: flex; flex-direction: column; line-height: 1.2; min-width: 0; }
+.rival-ace-tag { font-size: 0.75em; font-weight: 700; color: var(--club, inherit); }
+.rival-ace-sub { font-size: 0.75em; opacity: 0.8; }
+.match-keys-rival { margin: 0 0 8px; }
+.home-talk .rival-ace { margin-top: 6px; }
+.match .star-cutin.rival .player-picture { border-color: #ffffff; }
+.match .star-cutin-tag {
+  font-size: 0.8em;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: #fff;
+  background: var(--club, #444);
+  border-radius: 4px;
+  padding: 1px 6px;
+}

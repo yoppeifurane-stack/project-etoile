@@ -372,6 +372,8 @@ export interface MatchKeysData {
   readonly cards: readonly MatchKeyCard[];
   /** The card chosen for this game, if one was. */
   readonly chosen?: string;
+  /** The opponent's ace, if it has a rival character (T22-03). */
+  readonly rival?: RivalAce;
 }
 
 /** A face for the match screen (T12-06): the generated portrait, an imported picture, the number. */
@@ -379,6 +381,16 @@ export interface MatchFace {
   readonly portrait: { readonly seed: number; readonly appearance: Appearance };
   readonly art?: PlayerArt;
   readonly jersey?: number;
+}
+
+/** The opponent's ace (T22-03, docs/02 §17.8): a rival club's own character, by face. */
+export interface RivalAce extends MatchFace {
+  /** Her content key. */
+  readonly id: string;
+  readonly playerId: string;
+  readonly name: string;
+  readonly position: string;
+  readonly club: ClubRef;
 }
 
 /**
@@ -956,7 +968,14 @@ export interface PlayView {
   /** Why the play is a highlight (T20-02, core `highlightOf`); none when it is not one. */
   readonly highlight?: 'SCORE' | 'TURNOVER' | 'MAIN' | 'ABILITY' | 'LATE';
   /** A main character of the user club made this big play (T20-04): her cut-in (engine id, name). */
-  readonly star?: { readonly playerId: string; readonly name: string; /** Her content key (her voices, T21-04). */ readonly contentKey?: string };
+  readonly star?: {
+    readonly playerId: string;
+    readonly name: string;
+    /** Her content key (her voices, T21-04). */
+    readonly contentKey?: string;
+    /** The opponent's ace against the user's club (T22-03): the cut-in in her club's colors. */
+    readonly rival?: boolean;
+  };
   /** The offensive play (name) and the defensive call (coverage name, blitz). */
   readonly offCall?: string;
   readonly defCall?: string;
@@ -2087,6 +2106,8 @@ export interface StageData {
     readonly points?: number;
     /** Her line on the home (T18-03, content/stage/home_lines.json): personality × time × stage. */
     readonly line?: string;
+    /** The night before a game: the opponent's ace, by face inside her line (T22-03). */
+    readonly rival?: RivalAce;
   };
   /** The club's cash ($M). */
   readonly cash: number;

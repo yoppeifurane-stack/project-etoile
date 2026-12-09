@@ -167,6 +167,13 @@ describe("a main character's cut-in (T20-04)", () => {
     act(() => vi.advanceTimersByTime(800));
     expect(screen.queryByRole('img', { name: 'Amélieのビッグプレー' })).toBeNull();
   });
+  it('the opponent’s ace (T22-03): her own cut-in, tagged, in her club', () => {
+    const m = raceMoment([play(1, { kind: 'PASS', result: 'COMPLETE', yards: 40, star: { ...star, name: 'ルアナ', rival: true } })], 0, 1)!;
+    render(<RaceFx moment={m} faces={{ P7: face }} clubs={clubs} userSide="HOME" onDone={() => {}} />);
+    const cut = screen.getByRole('img', { name: '相手のエース ルアナのビッグプレー' });
+    expect(cut.classList.contains('rival')).toBe(true);
+    expect(cut.textContent).toContain('相手のエース');
+  });
   it('none with reduced motion', () => {
     document.documentElement.dataset['motion'] = 'reduce';
     const m = raceMoment([play(1, { scoreType: 'TOUCHDOWN', star })], 0, 1)!;
