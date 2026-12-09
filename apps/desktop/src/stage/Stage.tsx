@@ -510,6 +510,8 @@ export function Stage({
       <div className="stage-middle">
         {picture}
         <div className="home-tags">
+          {/* A decision card first (T21-06): above her line's bubble on a phone. */}
+          {data.decision && onDecide && <DecisionTag card={data.decision} onOpen={() => setDecisionOpen(true)} />}
           {topics && <TopicCount topics={topics.state} />}
           {/* The record and the cash (T10-09); read out as one line. */}
           <span className="stage-record home-tag" aria-label={t('stage.record', { turn: formatTurn(c.turnCode), w: user.wins, l: user.losses, place: user.place })}>
@@ -522,7 +524,6 @@ export function Stage({
             <span aria-hidden="true">{t('stage.standing', { place: user.place })}</span>
           </span>
           <span className="home-cash home-tag">{t('stage.cash', { cash: data.cash.toFixed(1) })}</span>
-          {data.decision && onDecide && <DecisionTag card={data.decision} onOpen={() => setDecisionOpen(true)} />}
           {notices.length === 0 ? (
             <span className="muted home-nonotice">{t('stage.noNotices')}</span>
           ) : (

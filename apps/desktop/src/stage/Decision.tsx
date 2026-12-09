@@ -90,9 +90,8 @@ export function DecisionSheet({
         <div>
           <p className="decision-name">{card.name}</p>
           <p className="decision-meta ds-num">
-            {card.position} · {t('team.age', { n: card.age })} · OVR {card.ovr}
+            {card.position} · {t('team.age', { n: card.age })} · OVR {card.ovr} · {t('decision.ask', { m: money(card.ask) })}
           </p>
-          <p className="decision-ask">{t('decision.ask', { m: money(card.ask) })}</p>
         </div>
       </div>
       {done ? (
