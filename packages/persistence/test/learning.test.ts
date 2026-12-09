@@ -127,11 +127,13 @@ describe('learning.db', () => {
     const r = await recordReview(db, { cardId: first.cardId, verdict: 'CORRECT', responseMs: 2000, now: NOW, localDate: '2027-01-05' }, cfg);
     assert.equal(r.rating, 'GOOD');
     assert.equal(r.earned, 3);
+    assert.equal(r.graded, true, 'a card of today makes a study day (T23-03)');
     assert.equal((await walletBalances(db)).PT, 3);
     assert.deepEqual(await db.query(`SELECT points, capped FROM daily_learning`), [{ points: 3, capped: 3 }]);
     // The same card again before it is due: free practice.
     const again = await recordReview(db, { cardId: first.cardId, verdict: 'CORRECT', responseMs: 2000, now: later(1), localDate: '2027-01-05' }, cfg);
     assert.equal(again.earned, 0);
+    assert.equal(again.graded, false, 'early practice alone is no study day (T23-03)');
     const q = await todaysCards(db, later(2), '2027-01-05', cfg);
     assert.equal(q.fresh.filter((c) => c.mode === 'RECOG').length, 4, 'one new word met today');
     // Its other forms opened.

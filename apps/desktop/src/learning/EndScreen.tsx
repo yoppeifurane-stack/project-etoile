@@ -41,6 +41,7 @@ export function EndScreen({
   size = 'large',
   balance,
   topics,
+  day,
 }: {
   summary: SessionSummary;
   /** The points the session earned (one kind since T12-19). */
@@ -66,7 +67,13 @@ export function EndScreen({
   balance?: number | undefined;
   /** Topics made by the session, before → after (the medium band, T18-02). */
   topics?: { readonly from: number; readonly to: number } | null | undefined;
+  /**
+   * A study day (T23-03): cards were graded in the screen. `can`: in an action slot, the primary
+   * 「今日はここまで」 ends the day; else one line says the time does not move.
+   */
+  day?: { readonly can: boolean; readonly onEnd: () => void } | undefined;
 }) {
+  const ends = Boolean(day?.can);
   const [band, setBand] = useState(true);
   const box = useRef<HTMLElement>(null);
   const words = summary.words.map((id) => items.get(id)).filter((w): w is VocabItem => w !== undefined);
@@ -74,7 +81,7 @@ export function EndScreen({
     <div className={`learn-session learn-end size-${size}${partner?.data.partner && (size !== 'none' || line) ? '' : ' solo'}`}>
       <div className="learn-main">
         <section ref={box} className="learn-end-body" aria-label={t('learn.end.heading')}>
-          <KeyNext box={box} onNext={onBack} />
+          <KeyNext box={box} onNext={ends ? day!.onEnd : onBack} />
           <h3>{t('learn.end.heading')}</h3>
           <p className="learn-end-stats">
             <span>{t('learn.end.accuracy', { n: summary.accuracy, right: summary.right, of: summary.answered })}</span>
@@ -157,22 +164,38 @@ export function EndScreen({
             </>
           )}
           <p>{tomorrow === undefined ? '…' : t('learn.end.tomorrow', { n: tomorrow })}</p>
+          {day && !day.can && <p className="learn-end-noday">{t('learn.end.noDay')}</p>}
           <div className="learn-end-actions">
-            {/* The main step at the foot (T11-05): use the points just earned, else back to the start. */}
-            {onUse && (
-              <Button variant="primary" big chevron className="main-action" onClick={onUse}>
-                {t('learn.end.use')}
-              </Button>
-            )}
-            <Button variant="secondary" className="learn-more" onClick={onMore}>
-              {t('learn.end.more')}
-            </Button>
-            {onUse ? (
-              <Button onClick={onBack}>{t('learn.end.back')}</Button>
+            {/* The main step at the foot (T11-05): the study day's end (T23-03), else use the points
+                just earned, else back to the start. One primary button. */}
+            {ends ? (
+              <>
+                <Button variant="primary" big chevron className="main-action learn-day-end" onClick={day!.onEnd}>
+                  {t('learn.end.dayEnd')}
+                </Button>
+                <Button variant="secondary" className="learn-more" onClick={onMore}>
+                  {t('learn.end.goOn')}
+                </Button>
+                {onUse && <Button onClick={onUse}>{t('learn.end.use')}</Button>}
+              </>
             ) : (
-              <Button variant="primary" big chevron className="main-action" onClick={onBack}>
-                {t('learn.end.back')}
-              </Button>
+              <>
+                {onUse && (
+                  <Button variant="primary" big chevron className="main-action" onClick={onUse}>
+                    {t('learn.end.use')}
+                  </Button>
+                )}
+                <Button variant="secondary" className="learn-more" onClick={onMore}>
+                  {t('learn.end.more')}
+                </Button>
+                {onUse ? (
+                  <Button onClick={onBack}>{t('learn.end.back')}</Button>
+                ) : (
+                  <Button variant="primary" big chevron className="main-action" onClick={onBack}>
+                    {t('learn.end.back')}
+                  </Button>
+                )}
+              </>
             )}
           </div>
         </section>

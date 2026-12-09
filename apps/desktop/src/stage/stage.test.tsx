@@ -371,6 +371,28 @@ describe('the first hour (T22-05)', () => {
   });
 });
 
+describe('the study day preview (T23-03)', () => {
+  const h = () => ({ onAdvance: vi.fn(), onNextStop: vi.fn(), onWatch: vi.fn(), onOpen: vi.fn(), onAction: vi.fn(), onOuting: vi.fn(), onChoose: vi.fn(), onDismiss: vi.fn() });
+  const studyDay = { cards: 27, newWords: 5, reviews: 22, points: 72 };
+  it('the French tile and recommendation ④ tell one day of study: new words, reviews, the points', () => {
+    expect(base.calendar.actionSlot).toBe(true);
+    render(<Stage data={base} dashboard={dashboard} busy={false} outcome={null} {...h()} topics={{ state: { held: [], progress: 0, perTopic: 8, cap: 6 }, need: (_a, go) => go(), cardsLeft: 27, studyDay }} />);
+    const french = [...document.querySelectorAll<HTMLButtonElement>('.stage-commands .ds-tile')].find((b) => b.querySelector('.ds-tile-label')!.textContent === 'フランス語')!;
+    expect(french.textContent).toContain('1日 · 新しい語 5 · 復習 22 · ＋約72');
+    const rec = document.querySelector('.home-rec')!;
+    expect(rec.getAttribute('data-rec')).toBe('STUDY');
+    expect(rec.textContent).toContain('1日 · 新しい語 5 · 復習 22 · ＋約72');
+  });
+  it('out of an action slot, or no card today: no preview', () => {
+    const away = { ...base, calendar: { ...base.calendar, actionSlot: false } };
+    render(<Stage data={away} dashboard={dashboard} busy={false} outcome={null} {...h()} topics={{ state: { held: [], progress: 0, perTopic: 8, cap: 6 }, need: (_a, go) => go(), cardsLeft: 27, studyDay }} />);
+    expect(document.body.textContent).not.toContain('1日 · 新しい語');
+    cleanup();
+    render(<Stage data={base} dashboard={dashboard} busy={false} outcome={null} {...h()} topics={{ state: { held: [], progress: 0, perTopic: 8, cap: 6 }, need: (_a, go) => go(), cardsLeft: 0, studyDay: { ...studyDay, cards: 0 } }} />);
+    expect(document.body.textContent).not.toContain('1日 · 新しい語');
+  });
+});
+
 describe('the resource screen from the topic count (T22-04)', () => {
   it('the count is a button; it opens the sheet with the five rows', async () => {
     const h = { onAdvance: vi.fn(), onNextStop: vi.fn(), onWatch: vi.fn(), onOpen: vi.fn(), onAction: vi.fn(), onOuting: vi.fn(), onChoose: vi.fn(), onDismiss: vi.fn() };

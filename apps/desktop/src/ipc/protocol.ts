@@ -80,6 +80,8 @@ export type WorkerJob =
   | { readonly kind: 'knackSummary' }
   | { readonly kind: 'advanceDay'; readonly action?: DayAction }
   | { readonly kind: 'nextStop' }
+  /** A study day's end (T23-03): the rest of the day's slots to French, on to the next day. */
+  | { readonly kind: 'studyDay' }
   /** A talk or a session with a player (T6-09): an event, or the plain one and the slot on. */
   | { readonly kind: 'setTailwind'; /** Graded right answers drawn from learning.db for the week. */ readonly answers: number; readonly pct: number }
   | { readonly kind: 'stageAction'; readonly action: 'TALK' | 'COACHING' | 'OUTING'; readonly partner?: string; readonly spot?: string; readonly promise?: number; /** The genre of the topic used (T15-08). */ readonly genre?: string; /** A short talk without topics (T19-04). */ readonly short?: boolean }
@@ -763,6 +765,7 @@ export type JobResult =
   | { readonly kind: 'knackSummary'; readonly levels: number; readonly players: number }
   | { readonly kind: 'advanceDay'; readonly data: DayData }
   | { readonly kind: 'nextStop'; readonly data: DayData }
+  | { readonly kind: 'studyDay'; readonly data: DayData & { readonly advanced: boolean } }
   | { readonly kind: 'stageAction'; readonly data: ActionData }
   | { readonly kind: 'setTailwind'; readonly data: { readonly accepted: boolean; readonly tailwind?: TailwindView } }
   | { readonly kind: 'chooseEvent'; readonly data: ActionData }

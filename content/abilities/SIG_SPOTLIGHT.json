@@ -2,7 +2,7 @@
   "id": "SIG_SPOTLIGHT",
   "name": "Spotlight",
   "nameJa": "スポットライト",
-  "description": "サニーの固有能力。大事な場面（第4Qの接戦・3rd down・ホームの試合）でパスラッシュが冴える。彼女がサックしたあとは、そのドライブの間、守備の全員の判断が少し良くなる。",
+  "description": "サニーの固有能力。第4Qの接戦・3rd down・ホームの試合といった大事な場面で、パスラッシュが冴える。彼女がサックしたあとは、そのドライブの間、守備の全員の判断が少し良くなる。",
   "rarity": "RARE",
   "category": "POSITIVE",
   "signature": true,

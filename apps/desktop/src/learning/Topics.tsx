@@ -4,6 +4,7 @@
  * back to where the GM was. The short study also opens a locked scene (T15-03: three answers).
  * @see docs/06_ui_ux.md §4.21, docs/02_gdd.md §10.12
  */
+import type { StudyDayPreview } from './studyDay.ts';
 import type { ResourceCounts } from './Resources.tsx';
 import { useEffect, useState } from 'react';
 import type { QueueCard, VocabItem } from '@etoile/learning';
@@ -33,6 +34,8 @@ export interface TopicGate {
   readonly need: (action: TopicAction, go: () => void) => void;
   /** Today's cards left (the home's recommendation asks for study with them, T18-03). */
   readonly cardsLeft?: number;
+  /** What a study day would bring (T23-03): the home's 「フランス語」 tile and recommendation ④. */
+  readonly studyDay?: StudyDayPreview;
   /** The resource screen's counts (T22-04): the home's topic count opens it. */
   readonly resources?: () => Promise<ResourceCounts>;
 }
