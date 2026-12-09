@@ -30,3 +30,19 @@ export function formatTime(iso: string): string {
 export function formatRecord(w: number, l: number, ties: number): string {
   return ties > 0 ? t('record.wlt', { w, l, t: ties }) : t('record.wl', { w, l });
 }
+
+/** Money shown on a screen (きまり5, docs/06 §3.3): 「$12.4M」, millions to one decimal. */
+export function moneyM(m: number): string {
+  return t('contracts.money', { m: (Math.round(m * 10) / 10).toFixed(1) });
+}
+
+/**
+ * A player's name for a dense list row: the first name to its initial ("Beatrice Lowe" → "B. Lowe"),
+ * so a phone screen keeps within its text budget (rule ⑤). The full name shows when the row opens.
+ * @see docs/06 §3.3
+ */
+export function shortName(name: string): string {
+  const i = name.indexOf(' ');
+  if (i <= 1) return name;
+  return `${name[0]}. ${name.slice(i + 1)}`;
+}

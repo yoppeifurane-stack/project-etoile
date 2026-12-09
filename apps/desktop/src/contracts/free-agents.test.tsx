@@ -19,11 +19,13 @@ describe('free agents screen (T4-06)', () => {
     const onOffer = vi.fn(async () => undefined);
     const onWithdraw = vi.fn(async () => {});
     render(<FreeAgents data={data} onOffer={onOffer} onWithdraw={onWithdraw} />);
-    expect(screen.getByText('$5.50M（3年）')).toBeTruthy();
-    fireEvent.click(screen.getAllByRole('button', { name: 'オファー' })[0]!);
+    expect(screen.getByText('$5.5M・3年')).toBeTruthy();
+    // Pressed, the row opens its offer.
+    fireEvent.click(screen.getByText('E Fort'));
     fireEvent.click(screen.getByRole('button', { name: '送る' }));
     await waitFor(() => expect(onOffer).toHaveBeenCalledWith(7, { salary: 5.5, years: 3, guarantee: 50 }));
     expect(await screen.findByText(/E Fortへのオファーを出しました/)).toBeTruthy();
+    fireEvent.click(screen.getByText('G Hale'));
     fireEvent.click(screen.getByRole('button', { name: '取り下げ' }));
     await waitFor(() => expect(onWithdraw).toHaveBeenCalledWith(8));
   });
@@ -33,7 +35,7 @@ describe('free agents screen (T4-06)', () => {
     render(<FreeAgents data={data} onOffer={onOffer} onWithdraw={vi.fn()} />);
     expect(document.querySelector('table, select')).toBeNull();
     expect(screen.getByRole('list', { name: 'フリーエージェント' }).querySelectorAll('.ds-rowcard')).toHaveLength(2);
-    fireEvent.click(screen.getAllByRole('button', { name: 'オファー' })[0]!);
+    fireEvent.click(screen.getByText('E Fort'));
     const years = screen.getByRole('radiogroup', { name: '年数' });
     expect(within(years).getByRole('radio', { name: '3年' }).getAttribute('aria-checked')).toBe('true');
     fireEvent.click(within(years).getByRole('radio', { name: '4年' }));

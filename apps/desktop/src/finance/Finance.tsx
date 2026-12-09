@@ -3,24 +3,29 @@
  * this season's income and expenses by category with a bar per turn, last season's total, the
  * scouting budget and the five facilities (level, effect, upkeep, the next level's cost and time,
  * work under way). The staff come with T4-11. The ledger and the facilities are row cards, the
- * budget a picker (T12-16, docs/06 §3.2).
- * @see docs/02_gdd.md §8, docs/06_ui_ux.md §4.13, §3.2
+ * budget a picker (T12-16, docs/06 §3.2). Reworked to the screen rules (T21-07, きまり5): money to
+ * $0.1M, a facility's effect as a whole percentage, the loan's and the cap's terms behind 「？」.
+ * @see docs/02_gdd.md §8, docs/06_ui_ux.md §4.13, §3.2, §3.3
  */
 import { useState } from 'react';
 import type { FacilityKind } from '@etoile/content';
 import type { FacilityView, FinanceData } from '../ipc/protocol.ts';
 import { t } from '../i18n/index.ts';
 import { tk } from '../players/parts.tsx';
-import { Explain } from '../ui/Explain.tsx';
+import { moneyM as m } from '../i18n/format.ts';
+import { About } from '../ui/About.tsx';
 import { Button, Picker } from '../ui/controls.tsx';
 
-const m = (x: number) => t('contracts.money', { m: x.toFixed(2) });
-
-/** A facility's effect in words (training ×, recovery ×, scouting ×, seats, initial points). */
-function effectText(kind: FacilityKind, v: number): string {
+/**
+ * A facility's effect in words (きまり5): training, recovery and scouting as a whole percentage
+ * over the base (×1.06 → ＋6%), the stadium's seats, the academy's initial points.
+ * @see docs/06 §3.3
+ */
+export function effectText(kind: FacilityKind, v: number): string {
   if (kind === 'STADIUM') return t('finance.effect.STADIUM', { n: v.toLocaleString('ja-JP') });
   if (kind === 'ACADEMY') return t('finance.effect.ACADEMY', { n: v });
-  return tk(`finance.effect.${kind}`, { x: v.toFixed(2) });
+  const pct = Math.round((v - 1) * 100);
+  return tk(`finance.effect.${kind}`, { x: pct >= 0 ? `＋${pct}` : `−${Math.abs(pct)}` });
 }
 
 /** A line of the ledger: the category and the amount (red below zero). */
@@ -60,10 +65,7 @@ export function Finance({
         </span>
         <span className="mg-meta">
           <span className="mg-item">
-            {t('finance.col.effect')} <b>{effectText(f.kind, f.effect)}</b>
-          </span>
-          <span className="mg-item">
-            {t('finance.col.upkeep')} <b className="ds-num">{m(f.upkeep)}</b>
+            <b>{effectText(f.kind, f.effect)}</b>
           </span>
         </span>
       </span>
@@ -72,7 +74,7 @@ export function Finance({
       ) : f.next ? (
         confirm === f.kind ? (
           <span className="mg-confirm">
-            <span>{t('finance.confirm', { to: f.next.to, cost: f.next.cost.toFixed(1), n: f.next.weeks })}</span>
+            <span>{t('finance.confirmEffect', { to: f.next.to, cost: m(f.next.cost), n: f.next.weeks, effect: effectText(f.kind, f.next.effect) })}</span>
             <Button
               variant="primary"
               onClick={async () => {
@@ -91,7 +93,7 @@ export function Finance({
           </span>
         ) : (
           <Button variant="secondary" className="wrap mg-wide" disabled={data.crisis} onClick={() => setConfirm(f.kind)}>
-            {t('finance.upgrade', { to: f.next.to, cost: f.next.cost.toFixed(1), n: f.next.weeks, effect: effectText(f.kind, f.next.effect) })}
+            {t('finance.upgrade', { to: f.next.to, cost: m(f.next.cost) })}
           </Button>
         )
       ) : (
@@ -101,7 +103,27 @@ export function Finance({
   );
   return (
     <section className="finance mg-screen" aria-label={t('finance.heading')}>
-      <h2>{t('finance.heading')}</h2>
+      <div className="mg-head">
+        <h2>{t('finance.heading')}</h2>
+        <About title={t('finance.heading')}>
+          <dl className="mg-figs ds-panel">
+            <div className="mg-fig-wide">
+              <dt>{t('finance.loan')}</dt>
+              <dd>{t('finance.loanValue', { m: m(data.loan), max: m(data.loanMax), rate: (data.loanRate * 100).toFixed(0) })}</dd>
+            </div>
+            <div className="mg-fig-wide">
+              <dt>{t('finance.cap')}</dt>
+              <dd>{t('finance.capValue', { payroll: m(data.cap.payroll), cap: m(data.cap.cap), floor: m(data.cap.floor) })}</dd>
+            </div>
+            <div>
+              <dt>{t('finance.market')}</dt>
+              <dd className="ds-num">{data.market}</dd>
+            </div>
+          </dl>
+          <p className="help">{t('finance.budgetHelp', { std: m(4 * data.budget.scale) })}</p>
+          <p className="help">{t('finance.facilitiesHelp', { upkeep: m(data.upkeep) })}</p>
+        </About>
+      </div>
       {data.crisis && (
         <p role="alert" className="mg-note mg-error">
           {t('finance.crisis')}
@@ -122,16 +144,8 @@ export function Finance({
           <dd className="ds-num">{data.popularity}</dd>
         </div>
         <div>
-          <dt>{t('finance.market')}</dt>
-          <dd className="ds-num">{data.market}</dd>
-        </div>
-        <div className="mg-fig-wide">
           <dt>{t('finance.loan')}</dt>
-          <dd>{t('finance.loanValue', { m: data.loan.toFixed(2), max: data.loanMax.toFixed(0), rate: (data.loanRate * 100).toFixed(0) })}</dd>
-        </div>
-        <div className="mg-fig-wide">
-          <dt>{t('finance.cap')}</dt>
-          <dd>{t('finance.capValue', { payroll: data.cap.payroll.toFixed(1), cap: data.cap.cap.toFixed(1), floor: data.cap.floor.toFixed(1) })}</dd>
+          <dd className="ds-num">{m(data.loan)}</dd>
         </div>
       </dl>
       <div className="mg-budget">
@@ -141,7 +155,6 @@ export function Finance({
           options={budgets.map((v) => ({ id: String(v), label: m(v * data.budget.scale) }))}
           onChange={(v) => void onBudget(Number(v))}
         />
-        <span className="help">{t('finance.budgetHelp')}</span>
       </div>
 
       <h3>{t('finance.season', { year: data.year })}</h3>
@@ -177,9 +190,6 @@ export function Finance({
       )}
 
       <h3>{t('finance.facilities')}</h3>
-      <Explain>
-        <p className="help">{t('finance.facilitiesHelp', { upkeep: data.upkeep.toFixed(1) })}</p>
-      </Explain>
       <ul className="ds-rowcards mg-list facilities" aria-label={t('finance.facilities')}>
         {data.facilities.map(row)}
       </ul>
@@ -195,9 +205,6 @@ export function Finance({
               <span className="mg-item">
                 {t('finance.recoveryOpen')} <b>{rec.venues.join('・')}</b>
               </span>
-              <span className="mg-item">
-                {t('finance.col.upkeep')} <b className="ds-num">{m(rec.upkeep)}</b>
-              </span>
             </span>
           </span>
           {rec.upgrading ? (
@@ -205,7 +212,7 @@ export function Finance({
           ) : rec.next && onUpgradeRecovery ? (
             confirm === 'RECOVERY' ? (
               <span className="mg-confirm">
-                <span>{t('finance.confirm', { to: rec.next.to, cost: rec.next.cost.toFixed(1), n: rec.next.weeks })}</span>
+                <span>{t('finance.confirmEffect', { to: rec.next.to, cost: m(rec.next.cost), n: rec.next.weeks, effect: rec.next.venue })}</span>
                 <Button
                   variant="primary"
                   onClick={async () => {
@@ -224,7 +231,7 @@ export function Finance({
               </span>
             ) : (
               <Button variant="secondary" className="wrap mg-wide" disabled={data.crisis} onClick={() => setConfirm('RECOVERY')}>
-                {t('finance.upgrade', { to: rec.next.to, cost: rec.next.cost.toFixed(1), n: rec.next.weeks, effect: rec.next.venue })}
+                {t('finance.upgrade', { to: rec.next.to, cost: m(rec.next.cost) })}
               </Button>
             )
           ) : !rec.next ? (

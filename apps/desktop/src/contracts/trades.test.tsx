@@ -26,7 +26,10 @@ describe('trade screen (T4-07)', () => {
     const onRespond = vi.fn(async () => {});
     render(<Trades data={data} onPartner={async () => {}} onEvaluate={onEvaluate} onPropose={onPropose} onRespond={onRespond} />);
     expect((screen.getByRole('switch', { name: 'C Star' }) as HTMLInputElement).disabled).toBe(true);
-    expect(screen.getByText(/補強したいポジション：CB/)).toBeTruthy();
+    expect(screen.getByText('補強 CB')).toBeTruthy();
+    // Values as whole points, $0.1M a year each (きまり5).
+    expect(screen.getAllByText('評価 120').length).toBeGreaterThan(0);
+    expect(screen.getByText('評価 288')).toBeTruthy();
     fireEvent.click(screen.getByRole('switch', { name: 'A Mine' }));
     expect(isOn('A Mine')).toBe(true);
     // The players are row cards (T12-16), no table.
@@ -55,6 +58,6 @@ describe('trade screen (T4-07)', () => {
   it('after the deadline the offer button is off', () => {
     render(<Trades data={{ ...data, open: false }} onPartner={async () => {}} onEvaluate={async () => no} onPropose={async () => no} onRespond={async () => {}} />);
     expect((screen.getByRole('button', { name: '提案する' }) as HTMLButtonElement).disabled).toBe(true);
-    expect(screen.getByText(/トレード期限（W11）を過ぎました/)).toBeTruthy();
+    expect(screen.getByText('トレード期限を過ぎました')).toBeTruthy();
   });
 });

@@ -32,22 +32,31 @@ describe('staff screen (T4-11)', () => {
     const onFire = vi.fn(async () => {});
     const onExtend = vi.fn(async () => {});
     render(<Staff data={data} onHire={onHire} onFire={onFire} onExtend={onExtend} />);
-    // The staff and the market are row cards with the ratings as chips (T11-09, T12-16).
+    // The staff and the market are row cards; pressed, the ratings as chips (T11-09, T12-16, T21-07).
     expect(document.querySelector('table')).toBeNull();
-    expect(screen.getAllByText('攻撃コール 70').length).toBeGreaterThan(0);
-    expect(screen.getAllByText('守備コール 60').length).toBeGreaterThan(0);
+    expect(screen.getByText('評価 63')).toBeTruthy();
+    expect(screen.queryByText('攻撃コール 70')).toBeNull();
+    fireEvent.click(screen.getByText('K. Roy'));
     expect(screen.getByText('目利き 55')).toBeTruthy();
     expect(screen.getByText('得意 ケベック')).toBeTruthy();
-    expect(screen.getAllByText('空席（試合では能力50として扱います）')).toHaveLength(2); // OC and the second scout
-    fireEvent.click(screen.getAllByRole('button', { name: '解雇' })[0]!);
-    expect(screen.getByText('解雇すると残りの契約の半分（$3.20M）を払います。')).toBeTruthy();
-    fireEvent.click(screen.getAllByRole('button', { name: '解雇' })[0]!);
+    expect(screen.getAllByText('空席')).toHaveLength(2); // OC and the second scout
+    fireEvent.click(screen.getByText('A. Hale'));
+    expect(screen.getAllByText('$3.2M').length).toBeGreaterThan(0); // the salary shows when the row opens
+    expect(screen.getAllByText('攻撃コール 70').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('守備コール 60').length).toBeGreaterThan(0);
+    fireEvent.click(screen.getByRole('button', { name: '解雇' }));
+    expect(screen.getByText('解雇すると残りの契約の半分 $3.2M を払います。')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: '解雇' }));
     await waitFor(() => expect(onFire).toHaveBeenCalledWith(1));
+    fireEvent.click(screen.getByText('D. Tate'));
     fireEvent.click(screen.getByRole('button', { name: '2年延長' }));
     await waitFor(() => expect(onExtend).toHaveBeenCalledWith(2));
-    // The market by role: HC is full, OC is open.
+    // The market by role: HC is full, OC is open; hiring is a secondary button (one primary per screen).
+    fireEvent.click(screen.getByText('Z. Ellis'));
     expect((screen.getByRole('button', { name: '雇う' }) as HTMLButtonElement).disabled).toBe(true);
-    fireEvent.click(screen.getByRole('tab', { name: '攻撃コーディネーター（0/1）' }));
+    expect(document.querySelector('[data-primary]')).toBeNull();
+    fireEvent.click(screen.getByRole('tab', { name: 'OC 0/1' }));
+    fireEvent.click(screen.getByText('M. Sutton'));
     expect(screen.getByText('外科医（レア）')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: '雇う' }));
     await waitFor(() => expect(onHire).toHaveBeenCalledWith(9));

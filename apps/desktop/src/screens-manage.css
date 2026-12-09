@@ -358,3 +358,89 @@
     flex: 1 1 100%;
   }
 }
+
+/* T21-07 (docs/06 §3.3 きまり5): the head with its 「？」, a row as a button that opens its details,
+   and the item's 「エレーヌに任せる」 switch. */
+.mg-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.mg-head > h2 {
+  margin: 0 0 8px;
+}
+.about-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 2px solid var(--ds-rim-soft);
+  background: #fff;
+  color: var(--ds-violet-2);
+  font-weight: 800;
+  font-size: 1.1rem;
+  cursor: pointer;
+}
+.about-sheet .help {
+  margin: 0 0 10px;
+}
+.mg-row-open {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 2px;
+  width: 100%;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.mg-row-open .mg-meta {
+  gap: 10px;
+}
+.mg-row.open {
+  box-shadow: 0 0 0 2px var(--ds-violet-2) inset;
+}
+.mg-detail {
+  flex-wrap: wrap;
+}
+.mg-side-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.delegate-switch {
+  margin: 0 0 10px;
+}
+.mg-group {
+  margin: 0 0 8px;
+}
+.mg-group-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--ds-line, rgba(127, 127, 127, 0.3));
+  border-radius: 10px;
+  background: var(--ds-surface-2, transparent);
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+.mg-group-head[aria-expanded='true'] {
+  margin-bottom: 6px;
+}

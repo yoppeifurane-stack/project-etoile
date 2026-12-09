@@ -58,6 +58,7 @@ import { Button, Segmented, Toggle } from './ui/controls.tsx';
 import { NewGame, type NewGameChoice } from './screens/NewGame.tsx';
 import { SlotList } from './screens/SlotList.tsx';
 import { DataTransfer } from './transfer/DataTransfer.tsx';
+import { Tabs } from './ui/Tabs.tsx';
 import { tauriTransfer } from './transfer/api.ts';
 import { Layout, type Section } from './screens/Layout.tsx';
 import { Dashboard } from './screens/Dashboard.tsx';
@@ -101,6 +102,7 @@ import type {
   RosterData,
   SceneCharacterView,
   SceneLetterView,
+  DelegateItem,
 } from './ipc/protocol.ts';
 import { Gameplan } from './tactics/Gameplan.tsx';
 import { MatchViewer } from './match/MatchViewer.tsx';
@@ -1138,6 +1140,9 @@ export function App({
             </>
           );
         } else if (screen.section === 'CONTRACTS') {
+          // The item's 「エレーヌに任せる」 switch on its screen (T21-07), the settings' own.
+          const delegateOf = (item: DelegateItem) =>
+            stage ? { delegate: { on: stage.settings.delegate[item], busy, onChange: (on: boolean) => run(async () => setStage((await jobs.run({ kind: 'setDelegate', item, on })).data)) } } : {};
           const tab = screen.sub === 'fa' || screen.sub === 'trade' ? screen.sub : 'contracts';
           const faTab = tab === 'fa';
           const openTab = (x: 'contracts' | 'fa' | 'trade') => {
@@ -1146,15 +1151,7 @@ export function App({
             else if (x === 'trade') run(async () => setTrades((await jobs.run({ kind: 'trade' })).data));
             else run(async () => setContracts((await jobs.run({ kind: 'contracts' })).data));
           };
-          const tabs = (
-            <div role="tablist" className="tabs">
-              {(['contracts', 'fa', 'trade'] as const).map((x) => (
-                <button key={x} type="button" role="tab" aria-selected={x === tab} onClick={() => openTab(x)}>
-                  {t(`contracts.tab.${x}`)}
-                </button>
-              ))}
-            </div>
-          );
+          const tabs = <Tabs tabs={(['contracts', 'fa', 'trade'] as const).map((x) => ({ id: x, label: t(`contracts.tab.${x}`) }))} value={tab} onChange={openTab} />;
           main = tab === 'trade' ? (
             <>
               {tabs}
@@ -1198,6 +1195,7 @@ export function App({
                     return r.answer;
                   }}
                   onWithdraw={async (player) => setFreeAgents((await jobs.run({ kind: 'faWithdraw', player })).data)}
+                  {...delegateOf('FA')}
                 />
               ) : (
                 <p>{t('app.loading')}</p>
@@ -1222,6 +1220,7 @@ export function App({
                 setRoster(null);
               }}
               onOption={async (player) => setContracts((await jobs.run({ kind: 'exerciseOption', player })).data)}
+              {...delegateOf('CONTRACTS')}
             />
             </>
           ) : (
@@ -1251,28 +1250,21 @@ export function App({
                 setRoster(null);
                 setContracts(null);
               }}
+              {...(stage ? { delegate: { on: stage.settings.delegate.DRAFT, busy, onChange: (on: boolean) => run(async () => setStage((await jobs.run({ kind: 'setDelegate', item: 'DRAFT', on })).data)) } } : {})}
             />
           );
         } else if (screen.section === 'FINANCE') {
           const tab = screen.sub === 'staff' ? 'staff' : 'money';
           const financeTabs = (
-            <div role="tablist" className="tabs">
-              {(['money', 'staff'] as const).map((x) => (
-                <button
-                  key={x}
-                  type="button"
-                  role="tab"
-                  aria-selected={x === tab}
-                  onClick={() => {
-                    setScreen({ name: 'game', section: 'FINANCE', sub: x });
-                    if (x === 'staff') run(async () => setStaff((await jobs.run({ kind: 'staff' })).data));
-                    else run(async () => setFinance((await jobs.run({ kind: 'finance' })).data));
-                  }}
-                >
-                  {t(`finance.tab.${x}`)}
-                </button>
-              ))}
-            </div>
+            <Tabs
+              tabs={(['money', 'staff'] as const).map((x) => ({ id: x, label: t(`finance.tab.${x}`) }))}
+              value={tab}
+              onChange={(x) => {
+                setScreen({ name: 'game', section: 'FINANCE', sub: x });
+                if (x === 'staff') run(async () => setStaff((await jobs.run({ kind: 'staff' })).data));
+                else run(async () => setFinance((await jobs.run({ kind: 'finance' })).data));
+              }}
+            />
           );
           main = (
             <>
