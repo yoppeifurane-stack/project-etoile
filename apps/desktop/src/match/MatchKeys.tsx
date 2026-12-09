@@ -11,6 +11,7 @@ import { tk } from '../players/parts.tsx';
 import { Button } from '../ui/controls.tsx';
 import { tapProps } from '../ui/feel.ts';
 import { Sheet } from '../ui/Sheet.tsx';
+import { RivalAce } from './RivalAce.tsx';
 
 /** The card's name: the coach's, or the key's (`ja.json`). */
 export const keyName = (id: string) => (id === 'COACH' ? t('matchKey.coach') : tk(`matchKey.name.${id}`));
@@ -32,6 +33,11 @@ export function MatchKeys({ data, busy, onChoose, onClose }: { data: MatchKeysDa
         {t('matchKey.tendency', { team: data.opponent.name, run: tend.runPct, blitz: tend.blitzPct })}
         {tend.coverage ? ` ${t('matchKey.coverage', { coverage: tend.coverage })}` : ''}
       </p>
+      {data.rival && (
+        <p className="match-keys-rival">
+          <RivalAce ace={data.rival} />
+        </p>
+      )}
       <p className="match-keys-strength">{t('matchKey.strength', { unit: tk(`matchKey.unit.${data.strength}`) })}</p>
       <div className="match-keys-cards" role="list">
         {data.cards.map((c) => (

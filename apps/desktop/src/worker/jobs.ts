@@ -4,6 +4,7 @@
  * loop so tests can run the jobs in-process.
  * @see docs/07_tech_architecture.md §3.3
  */
+import { rivalAceOf } from './rival.ts';
 import { chapterSeen } from './chapters.ts';
 import { goalSeen } from './goals.ts';
 import { openScene, sceneLetters } from './letters.ts';
@@ -814,6 +815,7 @@ async function matchKeys(db: SqlExecutor) {
   const raw = await setting(db, MATCH_KEY);
   const saved = raw ? (JSON.parse(raw) as { match: number; key: string }) : undefined;
   const top = defense.coverages[0];
+  const rival = await rivalAceOf(db, oppAbbr);
   const data: MatchKeysData = {
     opponent: ref(opp),
     tendency: {
@@ -827,6 +829,7 @@ async function matchKeys(db: SqlExecutor) {
       return { id: x.id, lean: x.lean, runPct: Math.round(expectedOffense(t, pc).runPct), blitzPct: Math.round(expectedDefense(t, pc).blitzPct), deepShots: x.plan.deepShots };
     }),
     ...(saved && saved.match === match.id ? { chosen: saved.key } : {}),
+    ...(rival ? { rival } : {}),
   };
   return { data, options, match: match.id };
 }

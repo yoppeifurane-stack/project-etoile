@@ -4,6 +4,7 @@
  * halftime lives only in the worker; if it is lost, the seed replays the first half exactly.
  * @see docs/06_ui_ux.md §5
  */
+import { rivalIdsOf } from './rival.ts';
 import {
   TURNS_PER_YEAR,
   chemistryAfterMatch,
@@ -162,17 +163,18 @@ export function gameHighlights(records: readonly PlayRecord[], mains: { has(id: 
  * other plays.
  * @see docs/02_gdd.md §17.4
  */
-export function gameStars(records: readonly PlayRecord[], mains: { has(id: string): boolean }): (string | undefined)[] {
+export function gameStars(records: readonly PlayRecord[], mains: { has(id: string): boolean }, rivals: { has(id: string): boolean } = new Set()): (string | undefined)[] {
   const h = content().matchHighlights;
-  return records.map((p) =>
-    isBigPlay({ kind: p.kind, result: p.result.type, yards: p.result.yards, ...(p.result.score ? { scoreType: p.result.score } : {}) }, h)
-      ? makers(p).find((id) => mains.has(id))
-      : undefined,
-  );
+  return records.map((p) => {
+    if (!isBigPlay({ kind: p.kind, result: p.result.type, yards: p.result.yards, ...(p.result.score ? { scoreType: p.result.score } : {}) }, h)) return undefined;
+    // A main character first; else the opponent's ace (T22-03) — a rival is never on the user's club.
+    const by = makers(p);
+    return by.find((id) => mains.has(id)) ?? by.find((id) => rivals.has(id));
+  });
 }
 
 /** Turns an engine play into what the viewer shows. */
-export function playView(p: PlayRecord, names: ReadonlyMap<string, string>, highlight?: HighlightReason, star?: string, keys?: ReadonlyMap<string, string>): PlayView {
+export function playView(p: PlayRecord, names: ReadonlyMap<string, string>, highlight?: HighlightReason, star?: string, keys?: ReadonlyMap<string, string>, rivals?: ReadonlyMap<string, string>): PlayView {
   const c = content();
   const abilityDefs = new Map(c.abilities.map((a) => [a.id, a]));
   const playName = new Map(c.pack.offPlays.map((x) => [x.id, x.nameJa]));
@@ -226,7 +228,7 @@ export function playView(p: PlayRecord, names: ReadonlyMap<string, string>, high
         }
       : {}),
     ...(highlight ? { highlight } : {}),
-    ...(star ? { star: { playerId: star, name: names.get(star) ?? star, ...(keys?.get(star) ? { contentKey: keys.get(star)! } : {}) } } : {}),
+    ...(star ? { star: { playerId: star, name: names.get(star) ?? star, ...(keys?.get(star) ? { contentKey: keys.get(star)! } : {}), ...(rivals?.has(star) ? { rival: true } : {}) } } : {}),
     abilities: told.flatMap((a) => {
       const d = abilityDefs.get(a.abilityId);
       return d
@@ -370,6 +372,7 @@ export async function matchStart(db: SqlExecutor): Promise<MatchStartData> {
   live = { matchId: match.id, sim, userSide, user, first: half };
   const names = namesOf(home, away);
   const mains = await mainIdsOf(db);
+  const rivals = await rivalIdsOf(db);
   const report = halftimeReport({
     plays: half,
     side: userSide,
@@ -388,7 +391,7 @@ export async function matchStart(db: SqlExecutor): Promise<MatchStartData> {
     home: club(match.home),
     away: club(match.away),
     userSide,
-    plays: ((hl, st) => half.map((p, i) => playView(p, names, hl[i], st[i], mains)))(gameHighlights(half, mains), gameStars(half, mains)),
+    plays: ((hl, st) => half.map((p, i) => playView(p, names, hl[i], st[i], mains, rivals)))(gameHighlights(half, mains), gameStars(half, mains, rivals)),
     faces: await facesOf(db, [match.home, match.away]),
     halftime: {
       oppOffense: report.oppOffense,
@@ -530,9 +533,10 @@ export async function matchFinish(
   const others = week.results;
   const names = namesOf(home, away);
   const mains = await mainIdsOf(db);
+  const rivals = await rivalIdsOf(db);
   const mvp = await matchMvp(db, match.id, match.home, match.away, r.finalScore, userSide);
   return {
-    plays: ((hl, st) => second.map((p, i) => playView(p, names, hl[first.length + i], st[i], mains)))(gameHighlights([...first, ...second], mains), gameStars(second, mains)),
+    plays: ((hl, st) => second.map((p, i) => playView(p, names, hl[first.length + i], st[i], mains, rivals)))(gameHighlights([...first, ...second], mains), gameStars(second, mains, rivals)),
     final: r.finalScore,
     overtime: r.overtime,
     others,

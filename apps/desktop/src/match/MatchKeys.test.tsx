@@ -37,6 +37,11 @@ describe('「今日の鍵」 (T20-01)', () => {
     fireEvent.click(screen.getByRole('button', { name: 'このまま観戦' }));
     expect(onChoose).toHaveBeenLastCalledWith(null);
   });
+  it('the opponent’s ace by face (T22-03)', () => {
+    const rival = { id: 'luana', playerId: 'P40', name: 'ルアナ', position: 'S', club: data.opponent, portrait: { seed: 9, appearance: {} as never } };
+    render(<MatchKeys data={{ ...data, rival }} busy={false} onChoose={vi.fn()} onClose={vi.fn()} />);
+    expect(document.querySelector('.match-keys-rival')!.textContent).toBe('相手のエースルアナSTL・S');
+  });
   it('the card chosen before is marked', () => {
     render(<MatchKeys data={{ ...data, chosen: 'DEFENSE_STOP' }} busy={false} onChoose={vi.fn()} onClose={vi.fn()} />);
     expect(screen.getByRole('listitem', { name: /守備で止める/ }).className).toMatch(/chosen/);
