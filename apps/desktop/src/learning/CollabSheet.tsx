@@ -8,7 +8,7 @@
 import { createPortal } from 'react-dom';
 import { createContext, useEffect, useRef, useState } from 'react';
 import type { CollabRequestRow } from '@etoile/persistence';
-import type { CollabCard, CollabPromptJob, CollabSheetData } from '../worker/collab.ts';
+import type { CollabCard, CollabRequestKeys, CollabSheetData } from '../worker/collab.ts';
 import type { LearningApi } from './api.ts';
 import { copyText } from '../ui/clipboard.ts';
 import { useArt, wholeUrl } from '../art/library.ts';
@@ -149,7 +149,7 @@ export function CollabSheet({
 }
 
 /** A stored request's keys, as the worker's labels take them. */
-export function collabKeys(r: CollabRequestRow): CollabPromptJob {
+export function collabKeys(r: CollabRequestRow): CollabRequestKeys {
   return { partner: r.partner, guest: r.guest, scene: r.scene, costume: r.costume, pose: r.pose, framing: r.framing, rarity: r.rarity, fanService: r.fanService };
 }
 

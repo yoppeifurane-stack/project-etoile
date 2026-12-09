@@ -31,5 +31,6 @@
   - `memorialPrompt`・`scenePrompt`・コラボのプロンプト・`promptFor`・`buildPrompt`・`teamSheet`、DB の列（`memorial_art.prompt`、`collab_requests.prompt`、`game_settings` の `memorialStyle`・`faceSheet:*`）はそのまま。
   - 理由：セーブと learning.db の形を変えず、移行を入れないため。画面から呼ばれなくなったワーカーのジョブ（`scenePrompt`・`setFaceSheet`・`setMemorialStyle`）も、テストとともに残す。
   - 片付けは別のタスク（T16-02b、提案）にする。
+  - **T22-07 で片付けた**：上の組み立て・ジョブ・`memorial_prompts.json`・`assets/prompts.json`・FACE SHEET の読み出し・学習の `setRequestPrompt` を外した。DB の列（`memorial_art.prompt_en`、`collab_requests.prompt`、`game_settings` の値、art.db の `prompt_templates`）は残し、新しい記念絵の `prompt_en` は空で書く。移行は入れない。
 - **短い説明は画面側で組み立てる**：名前・場所・節目・題・衣装などの日本語のラベルは、すでに画面のデータにあるものを使う。説明の文は ja の辞書（`scenePhoto.wish`・`memorial.wish`・`memorial.wishNoone`・`collab.sheet.wish`）に置く。
 - **外見プロフィール（`11` §5.1）は残す**：自動生成肖像（§6）に使うため。

@@ -1,6 +1,6 @@
 {
   "todoTitle": "足りない素材の一覧",
-  "todoIntro": "自動生成（`pnpm assets:build`）。手で編集しない。名前に拡張子をつけて `raw_assets/<種類>/` にアップロードする（docs/12 §2）。プロンプトは画像・音楽の生成 AI にそのまま貼れる英語。**背景は縦2:3（iPhone の縦画面が基準）**。ChatGPT なら縦長（1024×1536）で出力する。",
+  "todoIntro": "自動生成（`pnpm assets:build`）。手で編集しない。名前に拡張子をつけて `raw_assets/<種類>/` にアップロードする（docs/12 §2）。**背景は縦2:3（iPhone の縦画面が基準、1024×1536 など）**。",
   "todoStatus": "素材：{have} / {total}（必須 {haveRequired} / {required}）、合計 {size}",
   "todoFirst": "まず作ると効果の大きいもの",
   "todoRequired": "必須（場面から呼ばれる名前）",

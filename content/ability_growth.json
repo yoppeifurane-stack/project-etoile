@@ -30,7 +30,7 @@
     "ELITE": {
       "minLevel": 78,
       "minGames": 12,
-      "chance": 0.1
+      "chance": 0.05
     }
   },
   "awakening": {
@@ -44,7 +44,7 @@
     "chance": 0.25
   },
   "thermostat": {
-    "LEGENDARY": { "range": [10, 14], "high": 0.25, "low": 2 },
+    "LEGENDARY": { "range": [9, 12], "high": 0.25, "low": 2 },
     "ELITE": { "range": [10, 15], "high": 0.7, "low": 1.6 },
     "RARE": { "range": [35, 45], "high": 0.85, "low": 1.2 },
     "NEGATIVE": { "range": [25, 35], "high": 0.8, "low": 1.25 },

@@ -26,7 +26,6 @@ const profile = {
   catchphraseJa: 'ほら、言ってみて？',
   storyJa: '言葉の壁。',
   looks: { hairJa: '栗色の巻き髪', eyesJa: '緑', vibeJa: 'すらりとした' },
-  faceSheet: '',
 };
 const data: CharactersData = {
   userClub: club,
@@ -35,7 +34,6 @@ const data: CharactersData = {
     { id: 'luana', role: 'RIVAL', nameJa: 'ルアナ・アルメイダ', nickname: 'ルアナ', club: { ...club, abbr: 'DAL', name: 'Dallas' }, position: 'S', age: 25, playerId: 'P2', portrait: { seed: 2, appearance }, profile: { ...profile, speaksFrench: false, rivalOf: 'ソフィー' } },
   ],
   generated: [{ playerId: 'P3', name: 'Jordan Young', position: 'QB', age: 21, region: 'US', portrait: { seed: 3, appearance } }],
-  staff: { faceSheet: '' },
   relations: [],
 };
 

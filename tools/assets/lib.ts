@@ -6,8 +6,8 @@
 import { readdirSync, statSync, existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import {
-  ASSET_KINDS, parseName, allNeeds, has, promptFor, isFirst,
-  type AssetKind, type Manifest, type ManifestEntry, type ParsedName, type Prompts, type Scenes, type Vocabulary,
+  ASSET_KINDS, parseName, allNeeds, has, isFirst,
+  type AssetKind, type Manifest, type ManifestEntry, type ParsedName, type Scenes, type Vocabulary,
 } from '../../packages/assets/src/index.ts';
 /** The texts of the generated files (Japanese, for the user; `tools/assets/ja.json`). */
 export interface Text {
@@ -168,21 +168,21 @@ export function buildManifest(
 const EXT_HINT: Readonly<Record<AssetKind, string>> = { bg: '.png / .jpg', bgm: '.mp3 / .wav', jingle: '.mp3 / .wav', fx: '.mp4 / .gif' };
 
 /** `docs/assets-todo.md`. @see docs/12 §9 */
-export function todoMarkdown(m: Manifest, v: Vocabulary, scenes: Scenes, prompts: Prompts): string {
+export function todoMarkdown(m: Manifest, v: Vocabulary, scenes: Scenes): string {
   const needs = allNeeds(v, scenes);
   const required = needs.filter((n) => !n.optional);
   const missing = needs.filter((n) => !has(m, n));
   const row = (n: { kind: AssetKind; key: string }): string =>
-    `| ${TEXT.kinds[n.kind]} | \`${n.key}\` | \`raw_assets/${n.kind}/\` (${EXT_HINT[n.kind]}) | ${promptFor(n.kind, n.key, v, prompts).replace(/\|/g, '\\|')} |`;
+    `| ${TEXT.kinds[n.kind]} | \`${n.key}\` | \`raw_assets/${n.kind}/\` (${EXT_HINT[n.kind]}) |`;
   const table = (list: readonly { kind: AssetKind; key: string }[]): string[] =>
-    list.length === 0 ? [TEXT.todoNone] : [`| | ${TEXT.name} | ${TEXT.folder} | Prompt |`, '|---|---|---|---|', ...list.map(row)];
+    list.length === 0 ? [TEXT.todoNone] : [`| | ${TEXT.name} | ${TEXT.folder} |`, '|---|---|---|', ...list.map(row)];
   // The optional landscape backgrounds (AS-12): one per required background without one yet.
   const hasWide = (key: string): boolean => (m.bg[key] ?? []).some((e) => e.orientation === 'landscape' || (e.width !== undefined && e.height !== undefined && e.width >= e.height));
   const wides = required.filter((n) => n.kind === 'bg' && !hasWide(n.key));
   const wideTable =
     wides.length === 0
       ? [TEXT.todoNone]
-      : [`| | ${TEXT.name} | ${TEXT.folder} | Prompt |`, '|---|---|---|---|', ...wides.map((n) => `| ${TEXT.kinds.bg} | \`${n.key}_${v.bg.wide}\` | \`raw_assets/bg/\` (${EXT_HINT.bg}) | ${promptFor('bg', n.key, v, prompts, true).replace(/\|/g, '\\|')} |`)];
+      : [`| | ${TEXT.name} | ${TEXT.folder} |`, '|---|---|---|', ...wides.map((n) => `| ${TEXT.kinds.bg} | \`${n.key}_${v.bg.wide}\` | \`raw_assets/bg/\` (${EXT_HINT.bg}) |`)];
   const first = missing.filter((n) => isFirst(n, needs, scenes));
   const rest = missing.filter((n) => !isFirst(n, needs, scenes));
   return [

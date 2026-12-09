@@ -76,7 +76,7 @@ describe('collab tickets (T12-08)', () => {
         asked.push(`${partner}|${seed}`);
         return { fanService: 1, cards: [card('eva', 'エヴァ', 'R', 'CAFE_STUDY', 'カフェで単語帳'), card('sophie', 'ソフィー', 'SR', 'PARK_DAY', '遊園地の一日'), card('mio', 'ミオ', 'SSR', 'CHAMPIONS', '優勝の紙吹雪')] };
       },
-      sheet: async (r) => ({ card: card(r.guest, 'ミオ', r.rarity, r.scene, '優勝の紙吹雪'), prompt: `PROMPT ${r.partner} ${r.guest}` }),
+      sheet: async (r) => ({ card: card(r.guest, 'ミオ', r.rarity, r.scene, '優勝の紙吹雪') }),
       labels: async (rows) => rows.map((r) => card(r.guest, 'ミオ', r.rarity, r.scene, '優勝の紙吹雪')),
     };
     render(<Vocabulary api={api} voice={silent} collab={cardsApi} />);
