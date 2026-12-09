@@ -1,17 +1,19 @@
 /**
  * The album's 「図鑑」 tab (T21-01, docs/02 §17.5): a card a main with how full her book is; a tap
  * opens her sheet — each kind's count and, for the empty places, a short line of the picture that
- * would fit there (the game never calls an image AI, rule 8).
+ * would fit there (the game never calls an image AI, rule 8). An empty tier of the study has its 「＋」
+ * beside the line (T17-10): the photo picker at once, into that tier, the count going up in place.
  * @see docs/02_gdd.md §17.5, docs/06_ui_ux.md §4.14
  */
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import type { BookSaveEntry, SceneCatalog } from '../ipc/protocol.ts';
 import { useArt } from '../art/library.ts';
 import { t } from '../i18n/index.ts';
 import { Sheet } from '../ui/Sheet.tsx';
 import { tapProps } from '../ui/feel.ts';
 import { useAlbumCollab } from './AlbumCollab.tsx';
-import { tierName } from './StudyPhotos.tsx';
+import { unlockOf, useUnlock } from '../ui/unlock.tsx';
+import { PlusFile, addStudyPhotos, tierName } from './StudyPhotos.tsx';
 import { bookOf, type BookEntry, type BookGap, type BookPhotos, type BookRow } from './book.ts';
 
 /** How many empty places a kind lists before 「ほか n」. */
@@ -26,11 +28,13 @@ const gapName = (g: BookGap): string =>
         ? tierName(Number(g.id))
         : (g.name ?? g.id);
 
-/** The photos of art.db and the collab pictures of learning.db, read once (empty when missing). */
-function useBookPhotos(): BookPhotos | null {
+/** The photos of art.db and the collab pictures of learning.db (empty when missing); `reload` reads them again. */
+function useBookPhotos(): { photos: BookPhotos | null; reload: () => void } {
   const lib = useArt();
   const collab = useAlbumCollab();
   const [photos, setPhotos] = useState<BookPhotos | null>(null);
+  const [n, setN] = useState(0);
+  const reload = useCallback(() => setN((x) => x + 1), []);
   useEffect(() => {
     let live = true;
     void Promise.all([
@@ -43,11 +47,11 @@ function useBookPhotos(): BookPhotos | null {
     return () => {
       live = false;
     };
-  }, [lib, collab]);
-  return photos;
+  }, [lib, collab, n]);
+  return { photos, reload };
 }
 
-function Row({ row, name }: { row: BookRow; name: string }) {
+function Row({ row, name, onStudy }: { row: BookRow; name: string; onStudy: (tier: number, files: File[]) => void }) {
   const rest = row.gaps.length - GAPS_SHOWN;
   return (
     <li className="book-row">
@@ -56,11 +60,18 @@ function Row({ row, name }: { row: BookRow; name: string }) {
         <b className="book-num">{row.places === null ? t('book.pictures', { n: row.pictures }) : t('book.count', { filled: row.filled, places: row.places })}</b>
       </div>
       {row.places !== null && row.places > 0 && <span className="book-bar" style={{ ['--fill' as string]: `${Math.round((100 * row.filled) / row.places)}%` }} aria-hidden="true" />}
-      {row.gaps.slice(0, GAPS_SHOWN).map((g) => (
-        <p key={g.id} className="book-wish">
-          {t('book.wish', { name, what: gapName(g) })}
-        </p>
-      ))}
+      {row.gaps.slice(0, GAPS_SHOWN).map((g) =>
+        g.kind === 'study' ? (
+          <div key={g.id} className="book-wish book-plus-row">
+            <span>{t('book.wish', { name, what: gapName(g) })}</span>
+            <PlusFile label={t('studyPhoto.bookAdd', { name, tier: gapName(g) })} onFiles={(f) => onStudy(Number(g.id), f)} />
+          </div>
+        ) : (
+          <p key={g.id} className="book-wish">
+            {t('book.wish', { name, what: gapName(g) })}
+          </p>
+        ),
+      )}
       {rest > 0 && <p className="book-wish muted">{t('book.more', { n: rest })}</p>}
     </li>
   );
@@ -68,8 +79,11 @@ function Row({ row, name }: { row: BookRow; name: string }) {
 
 /** The 「図鑑」 tab. @see docs/02 §17.5 */
 export function CharacterBook({ save, catalog }: { save: readonly BookSaveEntry[]; catalog: SceneCatalog | undefined }) {
-  const photos = useBookPhotos();
+  const lib = useArt();
+  const unlock = useUnlock();
+  const { photos, reload } = useBookPhotos();
   const [open, setOpen] = useState<string | null>(null);
+  const [note, setNote] = useState<string | null>(null);
   if (!photos) return null;
   const book = bookOf(save, catalog, photos);
   const sel: BookEntry | undefined = book.find((b) => b.key === open);
@@ -87,12 +101,31 @@ export function CharacterBook({ save, catalog }: { save: readonly BookSaveEntry[
         ))}
       </ul>
       {sel && (
-        <Sheet title={t('book.title', { name: sel.name })} onClose={() => setOpen(null)} className="book-sheet">
+        <Sheet title={t('book.title', { name: sel.name })} onClose={() => {
+            setOpen(null);
+            setNote(null);
+          }} className="book-sheet">
           <ul className="book-rows">
             {sel.rows.map((r) => (
-              <Row key={r.kind} row={r} name={sel.name} />
+              <Row
+                key={r.kind}
+                row={r}
+                name={sel.name}
+                onStudy={(tier, files) =>
+                  void addStudyPhotos(lib, files, sel.key, tier).then((x) => {
+                    setNote([t('studyPhoto.added', { n: x.added }), ...x.failed].join(' '));
+                    unlock(unlockOf(x.urls));
+                    reload();
+                  })
+                }
+              />
             ))}
           </ul>
+          {note && (
+            <p className="note" role="status">
+              {note}
+            </p>
+          )}
         </Sheet>
       )}
     </>

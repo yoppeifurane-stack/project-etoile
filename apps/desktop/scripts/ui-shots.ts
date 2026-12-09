@@ -590,19 +590,14 @@ async function tour(browser: Browser, url: string, d: (typeof DEVICES)[number]) 
     await clickText('.main [role=tab]', 'アルバム・回想');
     await clickText('.album [role=tab]', '勉強会の写真');
     await page.waitForTimeout(400);
+    // T17-10: 「写真を追加」 for 「全員」 shows the mains' cards; Eva's sheet has a row a tier with its 「＋」.
     await clickText('.scene-album-actions button', '写真を追加');
-    await page.locator('.scene-photo-sheet').waitFor({ timeout: 30_000 });
-    const pick = async (nth: number, text: RegExp) => {
-      await page.locator('.scene-photo-sheet .ds-picker').nth(nth).click();
-      await page.locator('.ds-pick-list [role=radio]').first().waitFor({ timeout: 10_000 });
-      if (!(await clickText('.ds-pick-list [role=radio]', text))) await page.keyboard.press('Escape');
-      await page.waitForTimeout(200);
-    };
-    await pick(0, /エヴァ/);
+    await page.locator('.study-who-sheet').waitFor({ timeout: 30_000 });
+    await clickText('.study-who-card', /エヴァ/);
+    await page.locator('.study-photo-sheet .study-tier-row').first().waitFor({ timeout: 30_000 });
     for (let tier = 1; tier <= 4; tier++) {
-      await pick(1, new RegExp(`^段階${tier}`));
       const files = [0, 1, 2].map((i) => ({ name: `study_${tier}_${i}.png`, mimeType: 'image/png', buffer: testPng(600 + tier * 10 + i, 800) }));
-      await page.locator('.scene-photo-sheet input[type=file]').setInputFiles(files);
+      await page.locator(`.study-photo-sheet .study-tier-row[data-tier="${tier}"] input[type=file]`).setInputFiles(files);
       // Three at once: the first big, 「2枚の絵も、いっしょに」 (T21-02).
       await page.locator('.ceremony-unlock').waitFor({ timeout: 30_000 });
       if (tier === 1) {
@@ -610,11 +605,11 @@ async function tour(browser: Browser, url: string, d: (typeof DEVICES)[number]) 
         await shot('art-unlock-many');
       }
       await page.locator('.ceremony-unlock').click();
-      await page.locator('.scene-photo-sheet .note').waitFor({ timeout: 30_000 });
+      await page.locator(`.study-photo-sheet .study-tier-row[data-tier="${tier}"] .study-tier-note`).waitFor({ timeout: 30_000 });
       await page.waitForTimeout(300);
     }
     await shot('study-photos-add');
-    await clickText('.scene-photo-sheet button', '閉じる');
+    await clickText('.study-photo-sheet .sheet-foot button', '閉じる');
     await page.waitForTimeout(400);
     await shot('album-study');
     await go('VOCABULARY');

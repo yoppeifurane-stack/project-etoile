@@ -470,6 +470,23 @@ async function main() {
         await together.click();
         await page.locator('.study-entrance').waitFor({ timeout: 60_000 });
         await check('study-entrance', false, v.name, v.layout);
+        // T17-10: 「写真 n ＋」 beside each card, 44px; it opens her photos' sheet (a row a tier, 「＋」 44px).
+        const small = await page.evaluate(() =>
+          [...document.querySelectorAll('.study-entrance .study-card-photos')].map((e) => e.getBoundingClientRect()).filter((r) => r.height < 43.5).length,
+        );
+        if (small) failures.push(`${v.name} study-entrance: 「写真 n ＋」 under 44px (${small})`);
+        const photosBtn = page.locator('.study-entrance .study-card-photos');
+        if ((await photosBtn.count()) > 0) {
+          await photosBtn.first().click();
+          await page.locator('.study-photo-sheet .study-tier-row').first().waitFor({ timeout: 30_000 });
+          await check('study-photo-sheet', false, v.name, v.layout);
+          const plusSmall = await page.evaluate(() =>
+            [...document.querySelectorAll('.study-photo-sheet .study-plus')].map((e) => e.getBoundingClientRect()).filter((r) => r.height < 43.5 || r.width < 43.5).length,
+          );
+          if (plusSmall) failures.push(`${v.name} study-photo-sheet: 「＋」 under 44px (${plusSmall})`);
+          await page.locator('.study-photo-sheet .sheet-foot button, .study-photo-sheet footer button').last().click();
+          await page.locator('.study-photo-sheet').waitFor({ state: 'detached', timeout: 30_000 });
+        } else failures.push(`${v.name} study-entrance: no 「写真 n ＋」`);
         await page.locator('.study-card-pick').first().click();
         await page.locator('.study-session .learn-question').waitFor({ timeout: 60_000 });
         await page.waitForTimeout(400);

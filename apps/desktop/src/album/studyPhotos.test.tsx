@@ -1,9 +1,10 @@
-/** The album's study photos (ADR-023, docs/11 §13, T17-02): by tier, capped by the setting, NEW, remove, adding without names. */
+/** The album's study photos (ADR-023, docs/11 §13, T17-02): by tier, capped by the setting, NEW, remove; her photos' sheet (T17-10). */
 import { afterEach, describe, expect, it } from 'vitest';
-import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { ArtContext, memoryArtLibrary, type ArtLibrary } from '../art/library.ts';
 import type { SceneCatalog } from '../ipc/protocol.ts';
-import { AlbumStudy } from './StudyPhotos.tsx';
+import { AlbumStudy, StudyPhotoSheet } from './StudyPhotos.tsx';
+import { choose } from '../ui/testControls.ts';
 
 afterEach(cleanup);
 
@@ -75,18 +76,116 @@ describe('the album of study photos (docs/11 §13)', () => {
     expect((await lib.studyPhotos()).filter((p) => p.contentKey === 'mio')).toEqual([]);
   });
 
-  it('adds photos for a character and a tier without file names', async () => {
-    const lib = memoryArtLibrary();
-    show(lib, 2);
-    fireEvent.click(await screen.findByRole('button', { name: '写真を追加' }));
-    const input = screen.getByLabelText('写真を取り込む') as HTMLInputElement;
+});
+
+const file = (w: number, name = `IMG_${w}.PNG`) => new File([png(w, 900) as Uint8Array<ArrayBuffer>], name);
+/** The hidden file input beside a 「＋」. */
+const inputOf = (plus: HTMLElement) => plus.nextElementSibling as HTMLInputElement;
+const rows = () => [...document.querySelectorAll('.study-tier-row')] as HTMLElement[];
+const row = (tier: number) => document.querySelector(`.study-tier-row[data-tier="${tier}"]`) as HTMLElement;
+
+const sheet = (lib: ArtLibrary, cap: number, onClose = () => {}) =>
+  render(
+    <ArtContext.Provider value={lib}>
+      <StudyPhotoSheet who={{ key: 'eva', name: 'エヴァ' }} cap={cap} onClose={onClose} />
+    </ArtContext.Provider>,
+  );
+
+describe('her photos\' sheet (T17-10, docs/06 §4.15)', () => {
+  // The cap is never 3: fan service 3 opens tier 4 with tier 3 (studyTierCap).
+  it('a row a tier the setting shows: fan service 1 → 1, 2 → 2, 3 (cap 4) → 4; no pickers', async () => {
+    for (const [cap, n] of [
+      [1, 1],
+      [2, 2],
+      [4, 4],
+    ] as const) {
+      sheet(await library(), cap);
+      await screen.findByRole('dialog', { name: 'エヴァの写真' });
+      await waitFor(() => expect(rows()).toHaveLength(n));
+      expect(document.querySelector('select')).toBeNull();
+      expect(screen.getAllByRole('button', { name: /に写真を追加$/ })).toHaveLength(n);
+      cleanup();
+    }
+  });
+
+  it('a row\'s 「＋」 takes several photos into that tier; they show in the row at once, NEW', async () => {
+    const lib = await library();
+    sheet(lib, 4);
+    const plus = await screen.findByRole('button', { name: '段階2 水着に写真を追加' });
+    const input = inputOf(plus);
+    expect(input.type).toBe('file');
     expect(input.multiple).toBe(true);
     await act(async () => {
-      fireEvent.change(input, { target: { files: [new File([png(700, 900) as Uint8Array<ArrayBuffer>], 'IMG_0001.PNG'), new File([png(701, 900) as Uint8Array<ArrayBuffer>], 'IMG_0002.PNG')] } });
+      fireEvent.change(input, { target: { files: [file(700), file(701)] } });
     });
-    await waitFor(async () => expect((await lib.studyPhotos()).map((p) => [p.contentKey, p.tier, p.number])).toEqual([
-      ['eva', 1, 1],
-      ['eva', 1, 2],
-    ]));
+    await waitFor(() => expect(within(row(2)).getByText('3枚')).toBeTruthy());
+    expect(within(row(2)).getByText('2枚を入れました')).toBeTruthy();
+    expect(within(row(2)).getAllByText('NEW')).toHaveLength(3);
+    expect((await lib.studyPhotos()).filter((p) => p.contentKey === 'eva' && p.tier === 2).map((p) => p.number)).toEqual([1, 2, 3]);
+    // Tier 1 untouched; the newest come first in the row.
+    expect(within(row(1)).getByText('1枚')).toBeTruthy();
+    expect(within(row(2)).getAllByRole('button', { name: /全画面で見る/ })[0]!.getAttribute('aria-label')).toBe('エヴァ・段階2 3を全画面で見る');
+  });
+
+  it('a drop on a row takes the photos into that tier; the border glows while over', async () => {
+    const lib = await library();
+    sheet(lib, 4);
+    await screen.findByRole('button', { name: '段階3 タオル・下着に写真を追加' });
+    fireEvent.dragOver(row(3));
+    expect(row(3).classList.contains('over')).toBe(true);
+    await act(async () => {
+      fireEvent.drop(row(3), { dataTransfer: { files: [file(710)] } });
+    });
+    expect(row(3).classList.contains('over')).toBe(false);
+    await waitFor(() => expect(within(row(3)).getByText('2枚')).toBeTruthy());
+    expect((await lib.studyPhotos()).filter((p) => p.tier === 3).length).toBe(2);
+  });
+
+  it('4 small, then 「+n」; a tap opens the viewer and marks it seen; 「場面 +m」 from the spots', async () => {
+    const lib = memoryArtLibrary();
+    for (let i = 0; i < 6; i++) await lib.studyImport(png(620 + i, 800), 'eva', 1, undefined, '2027-01-01');
+    await lib.sceneImport(png(900, 800), 'eva', 'sauna', undefined, '2027-01-01');
+    await lib.sceneImport(png(901, 800), 'eva', 'spa', undefined, '2027-01-01');
+    await lib.sceneImport(png(902, 800), 'mio', 'pool', undefined, '2027-01-01');
+    sheet(lib, 4);
+    await waitFor(() => expect(within(row(1)).getAllByRole('button', { name: /全画面で見る/ })).toHaveLength(4));
+    expect(within(row(1)).getByText('+2')).toBeTruthy();
+    await waitFor(() => expect(within(row(2)).getByText('場面 +1')).toBeTruthy());
+    expect(within(row(3)).getByText('場面 +1')).toBeTruthy();
+    expect(within(row(1)).queryByText(/場面/)).toBeNull();
+    fireEvent.click(within(row(1)).getByRole('button', { name: 'エヴァ・段階1 6を全画面で見る' }));
+    await waitFor(async () => expect((await lib.studyPhotos()).find((p) => p.number === 6)?.seen).toBe(true));
+    // No taking off here.
+    expect(screen.queryByRole('button', { name: /を外す$/ })).toBeNull();
+  });
+});
+
+describe('the album\'s 「写真を追加」 (T17-10)', () => {
+  it('filtered to her: her sheet at once', async () => {
+    show(await library(), 2);
+    await screen.findByRole('button', { name: 'エヴァ・段階1 1を全画面で見る' });
+    choose('キャラクター', 'ミオ');
+    fireEvent.click(screen.getByRole('button', { name: '写真を追加' }));
+    await screen.findByRole('dialog', { name: 'ミオの写真' });
+    expect(screen.queryByRole('button', { name: '‹ ほかのキャラ' })).toBeNull();
+  });
+
+  it('「全員」: the mains\' cards, then her sheet, then back to the cards; a closed sheet reads the album again', async () => {
+    const lib = await library();
+    show(lib, 2);
+    fireEvent.click(await screen.findByRole('button', { name: '写真を追加' }));
+    await screen.findByRole('dialog', { name: 'だれの写真を追加しますか' });
+    fireEvent.click(screen.getByRole('button', { name: 'ミオ（写真 1）' }));
+    await screen.findByRole('dialog', { name: 'ミオの写真' });
+    fireEvent.click(screen.getByRole('button', { name: '‹ ほかのキャラ' }));
+    await screen.findByRole('dialog', { name: 'だれの写真を追加しますか' });
+    fireEvent.click(screen.getByRole('button', { name: 'エヴァ（写真 2）' }));
+    const plus = await screen.findByRole('button', { name: '段階1 私服に写真を追加' });
+    await act(async () => {
+      fireEvent.change(inputOf(plus), { target: { files: [file(720)] } });
+    });
+    await waitFor(() => expect(within(row(1)).getByText('2枚')).toBeTruthy());
+    fireEvent.click(screen.getAllByRole('button', { name: '閉じる' }).at(-1)!);
+    await screen.findByRole('button', { name: 'エヴァ・段階1 2を全画面で見る' });
   });
 });
