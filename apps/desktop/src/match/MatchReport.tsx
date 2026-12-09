@@ -173,7 +173,7 @@ export function MatchReport({ data, onBack }: { data: MatchReportData; onBack: (
                       plays: r.plays,
                     })}
                 </span>
-                <span className={`ds-chip-static ds-num rp-epa ${r.epa >= 0 ? 'plus' : 'minus'}`}>{t('report.epa', { epa: signed(r.epa) })}</span>
+                <span data-analysis="" className={`ds-chip-static ds-num rp-epa ${r.epa >= 0 ? 'plus' : 'minus'}`}>{t('report.epa', { epa: signed(r.epa) })}</span>
               </li>
             ))}
           </ol>
@@ -284,7 +284,7 @@ export function MatchReport({ data, onBack }: { data: MatchReportData; onBack: (
                       text: p.text,
                     })}
                   </span>
-                  <span className={`ds-chip-static ds-num rp-epa ${p.epa >= 0 ? 'plus' : 'minus'}`}>
+                  <span data-analysis="" className={`ds-chip-static ds-num rp-epa ${p.epa >= 0 ? 'plus' : 'minus'}`}>
                     {t('report.epa', { epa: signed(p.epa) })}
                   </span>
                 </button>

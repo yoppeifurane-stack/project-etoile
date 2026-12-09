@@ -81,6 +81,18 @@ describe('the screen rules (T18-04)', () => {
     assert.equal(r.failures.length, 1);
     assert.match(r.failures[0]!, /ROSTER\/player\/能力/);
   });
+  it('`*` takes every screen (T22-08); an allowed finding still passes', () => {
+    const found: RuleFinding[] = [{ rule: 5, where: 'screen', text: '250字' }];
+    const r = judgeRules(
+      [
+        { view: 'iphone-se', screen: 'MATCHES', found },
+        { view: 'iphone-se', screen: 'help/glossary', found },
+      ],
+      { limits, reworked: ['*'], allow: [{ screen: 'help/glossary', rule: 5, reason: 'reading' }] },
+    );
+    assert.deepEqual(r.failures.map((f) => f.split(':')[0]), ['iphone-se MATCHES']);
+    assert.ok(r.report.some((l) => l.includes('全画面')));
+  });
   it('⑤ names where the characters are', async () => {
     const f = await run(`<ul>${'<li class="row">あいうえおかきくけこ</li>'.repeat(25)}</ul><h2>見出し</h2>`);
     const five = f.find((x) => x.rule === 5);

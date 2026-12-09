@@ -750,11 +750,11 @@ export function App({
           {/* The one main step big at the foot (T11-04): continue, else a new game; the rest beside it. */}
           <nav className="title-menu">
             {resumable && (
-              <button type="button" className="primary main-action" onClick={() => run(openGame)} disabled={busy}>
+              <button type="button" className="primary main-action" disabled={busy} {...tapProps({ disabled: busy, onClick: () => run(openGame) }, 'decide')}>
                 <Icon name="play" size={22} /> {t('title.continue', { team: resumable })}
               </button>
             )}
-            <button type="button" className={resumable ? '' : 'primary main-action'} onClick={() => setScreen({ name: 'newGame' })}>
+            <button type="button" className={resumable ? '' : 'primary main-action'} {...tapProps({ onClick: () => setScreen({ name: 'newGame' }) }, resumable ? 'tap' : 'decide')}>
               {!resumable && <Icon name="play" size={22} />} {t('title.newGame')}
             </button>
             <button type="button" onClick={() => setScreen({ name: 'load' })}>

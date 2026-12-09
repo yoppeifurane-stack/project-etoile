@@ -37,6 +37,7 @@
     "test:ui": "pnpm --filter @etoile/desktop test",
     "layout-check": "node apps/desktop/scripts/layout-check.ts",
     "ui-shots": "node apps/desktop/scripts/ui-shots.ts",
+    "taps-week": "node apps/desktop/scripts/taps-week.ts",
     "test:rust": "cargo test --manifest-path apps/desktop/src-tauri/Cargo.toml --lib",
     "tauri": "pnpm --filter @etoile/desktop tauri",
     "event-check": "node tools/event-check.ts",

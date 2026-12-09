@@ -7,7 +7,7 @@
  * `data-content` — and the app's frame, the top bar and the tab bar, not counted; with a sheet open, only
  * the sheet). The reworked
  * screens fail on a violation; the others are listed in `reports/screen-rules.md`. Exceptions with a
- * reason in `screen-rules.allow.json`.
+ * reason in `screen-rules.allow.json`. Since T22-08 every screen fails (`reworked: ["*"]`).
  * @see docs/06_ui_ux.md §3.3
  */
 
@@ -36,7 +36,7 @@ export interface RuleAllow {
 
 export interface RulesConfig {
   readonly limits: RuleLimits;
-  /** The screens reworked so far: a violation there fails the run. `a/*` takes every screen under `a/`. */
+  /** The screens reworked so far: a violation there fails the run. `a/*` takes every screen under `a/`, `*` every screen (T22-08). */
   readonly reworked: readonly string[];
   readonly allow: readonly RuleAllow[];
 }
@@ -145,7 +145,7 @@ export function judgeRules(all: readonly ScreenFindings[], cfg: RulesConfig): { 
   const rows: string[] = [];
   const counts = new Map<string, number>();
   for (const s of [...all].sort((a, b) => (a.screen < b.screen ? -1 : a.screen > b.screen ? 1 : a.view < b.view ? -1 : a.view > b.view ? 1 : 0))) {
-    const reworked = cfg.reworked.some((r) => r === s.screen || (r.endsWith('/*') && s.screen.startsWith(r.slice(0, -1))));
+    const reworked = cfg.reworked.some((r) => r === '*' || r === s.screen || (r.endsWith('/*') && s.screen.startsWith(r.slice(0, -1))));
     for (const f of s.found) {
       const ok = allowed(f, s.screen, cfg.allow);
       const mark = ok ? `許可（${ok.reason}）` : reworked ? '**失敗**' : '直し残し';
@@ -158,9 +158,9 @@ export function judgeRules(all: readonly ScreenFindings[], cfg: RulesConfig): { 
   const report = [
     '# 画面のきまりの確認（T18-04）',
     '',
-    '`pnpm layout-check` が出す（`docs/06` §3.3、`docs/05` §14 の KPI8）。作り直した画面は違反があれば失敗、ほかの画面は直し残しとして一覧に出す。例外は `apps/desktop/scripts/screen-rules.allow.json`（理由つき）。',
+    '`pnpm layout-check` が出す（`docs/06` §3.3、`docs/05` §14 の KPI8）。対象の画面（T22-08 から全画面）は違反があれば失敗。例外は `apps/desktop/scripts/screen-rules.allow.json`（理由つき）。',
     '',
-    `- 作り直した画面：${cfg.reworked.join('、')}`,
+    `- 失敗の対象：${cfg.reworked.includes('*') ? '全画面（T22-08）' : cfg.reworked.join('、')}`,
     `- 確かめた画面：${screens.size}`,
     `- 失敗：${failures.length}`,
     ...([1, 2, 3, 4, 5] as const).map((r) => `- きまり${r}（${RULE_NAMES[r]}）の直し残し：${counts.get(`${r}`) ?? 0}`),

@@ -83,6 +83,7 @@ pnpm test:rust          # Rust（src-tauri）の単体テスト（Rust が要る
 pnpm league-sim --seasons 30
 pnpm event-sim [--seasons 3]  # イベントの発生数・未読の割合・キャラの偏り（T6-09、docs/05 §13）
 pnpm highlights [--seeds 2]   # 1試合の見どころの数（T20-02、docs/05 §14 KPI7）
+pnpm taps-week [--weeks 10]   # 1週あたりのタップ数（T22-08、記録だけ、docs/05 §14）
 pnpm tauri dev          # デスクトップアプリ（Phase 3〜）
 ```
 
