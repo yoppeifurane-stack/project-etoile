@@ -3089,6 +3089,12 @@
   color: #fff;
   background: #120a1c;
 }
+/* The whole screen, over the heading and the tabs (T17-03; T23-06): the screen's entrance leaves an
+   identity transform on .main (its fill), which would hold the fixed layer inside .main. */
+.main:has(.study-session) {
+  animation: none;
+  transform: none;
+}
 .study-stage {
   position: absolute;
   inset: 0;
