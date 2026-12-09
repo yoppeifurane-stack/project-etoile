@@ -2,7 +2,7 @@
   "id": "QB_GUNSLINGER",
   "name": "Gunslinger",
   "nameJa": "強気の配球",
-  "description": "狭い窓にも迷わず投げ込む（インターセプトも増える両刃）。",
+  "description": "狭い窓にも迷わず投げ込む。インターセプトも増える両刃。",
   "rarity": "UNCOMMON",
   "category": "POSITIVE",
   "positions": ["QB"],

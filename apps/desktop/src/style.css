@@ -1450,6 +1450,7 @@ label.block {
 .learn-end-meaning { opacity: 0.8; font-size: 0.9rem; }
 .learn-end-word { font-size: 1.05rem; }
 .learn-end-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.learn-end-noday { margin: 4px 0; font-size: 0.9rem; color: var(--muted, #667); }
 .learn-end-actions .learn-today { width: auto; min-height: 56px; margin: 0; font-size: 1.2rem; }
 .learn-end-actions button { min-height: 44px; }
 

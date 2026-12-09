@@ -4,6 +4,7 @@
  * hides the rest; the old dashboard and the other screens are reached from the commands.
  * @see docs/06_ui_ux.md §4.0
  */
+import { studyDayWords } from '../learning/studyDay.ts';
 import { RivalAce } from '../match/RivalAce.tsx';
 import { homeBackground, useHomeCollab } from '../home/background.ts';
 import { useRecentPicture } from '../home/recent.ts';
@@ -404,7 +405,9 @@ export function Stage({
         return onNextStop();
     }
   };
-  const recChips = previewWords(rec.preview);
+  // The study day's preview (T23-03): in an action slot, what studying today would bring.
+  const studyPv = c.actionSlot && topics?.studyDay && topics.studyDay.cards > 0 ? studyDayWords(topics.studyDay) : undefined;
+  const recChips = [...previewWords(rec.preview), ...(rec.kind === 'STUDY' && studyPv ? [studyPv] : [])];
   // What the home shows big (T12-00, ADR-016): one place decides, so the home and the collaboration
   // art (T12-10, which adds `collab` here while no event plays) stay out of each other's way.
   const homeCollab = useHomeCollab();
@@ -641,7 +644,7 @@ export function Stage({
               quiet={quiet(a)}
             />
           ))}
-        <CommandTile icon="book" label={t('stage.french')} onClick={press(() => onOpen('VOCABULARY'))} quiet={quiet('FRENCH')} />
+        <CommandTile icon="book" label={t('stage.french')} {...(studyPv ? { note: studyPv } : {})} onClick={press(() => onOpen('VOCABULARY'))} quiet={quiet('FRENCH')} />
         <CommandTile icon="coin" label={t('stage.office')} onClick={press(() => onOpen('CONTRACTS'))} quiet={quiet('OFFICE')} />
         {c.actionSlot ? (
           <CommandTile icon="moon" tone="moon" label={t('day.action.REST')} disabled={locked} onClick={press(() => onAdvance('REST'))} quiet={quiet('REST')} />

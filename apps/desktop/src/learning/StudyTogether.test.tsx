@@ -144,6 +144,26 @@ describe('the entrance (docs/02 §10.13)', () => {
     expect(screen.queryByRole('button', { name: 'ふたりきりの勉強会' })).toBeNull();
   });
 
+  it('a study day (T23-03): the session over, the day ends and the game goes on to the next day', async () => {
+    const api = await learning();
+    const { lib } = await photos();
+    const ends: boolean[] = [];
+    render(
+      <ArtContext.Provider value={lib}>
+        <Vocabulary api={api} voice={voice} study={studyApi(4)} day={{ can: true, end: (home) => void ends.push(home) }} />
+      </ArtContext.Provider>,
+    );
+    fireEvent.click(await screen.findByRole('button', { name: 'ふたりきりの勉強会' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'エヴァと勉強する' }));
+    await waitFor(() => expect(document.querySelectorAll('button.learn-choice').length).toBeGreaterThan(1));
+    await act(async () => {
+      fireEvent.click(document.querySelector<HTMLButtonElement>('button.learn-choice')!);
+    });
+    await waitFor(async () => expect((await api.today(false)).answered).toBe(1));
+    fireEvent.click(screen.getByRole('button', { name: 'やめる' }));
+    await waitFor(() => expect(ends).toEqual([true]));
+  });
+
   it('two big buttons; any of the mains starts a session with her', async () => {
     const api = await learning();
     const s = studyApi(4);

@@ -99,6 +99,7 @@ export function Vocabulary({
   messages = null,
   study = null,
   firstStudy = false,
+  day = null,
 }: {
   api: LearningApi;
   voice: Voice;
@@ -117,8 +118,43 @@ export function Vocabulary({
   messages?: MessagesApi | null;
   /** Studying together with a main of the open save (T17-03). */
   study?: StudyApi | null;
+  /**
+   * The study day (T23-03, docs/02 §10.14): `can` while the game is in an action slot; `end` moves
+   * the game to the next day's first slot (`home`: then to the home).
+   */
+  day?: { readonly can: boolean; readonly end: (home: boolean) => void } | null;
 }) {
   const [tab, setTab] = useState<Tab>('STUDY');
+  // A card of today graded here makes a study day; closing the screen (or 「今日はここまで」) ends it.
+  const [graded, setGraded] = useState(false);
+  const gradedRef = useRef(false);
+  const ended = useRef(false);
+  const dayRef = useRef(day);
+  dayRef.current = day;
+  const endDay = (home: boolean) => {
+    const d = dayRef.current;
+    if (!d?.can || !gradedRef.current || ended.current) return;
+    ended.current = true;
+    d.end(home);
+  };
+  const endRef = useRef(endDay);
+  endRef.current = endDay;
+  useEffect(() => () => endRef.current(false), []);
+  const learnApi = useMemo<LearningApi>(
+    () => ({
+      ...api,
+      answer: async (cardId, verdict, responseMs, answerText) => {
+        const o = await api.answer(cardId, verdict, responseMs, answerText);
+        if (o.graded && !gradedRef.current) {
+          gradedRef.current = true;
+          setGraded(true);
+        }
+        return o;
+      },
+    }),
+    [api],
+  );
+  const dayEnd = day && graded ? { can: day.can, onEnd: () => endDay(true) } : undefined;
   // The study session takes the whole screen (T17-03).
   const [inStudy, setInStudy] = useState(false);
   const [prefs, setPrefsState] = useState<LearnPrefs>(() => loadLearnPrefs());
@@ -141,7 +177,7 @@ export function Vocabulary({
           ))}
         </div>
       )}
-      {tab === 'STUDY' && <Study api={api} voice={voice} prefs={prefs} cue={cue} time={time} onSession={setInSession} onStudy={setInStudy} study={study} firstStudy={firstStudy} {...(uses ? { onUse: () => setTab('USE') } : {})} {...(partner ? { partner } : {})} {...(collab ? { collab } : {})} {...(messages ? { messages } : {})} />}
+      {tab === 'STUDY' && <Study api={learnApi} voice={voice} prefs={prefs} cue={cue} time={time} onSession={setInSession} onStudy={setInStudy} study={study} firstStudy={firstStudy} dayEnd={dayEnd} {...(uses ? { onUse: () => setTab('USE') } : {})} {...(partner ? { partner } : {})} {...(collab ? { collab } : {})} {...(messages ? { messages } : {})} />}
       {tab === 'USE' && uses && <Uses api={uses} wallet={async () => (await api.today(false)).wallet} />}
       {tab === 'MAP' && <ParisMap load={api.parisMap} />}
       {tab === 'STATS' && <Stats api={api} />}
@@ -219,6 +255,7 @@ function Study({
   study,
   firstStudy,
   onStudy,
+  dayEnd,
 }: {
   api: LearningApi;
   voice: Voice;
@@ -230,6 +267,8 @@ function Study({
   study: StudyApi | null;
   firstStudy: boolean;
   onStudy: (on: boolean) => void;
+  /** The study day's end (T23-03): present once a card of today was graded. */
+  dayEnd: { readonly can: boolean; readonly onEnd: () => void } | undefined;
   onUse?: () => void;
   partner?: PartnerApi;
   collab?: CollabCardsApi;
@@ -528,6 +567,7 @@ function Study({
         size={size}
         balance={w.PT}
         topics={topicBand}
+        day={dayEnd}
       />
       </>
     );
@@ -556,7 +596,7 @@ function Study({
     return (
       <div className="learn-start study-start">
         {modes}
-        <StudyTogether api={api} voice={voice} study={study} audio={audio} onRunning={studyRunning} onDone={() => void refresh()} />
+        <StudyTogether api={api} voice={voice} study={study} audio={audio} onRunning={studyRunning} onDone={() => (dayEnd?.can ? dayEnd.onEnd() : void refresh())} />
       </div>
     );
   return (

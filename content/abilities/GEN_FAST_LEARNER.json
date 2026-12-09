@@ -2,7 +2,7 @@
   "id": "GEN_FAST_LEARNER",
   "name": "Fast Learner",
   "nameJa": "吸収力",
-  "description": "練習の経験値と戦術理解度の上昇が速い（試合外の効果）。",
+  "description": "練習の経験値と戦術理解度の上昇が速い。試合の外で効く。",
   "rarity": "UNCOMMON",
   "category": "POSITIVE",
   "positions": [

@@ -4,6 +4,7 @@
  * executor (Tauri in the desktop app, sql.js in a plain browser).
  * @see docs/06_ui_ux.md §2, docs/07_tech_architecture.md §3.3, docs/02_gdd.md §13
  */
+import { studyDayPreview, type StudyDayPreview } from './learning/studyDay.ts';
 import { AccessibilitySettings } from './a11y/AccessibilitySettings.tsx';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { gameKey, migrate, OldFormatError, saveSummary, touchSave, type Topic, type TopicAction, type TopicState } from '@etoile/persistence';
@@ -548,6 +549,15 @@ export function App({
       setStage((await jobs!.run({ kind: 'stage' })).data);
     });
 
+  /**
+   * The study day (T23-03, docs/02 §10.14): studying in an action slot ends the day; the game goes
+   * to the next day's first slot (the same path as REST). `home`: from 「今日はここまで」, to the home.
+   */
+  const studyDay = (home: boolean) => {
+    if (home) setScreen({ name: 'game', section: 'DASHBOARD' });
+    void day(async () => (await jobs!.run({ kind: 'studyDay' })).data);
+  };
+
   /** A talk, a session or a choice (T6-09): the event to play, or what came of it and the day on. */
   const act = (job: () => Promise<ActionData>) =>
     run(async () => {
@@ -573,10 +583,19 @@ export function App({
   const [topicFlow, setTopicFlow] = useState<{ readonly step: 'SHEET' | 'STUDY'; readonly action: TopicAction; readonly toGo: number; readonly way: ShortWay; readonly go: () => void } | null>(null);
   // Today's cards left (the home's recommendation, T18-03): read with the topics.
   const [cardsLeft, setCardsLeft] = useState(0);
+  // What a study day would bring (T23-03): the same view and course the all course uses.
+  const [studyPv, setStudyPv] = useState<StudyDayPreview | undefined>(undefined);
   useEffect(() => {
     if (learning) void learning.topics().then(setTopics, () => {});
-    if (learning) void learning.today(false).then((d) => setCardsLeft(d.due.length + d.fresh.length), () => {});
-  }, [learning, screen]);
+    if (learning)
+      void learning.today(false).then(
+        (d) => {
+          setCardsLeft(d.due.length + d.fresh.length);
+          setStudyPv(studyDayPreview(d));
+        },
+        () => {},
+      );
+  }, [learning, screen, stage?.calendar.date]);
   /**
    * Runs `go` when the action's topics are held; else the sheet 「あと n 問」 (the short study of
    * today's cards, five new cards for today, or 「明日また」), and `go` once they are.
@@ -613,7 +632,7 @@ export function App({
       knacks: { levels: kn.levels, players: kn.players },
     };
   };
-  const topicGate: TopicGate | undefined = learning && topics ? { state: topics, need: needTopics, cardsLeft, resources } : undefined;
+  const topicGate: TopicGate | undefined = learning && topics ? { state: topics, need: needTopics, cardsLeft, resources, ...(studyPv ? { studyDay: studyPv } : {}) } : undefined;
   /**
    * An action that uses topics: they are used first in learning.db, and given back when the game
    * refuses the action (ADR-021: no two-phase spend). Without learning.db, none are used.
@@ -1398,6 +1417,7 @@ export function App({
                   : null
               }
               study={study}
+              day={stage && jobs ? { can: stage.calendar.actionSlot && !stage.event, end: studyDay } : null}
               letters={{ items: letters, onOpen: (id) => setSceneFlow({ id, ...(letters.find((l) => l.id === id)?.place ? { place: letters.find((l) => l.id === id)!.place! } : {}) }) }}
               messages={{
                 draw: async (n) => (await jobs.run({ kind: 'drawMessage', n })).data,

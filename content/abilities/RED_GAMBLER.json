@@ -2,7 +2,7 @@
   "id": "RED_GAMBLER",
   "name": "Gambler",
   "nameJa": "ギャンブラー",
-  "description": "ゾーンでルートに飛び込む。当たればINT、外れれば大きく空く（両刃）。",
+  "description": "ゾーンでルートに飛び込む。当たればINT、外れれば大きく空く両刃。",
   "rarity": "NEGATIVE",
   "category": "NEGATIVE",
   "positions": [

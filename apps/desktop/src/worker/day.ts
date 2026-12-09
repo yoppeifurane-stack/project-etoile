@@ -314,3 +314,26 @@ export async function nextStop(db: SqlExecutor): Promise<DayData> {
     ...(practice.length ? { practice, ...(practiceDay ? { practiceDay } : {}) } : {}),
   };
 }
+
+/** A study day's end (T23-03): the days on, and whether the time moved. */
+export type StudyDayData = DayData & { readonly advanced: boolean };
+
+/**
+ * A study day (ADR-026, docs/02 §10.14): the rest of the day's slots go to French (`day_log`
+ * FRENCH) and the game moves to the next day's first slot — a day off's day slot uses its night too.
+ * The same way as any action (`advanceDay`), so the week's processing and the stops are as before.
+ * Not in an action slot (a game day before or after the game) or with an event on the stage, the
+ * time does not move. A scene that starts at the night slot stops there (it waits locked, as for
+ * 「次の予定へ」).
+ * @see docs/02 §10.14, §16.3
+ */
+export async function studyDay(db: SqlExecutor): Promise<StudyDayData> {
+  const before = await calendarData(db);
+  if (!before.actionSlot || (await pendingEvent(db))) return { calendar: before, advanced: false };
+  const first = await advanceDay(db, 'FRENCH');
+  if (first.turn || first.locked || first.calendar.date !== before.date || !first.calendar.actionSlot) return { ...first, advanced: true };
+  const second = await advanceDay(db, 'FRENCH');
+  const memorials = [...(first.memorials ?? []), ...(second.memorials ?? [])];
+  const filed = (first.filed ?? 0) + (second.filed ?? 0);
+  return { ...first, ...second, ...(memorials.length ? { memorials } : {}), ...(filed ? { filed } : {}), advanced: true };
+}

@@ -388,6 +388,8 @@ export interface ReviewOutcome {
   readonly earned: number;
   readonly overflow: number;
   readonly memory: CardMemory;
+  /** A card of today (due or new) was graded: it makes a study day (T23-03); early practice does not. */
+  readonly graded: boolean;
 }
 
 /**
@@ -480,5 +482,5 @@ export async function recordReview(
     ],
   });
   await db.execBatch(st);
-  return { rating, points, earned, overflow, memory: next };
+  return { rating, points, earned, overflow, memory: next, graded: wasDue || wasNew };
 }

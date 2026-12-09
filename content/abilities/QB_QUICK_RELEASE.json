@@ -2,7 +2,7 @@
   "id": "QB_QUICK_RELEASE",
   "name": "Quick Release",
   "nameJa": "早撃ち",
-  "description": "ラッシャーが迫ってもぎりぎりまで落ち着いて投げられる（急がされる時間が短い）。",
+  "description": "ラッシャーが迫ってもぎりぎりまで落ち着いて投げられる。急がされる時間が短い。",
   "rarity": "RARE",
   "category": "POSITIVE",
   "positions": ["QB"],

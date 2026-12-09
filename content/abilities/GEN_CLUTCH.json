@@ -2,7 +2,7 @@
   "id": "GEN_CLUTCH",
   "name": "Clutch",
   "nameJa": "勝負強さ",
-  "description": "終盤の接戦（クラッチ）で判断力・冷静さが上がる。",
+  "description": "終盤の接戦、クラッチの場面で判断力・冷静さが上がる。",
   "rarity": "RARE",
   "category": "POSITIVE",
   "positions": [
