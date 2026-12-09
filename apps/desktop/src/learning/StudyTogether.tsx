@@ -10,7 +10,7 @@
  * nothing over the photo after an answer (a right one goes on by itself; a wrong one is one line).
  * @see docs/02_gdd.md §10.13, docs/06_ui_ux.md §4.15, docs/11_art_pipeline.md §13
  */
-import { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { pickStudyPhoto, studyCandidates, type StudyCandidate } from '@etoile/core';
 import type { QueueCard, VocabItem } from '@etoile/learning';
 import type { ClubRef, StudyData } from '../ipc/protocol.ts';
@@ -43,6 +43,35 @@ export interface StudyApi {
 
 /** A hash that names no photo: a ledger's "seen" reset without marking one (docs/11 §13). */
 const NO_PHOTO = '0'.repeat(64);
+/** The gap between her photo's frame and the card under it (T23-07), in px. */
+const CARD_GAP = 6;
+
+/**
+ * Her photo's frame above the card on a portrait screen (T23-07): the session's `--study-card-space`
+ * is the height the card takes at the bottom (and a small gap), so the card and its choices cover
+ * nothing of her. It follows the card's own height (a written answer is taller than four choices);
+ * a miss folding the card to its one line keeps the frame where it was (the photo does not jump).
+ * @see docs/06_ui_ux.md §4.15
+ */
+export function useCardSpace(session: HTMLElement | null, glass: HTMLElement | null, on: boolean): void {
+  useLayoutEffect(() => {
+    if (!session) return undefined;
+    if (!on || !glass) {
+      session.style.removeProperty('--study-card-space');
+      return undefined;
+    }
+    const measure = () => {
+      if (glass.querySelector('.learn-question.missed')) return;
+      const space = Math.round(session.getBoundingClientRect().bottom - glass.getBoundingClientRect().top + CARD_GAP);
+      if (space > CARD_GAP) session.style.setProperty('--study-card-space', `${space}px`);
+    };
+    measure();
+    const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(measure) : null;
+    ro?.observe(glass);
+    ro?.observe(session);
+    return () => ro?.disconnect();
+  }, [session, glass, on]);
+}
 
 /** How many study sessions began today (the photos' display stream, docs/11 §13). */
 function nextRound(date: string): number {
@@ -263,6 +292,10 @@ export function StudySession({
   const [flash, setFlash] = useState(0);
   const [rights, setRights] = useState(0);
   const shot = useRef<HTMLDivElement>(null);
+  // Her photo's frame ends above the card (T23-07, portrait).
+  const [sessionEl, setSessionEl] = useState<HTMLDivElement | null>(null);
+  const [glassEl, setGlassEl] = useState<HTMLDivElement | null>(null);
+  useCardSpace(sessionEl, glassEl, portrait && phase === 'QUIZ');
   const [shake, setShake] = useState<{ kind: StudyShake; n: number } | null>(null);
   /** Shakes the photo layer (not under 「動きを減らす」). */
   const shakeIt = (kind: StudyShake) => {
@@ -362,7 +395,7 @@ export function StudySession({
     ) : null;
   const ending = phase !== 'QUIZ';
   return (
-    <div className={`study-session${ending ? ' ending' : ''}`} data-phase={phase} data-tier={flow.act}>
+    <div ref={setSessionEl} className={`study-session${ending ? ' ending' : ''}`} data-phase={phase} data-tier={flow.act}>
       {portrait && <OneScreen />}
       <div className="study-stage" aria-hidden={phase === 'QUIZ' ? undefined : 'true'}>
         <div ref={shot} className="study-shot" data-shake={shake ? `${shake.kind}:${shake.n}` : undefined}>
@@ -380,7 +413,7 @@ export function StudySession({
             <span className="study-left">{t('study.left', { n: left })}</span>
           </div>
           {card && item && (
-            <div className="study-glass">
+            <div ref={setGlassEl} className="study-glass">
               <QuestionView
                 key={`${card.cardId}:${index}`}
                 bare
