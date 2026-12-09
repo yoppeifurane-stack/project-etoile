@@ -6,7 +6,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { addDays, calendarDate, calendarStep, DAY_END_MS, inDayMs, addToWallet, answerPoints, countingDay, creditDay, emptyWallet, mergeWallets, startDay, type RewardConfig } from '../src/index.ts';
+import { addDays, calendarDate, calendarStep, DAY_END_MS, inDayMs, addToWallet, answerPoints, creditDay, emptyWallet, mergeWallets, startDay, type RewardConfig } from '../src/index.ts';
 
 const cfg = (JSON.parse(readFileSync(new URL('../../../content/learning.json', import.meta.url), 'utf8')) as { rewards: RewardConfig }).rewards;
 
@@ -45,17 +45,6 @@ describe('the day (docs/02 §10.5)', () => {
     const day = startDay('2027-01-05');
     assert.equal(creditDay(day, 10, 'MODEST', cfg).earned, 5);
     assert.equal(creditDay(day, 10, 'DISPLAY_ONLY', cfg).earned, 0);
-  });
-});
-
-describe('the date guard (docs/05 §8.2)', () => {
-  it('a date put back counts on the latest day seen (its cap carries on)', () => {
-    assert.equal(countingDay('2027-01-03', '2027-01-05', cfg), '2027-01-05');
-    assert.equal(countingDay('2027-01-06', '2027-01-05', cfg), '2027-01-06');
-    assert.equal(countingDay('2027-01-06', null, cfg), '2027-01-06');
-  });
-  it('a date far ahead counts (the learning calendar jumps with the game, T23-01)', () => {
-    assert.equal(countingDay('2030-01-01', '2027-01-05', cfg), '2030-01-01');
   });
 });
 

@@ -374,7 +374,14 @@ async function tour(browser: Browser, url: string, d: (typeof DEVICES)[number]) 
     await shot('learn-end-fly');
     await page.waitForTimeout(1500); // the balance counts up
     await shot('learn-end');
-    await page.getByRole('button', { name: '学習の最初へ' }).click();
+    // In an action slot the study ends the day (T23-03): 「今日はここまで」 goes to the next day's first slot, home.
+    const dayEnd = page.locator('.learn-day-end');
+    if ((await dayEnd.count()) > 0) {
+      await dayEnd.click();
+      await page.locator('.stage').waitFor({ timeout: 60_000 });
+      await page.waitForTimeout(1500);
+      await shot('learn-day-end-home');
+    } else await page.getByRole('button', { name: '学習の最初へ' }).click();
   });
 
   // Collab (T12-08–T12-10): a ticket from the dev server's hook, its cards, a request's sheet (the

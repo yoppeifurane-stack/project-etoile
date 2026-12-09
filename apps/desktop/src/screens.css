@@ -2755,6 +2755,9 @@
   font-weight: 700;
   line-height: 1.4;
   white-space: nowrap;
+  max-width: calc(100% - 6px);
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 @media (max-height: 700px) {
   .ds-home .stage-commands .ds-tile {

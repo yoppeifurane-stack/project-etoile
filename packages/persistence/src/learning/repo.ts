@@ -8,7 +8,6 @@ import {
   addToWallet,
   answerPoints,
   cardModes,
-  countingDay,
   creditDay,
   MODES,
   newCardMemory,
@@ -286,7 +285,7 @@ export async function practiceCards(db: SqlExecutor, limit: number, prefer: read
 }
 
 export async function todaysCards(db: SqlExecutor, now: string, localDate: string, cfg: LearningNumbers): Promise<{ due: QueueCard[]; fresh: QueueCard[] }> {
-  const day = countingDay(localDate, await maxSeenDate(db), cfg.rewards) ?? localDate;
+  const day = localDate;
   const settings = await learningSettings(db, cfg);
   const newWords = (await wordPace(db, day, cfg)).now;
   // Only the cards the queue can take (T7-10: 6,000 words are ~39,000 cards): those already seen, the
@@ -359,17 +358,13 @@ export async function wordPace(db: SqlExecutor, day: string, cfg: LearningNumber
  * @see docs/02 §10.12, §10.14
  */
 export async function addNewCardsToday(db: SqlExecutor, localDate: string, count: number, cfg: LearningNumbers): Promise<boolean> {
-  const day = countingDay(localDate, await maxSeenDate(db), cfg.rewards) ?? localDate;
+  const day = localDate;
   const p = await wordPace(db, day, cfg);
   if (p.waiting >= cfg.pace.bankDays * p.perDay + count) return false;
   await db.execBatch([{ sql: 'UPDATE learning_profile SET word_bank = ?, word_bank_date = ? WHERE id = 1', params: [p.waiting + count, day] }]);
   return true;
 }
 
-async function maxSeenDate(db: SqlExecutor): Promise<string | null> {
-  const [row] = await db.query('SELECT max_seen_date FROM learning_profile WHERE id = 1');
-  return s(row?.['max_seen_date']);
-}
 
 export async function walletBalances(db: SqlExecutor): Promise<Wallet> {
   const rows = await db.query('SELECT point_type, balance FROM wallet');
@@ -414,8 +409,9 @@ export async function recordReview(
   const next = reviewCard(memory, rating, a.now, cfg.srs);
   const points = answerPoints({ mode, rating, wasDue, wasNew }, cfg.rewards);
 
-  const maxSeen = await maxSeenDate(db);
-  const date = countingDay(a.localDate, maxSeen, cfg.rewards);
+  // The learning calendar never goes back (T23-01), so the day is the calendar's (the old device-date
+  // guard is gone, T23-05; `learning_profile.max_seen_date` is no longer written).
+  const date = a.localDate;
   const settings = await learningSettings(db, cfg);
   let earned = 0;
   let overflow = 0;
@@ -426,55 +422,52 @@ export async function recordReview(
       params: [next.due, next.stability, next.difficulty, next.elapsedDays, next.scheduledDays, next.learningSteps, next.reps, next.lapses, next.state, next.lastReview, a.cardId],
     },
   ];
-  if (date !== null) {
-    const day = await dayState(db, date);
-    const credit = creditDay(day, points, settings.bonusStrength, cfg.rewards);
-    earned = credit.earned;
-    if (!day.exists)
-      st.push({
-        sql: 'INSERT INTO daily_learning (local_date) VALUES (?)',
-        params: [date],
-      });
+  const day = await dayState(db, date);
+  const credit = creditDay(day, points, settings.bonusStrength, cfg.rewards);
+  earned = credit.earned;
+  if (!day.exists)
     st.push({
-      sql: `UPDATE daily_learning SET points = points + ?, capped = ?, reviews = reviews + 1,
-              new_cards = new_cards + ? WHERE local_date = ?`,
-      params: [earned, credit.day.capped, wasNew ? 1 : 0, date],
+      sql: 'INSERT INTO daily_learning (local_date) VALUES (?)',
+      params: [date],
     });
-    if (maxSeen === null || date > maxSeen) st.push({ sql: 'UPDATE learning_profile SET max_seen_date = ? WHERE id = 1', params: [date] });
-    // A new word met (its first recognition card, T23-02) takes one of the words waiting.
-    if (wasNew && mode === 'RECOG') {
-      const pace = await wordPace(db, date, cfg);
-      st.push({ sql: 'UPDATE learning_profile SET word_bank = ?, word_bank_date = ? WHERE id = 1', params: [Math.max(0, pace.waiting - 1), date] });
-    }
-    if (earned > 0) {
-      const w = await walletBalances(db);
-      const added = addToWallet(w, earned, cfg.rewards);
-      overflow = added.overflow;
-      st.push(
-        { sql: `UPDATE wallet SET balance = ?, lifetime_earned = lifetime_earned + ? WHERE point_type = 'PT'`, params: [added.wallet.PT, earned] },
-        { sql: `INSERT INTO wallet_ledger (at, point_type, delta, reason) VALUES (?, 'PT', ?, 'EARN')`, params: [a.now, earned - overflow * cfg.rewards.overflowRate] },
-      );
-      if (overflow > 0)
-        st.push(
-          { sql: `UPDATE wallet SET balance = balance + ?, lifetime_earned = lifetime_earned + ? WHERE point_type = 'ETOILE'`, params: [overflow, overflow] },
-          { sql: `INSERT INTO wallet_ledger (at, point_type, delta, reason) VALUES (?, 'ETOILE', ?, 'OVERFLOW')`, params: [a.now, overflow] },
-        );
-    }
-    // Collab tickets (T12-08): the points earned count toward a ticket per 300, in the same batch.
-    st.push(...(await collabCredit(db, earned, { now: a.now, localDate: date }, cfg.collab.pointsPerTicket)));
-    // Topics (T15-01, ADR-021): a graded right answer of today's cards (not an early one), in the same batch;
-    // counted even when the bonus strength earns no points.
-    st.push(
-      ...(await topicStatements(db, { counts: (wasDue || wasNew) && a.verdict !== 'WRONG', itemId: String(row['item_id']), now: a.now, localDate: date }, cfg.topics)),
-      // The tailwind's stock (T19-05): the same graded right answers.
-      ...(await tailwindStatements(db, (wasDue || wasNew) && a.verdict !== 'WRONG', cfg.tailwind)),
-    );
+  st.push({
+    sql: `UPDATE daily_learning SET points = points + ?, capped = ?, reviews = reviews + 1,
+            new_cards = new_cards + ? WHERE local_date = ?`,
+    params: [earned, credit.day.capped, wasNew ? 1 : 0, date],
+  });
+  // A new word met (its first recognition card, T23-02) takes one of the words waiting.
+  if (wasNew && mode === 'RECOG') {
+    const pace = await wordPace(db, date, cfg);
+    st.push({ sql: 'UPDATE learning_profile SET word_bank = ?, word_bank_date = ? WHERE id = 1', params: [Math.max(0, pace.waiting - 1), date] });
   }
+  if (earned > 0) {
+    const w = await walletBalances(db);
+    const added = addToWallet(w, earned, cfg.rewards);
+    overflow = added.overflow;
+    st.push(
+      { sql: `UPDATE wallet SET balance = ?, lifetime_earned = lifetime_earned + ? WHERE point_type = 'PT'`, params: [added.wallet.PT, earned] },
+      { sql: `INSERT INTO wallet_ledger (at, point_type, delta, reason) VALUES (?, 'PT', ?, 'EARN')`, params: [a.now, earned - overflow * cfg.rewards.overflowRate] },
+    );
+    if (overflow > 0)
+      st.push(
+        { sql: `UPDATE wallet SET balance = balance + ?, lifetime_earned = lifetime_earned + ? WHERE point_type = 'ETOILE'`, params: [overflow, overflow] },
+        { sql: `INSERT INTO wallet_ledger (at, point_type, delta, reason) VALUES (?, 'ETOILE', ?, 'OVERFLOW')`, params: [a.now, overflow] },
+      );
+  }
+  // Collab tickets (T12-08): the points earned count toward a ticket per 300, in the same batch.
+  st.push(...(await collabCredit(db, earned, { now: a.now, localDate: date }, cfg.collab.pointsPerTicket)));
+  // Topics (T15-01, ADR-021): a graded right answer of today's cards (not an early one), in the same batch;
+  // counted even when the bonus strength earns no points.
+  st.push(
+    ...(await topicStatements(db, { counts: (wasDue || wasNew) && a.verdict !== 'WRONG', itemId: String(row['item_id']), now: a.now, localDate: date }, cfg.topics)),
+    // The tailwind's stock (T19-05): the same graded right answers.
+    ...(await tailwindStatements(db, (wasDue || wasNew) && a.verdict !== 'WRONG', cfg.tailwind)),
+  );
   st.push({
     sql: `INSERT INTO review_logs (card_id, reviewed_at, local_date, mode, correct, accent_only_error, answer_text, response_ms,
             rating, was_due, was_new, points, point_type) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     params: [
-      a.cardId, a.now, date ?? a.localDate, mode, a.verdict === 'WRONG' ? 0 : 1, a.verdict === 'ACCENT' ? 1 : 0, a.answerText ?? null,
+      a.cardId, a.now, date, mode, a.verdict === 'WRONG' ? 0 : 1, a.verdict === 'ACCENT' ? 1 : 0, a.answerText ?? null,
       Math.round(a.responseMs), RATINGS.indexOf(rating) + 1, wasDue ? 1 : 0, wasNew ? 1 : 0, earned, earned > 0 ? 'PT' : null,
     ],
   });

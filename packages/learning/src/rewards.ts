@@ -41,17 +41,6 @@ export interface DayState {
 }
 
 /**
- * The day an answer counts on (docs/05 §8.2): a date before the latest seen goes on that day (its
- * cap carries on). Since ADR-026 (T23-01) the date is the learning calendar's, which jumps ahead
- * with the game (a season passed), so a date far ahead is no longer refused.
- */
-export function countingDay(today: string, maxSeen: string | null, _cfg: RewardConfig): string | null {
-  if (maxSeen === null) return today;
-  if (today < maxSeen) return maxSeen;
-  return today;
-}
-
-/**
  * The counters of a new study day.
  * @see docs/02 §10.5
  */

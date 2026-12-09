@@ -24,6 +24,7 @@ import {
   todaysCards,
   walletBalances,
   learnedWords,
+  learningStats,
   wordPace,
   partnerKey,
   partnerChosen,
@@ -190,7 +191,7 @@ describe('learning.db', () => {
     assert.deepEqual(askedModes([]), [...DEFAULT_MODES]);
   });
 
-  it('no daily cap (T23-04); a day back counts on the latest day', async () => {
+  it('no daily cap (T23-04)', async () => {
     const db = await learningDb();
     await installDeck(db, deck, NOW);
     await saveLearningSettings(db, { bonusStrength: 'STANDARD', paceYears: 4, modes: DEFAULT_MODES });
@@ -198,10 +199,23 @@ describe('learning.db', () => {
     let total = 0;
     for (const c of cards) total += (await recordReview(db, { cardId: Number(c['card_id']), verdict: 'CORRECT', responseMs: 2000, now: NOW, localDate: '2027-01-05' }, cfg)).earned;
     assert.equal(total, 240, '80 new words right, 3 each: no cap at 150');
-    const [more] = await db.query(`SELECT card_id FROM vocab_cards WHERE state = 0 AND mode = 'RECOG' LIMIT 1`);
-    const back = await recordReview(db, { cardId: Number(more!['card_id']), verdict: 'CORRECT', responseMs: 2000, now: NOW, localDate: '2027-01-02' }, cfg);
-    assert.equal(back.earned, 3);
-    assert.deepEqual(await db.query(`SELECT local_date, points FROM daily_learning`), [{ local_date: '2027-01-05', points: 243 }], 'the date put back is on the 5th');
+    assert.deepEqual(await db.query(`SELECT local_date, points FROM daily_learning`), [{ local_date: '2027-01-05', points: 240 }]);
+  });
+
+  it('the study days of the game month: days with a graded answer, early practice alone does not count (T23-05)', async () => {
+    const db = await learningDb();
+    await installDeck(db, deck, NOW);
+    const [a, b, c] = (await todaysCards(db, NOW, '2027-01-05', cfg)).fresh;
+    const answer = (cardId: number, now: string, localDate: string) => recordReview(db, { cardId, verdict: 'CORRECT', responseMs: 2000, now, localDate }, cfg);
+    await answer(a!.cardId, NOW, '2027-01-05');
+    await answer(a!.cardId, later(1), '2027-01-05');
+    // The 9th: only the same card again before it is due (practice).
+    await db.execBatch([{ sql: 'UPDATE vocab_cards SET due = ? WHERE card_id = ?', params: ['2027-03-01T00:00:00.000Z', a!.cardId] }]);
+    await answer(a!.cardId, '2027-01-09T09:00:00.000Z', '2027-01-09');
+    await answer(b!.cardId, '2027-01-20T09:00:00.000Z', '2027-01-20');
+    await answer(c!.cardId, '2027-02-02T09:00:00.000Z', '2027-02-02');
+    assert.equal((await learningStats(db, '2027-01-20T10:00:00.000Z', '2027-01-20')).daysThisMonth, 2, 'the 5th and the 20th');
+    assert.equal((await learningStats(db, '2027-02-02T10:00:00.000Z', '2027-02-02')).daysThisMonth, 1, 'a new month');
   });
 
 });

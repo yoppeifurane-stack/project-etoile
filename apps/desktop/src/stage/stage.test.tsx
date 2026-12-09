@@ -378,7 +378,8 @@ describe('the study day preview (T23-03)', () => {
     expect(base.calendar.actionSlot).toBe(true);
     render(<Stage data={base} dashboard={dashboard} busy={false} outcome={null} {...h()} topics={{ state: { held: [], progress: 0, perTopic: 8, cap: 6 }, need: (_a, go) => go(), cardsLeft: 27, studyDay }} />);
     const french = [...document.querySelectorAll<HTMLButtonElement>('.stage-commands .ds-tile')].find((b) => b.querySelector('.ds-tile-label')!.textContent === 'フランス語')!;
-    expect(french.textContent).toContain('1日 · 新しい語 5 · 復習 22 · ＋約72');
+    // The tile's badge is short to fit a phone's tile (T23-05); the whole line is on the recommendation.
+    expect(french.querySelector('.ds-tile-note')!.textContent).toBe('新5・復習22');
     const rec = document.querySelector('.home-rec')!;
     expect(rec.getAttribute('data-rec')).toBe('STUDY');
     expect(rec.textContent).toContain('1日 · 新しい語 5 · 復習 22 · ＋約72');
@@ -387,6 +388,7 @@ describe('the study day preview (T23-03)', () => {
     const away = { ...base, calendar: { ...base.calendar, actionSlot: false } };
     render(<Stage data={away} dashboard={dashboard} busy={false} outcome={null} {...h()} topics={{ state: { held: [], progress: 0, perTopic: 8, cap: 6 }, need: (_a, go) => go(), cardsLeft: 27, studyDay }} />);
     expect(document.body.textContent).not.toContain('1日 · 新しい語');
+    expect(document.body.textContent).not.toContain('新5・復習22');
     cleanup();
     render(<Stage data={base} dashboard={dashboard} busy={false} outcome={null} {...h()} topics={{ state: { held: [], progress: 0, perTopic: 8, cap: 6 }, need: (_a, go) => go(), cardsLeft: 0, studyDay: { ...studyDay, cards: 0 } }} />);
     expect(document.body.textContent).not.toContain('1日 · 新しい語');
