@@ -491,6 +491,21 @@ async function main() {
         await page.locator('.study-session .learn-question').waitFor({ timeout: 60_000 });
         await page.waitForTimeout(400);
         await check('study-session', false, v.name, v.layout, true);
+        // T23-06: the session is the whole screen, only the photo and the quiz: the heading and the tabs are under it.
+        const chrome = await page.evaluate(() => {
+          const s = document.querySelector('.study-session')!.getBoundingClientRect();
+          const out: string[] = [];
+          if (s.top > 0.5 || s.left > 0.5 || s.bottom < window.innerHeight - 0.5 || s.right < window.innerWidth - 0.5) out.push(`not the whole screen (${Math.round(s.left)},${Math.round(s.top)} ${Math.round(s.width)}×${Math.round(s.height)})`);
+          for (const sel of ['.topbar', '.tabbar', '.sidebar']) {
+            const e = document.querySelector(sel);
+            const r = e?.getBoundingClientRect();
+            if (!e || !r || r.width === 0 || r.height === 0 || getComputedStyle(e).display === 'none') continue;
+            const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+            if (hit && !hit.closest('.study-session')) out.push(`${sel} shows`);
+          }
+          return out;
+        });
+        if (chrome.length) failures.push(`${v.name} study-session: ${chrome.join(', ')}`);
         // T17-09 (docs/06 §4.15): the card at most about 40% of a portrait screen; after a right answer
         // nothing over the photo (no explanation, no 「次へ」); a miss is one line of 56px at most.
         const portrait = v.layout === 'portrait';
