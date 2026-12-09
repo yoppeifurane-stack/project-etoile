@@ -46,6 +46,7 @@ import {
 } from '@etoile/persistence';
 import type { AdvanceData, GrowthUp } from '../ipc/protocol.ts';
 import { content } from './content.ts';
+import { delegated, delegateNews } from './delegate.ts';
 import { applyPractice, developmentWeek, type GrowthLine } from './development.ts';
 import { ensureContracts, expiryStatements } from './contracts.ts';
 import { faResolution } from './fa.ts';
@@ -230,6 +231,9 @@ export async function advanceTurn(db: SqlExecutor, auto = false): Promise<Advanc
   if (st.turnCode === 'O2') statements.push(...(await expiryStatements(db, st)));
   // ②③ O3/O4: free agency's sealed bids (T4-06).
   const fa = await faResolution(db, st);
+  // Free agency left to Hélène (T21-05): whom she signed, as news.
+  if ((await delegated(db)).has('FA'))
+    statements.push(...delegateNews(st, 'FA', fa.signed.filter((x) => x.team === user).map((x) => x.name)));
   statements.push(...fa.statements);
   // ③ The draft (T4-08): O6 finishes it (undrafted → FA); P1 lets the unsigned go; the scouts' week.
   statements.push(...(await finishDraft(db, st)));

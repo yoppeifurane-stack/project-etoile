@@ -41,6 +41,7 @@ import {
   type TurnState,
 } from '@etoile/persistence';
 import { content, economy } from './content.ts';
+import { delegated, delegateNews } from './delegate.ts';
 import { askOf, rarities, releaseStatements, teamIds, userAbbr } from './contracts.ts';
 import { winShares } from './trade.ts';
 import { crisisClubs } from './finance.ts';
@@ -163,13 +164,15 @@ export async function gmSigningStatements(
   const userSigned: string[] = [];
   // The user's club is filled only from P1 on, and only up to the minimum (docs/02 §9.1): the
   // off-season is the user's to manage, but a game needs every position.
-  const userFill = turnPhase(st.turnCode) !== 'OFFSEASON';
+  // Free agency left to Hélène (T21-05): the user's club is filled as an AI club is, all year.
+  const herFa = (await delegated(db)).has('FA');
+  const userFill = turnPhase(st.turnCode) !== 'OFFSEASON' || herFa;
   for (const team of [...ids.keys()].sort()) {
     if (team === user && !userFill) continue;
     const tid = ids.get(team)!;
     const roster = active.filter((p) => p.team === team);
     const count = (g: string) => roster.filter((p) => rosterGroup(p.position) === g).length;
-    const target = st.turnCode === 'O7' && team !== user ? eco.roster.ideal : eco.roster.minimum;
+    const target = st.turnCode === 'O7' && (team !== user || herFa) ? eco.roster.ideal : eco.roster.minimum;
     for (const [g, n] of Object.entries(target).sort(([a], [b]) => (a < b ? -1 : 1))) {
       let short = n - count(g);
       while (short > 0 && roster.length < max) {
@@ -231,6 +234,8 @@ export async function gmSigningStatements(
       }
     }
   }
+  // Hers, not an emergency: told as her news.
+  if (herFa) return { statements: [...statements, ...delegateNews(st, 'FA', userSigned)], signed, userSigned: [] };
   return { statements, signed, userSigned };
 }
 
@@ -381,7 +386,9 @@ export async function setPracticeSquad(db: SqlExecutor, playerId: number, on: bo
  * P1 (the draft, the cutdown, the camp). @see docs/02 §7.6, §9.2
  */
 export async function refreshAiDepth(db: SqlExecutor, st: TurnState): Promise<number> {
-  const user = await userAbbr(db);
+  // The depth chart left to Hélène (T21-05): the user's club is refreshed as an AI club is.
+  const herDepth = (await delegated(db)).has('DEPTH');
+  const user = herDepth ? '' : await userAbbr(db);
   const all = st.turnCode === 'O7' || st.turnCode === 'O8' || st.turnCode === 'P1';
   const stale = (
     await db.query(
@@ -400,6 +407,11 @@ export async function refreshAiDepth(db: SqlExecutor, st: TurnState): Promise<nu
   for (const abbr of stale) {
     const team = await loadTeam(db, abbr, c, league ? { league } : {});
     await saveDepth(db, abbr, autoDepth(team, c));
+  }
+  // Hers: told as news (the turn already moved on, so the news is the new turn's).
+  if (herDepth) {
+    const [u] = await db.query('SELECT abbr FROM teams WHERE is_user = 1');
+    if (u && stale.includes(String(u['abbr']))) await db.execBatch(delegateNews(await turnState(db), 'DEPTH', []));
   }
   return stale.length;
 }

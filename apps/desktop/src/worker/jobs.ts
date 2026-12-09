@@ -107,7 +107,8 @@ import type {
 } from '../ipc/protocol.ts';
 import { content, setEconomyScale } from './content.ts';
 import { MATCH_KEY, matchFinish, matchReport, matchStart, schedule } from './match.ts';
-import { practiceData, savePractice } from './practice.ts';
+import { autoPractice, practiceData, savePractice } from './practice.ts';
+import { delegateStatement, takeBack } from './delegate.ts';
 import { applyLearningSpend, learningUsesData } from './learningUses.ts';
 import { faOffer, faWithdraw, freeAgentsData } from './fa.ts';
 import { tradeData, tradeEvaluate, tradePropose, tradeRespond } from './trade.ts';
@@ -618,6 +619,8 @@ async function saveDepthJob(db: SqlExecutor, chart: DepthChart): Promise<DepthDa
   if (errors.length)
     throw new Error(`depth chart: ${errors.map((e) => `${e.kind} ${e.slot}`).join(', ')}`);
   await saveDepth(db, club.abbr, chart);
+  // The GM set it: the depth chart is no longer Hélène's (T21-05).
+  await takeBack(db, 'DEPTH');
   return depth(db);
 }
 
@@ -984,6 +987,15 @@ export async function runJob(job: WorkerJob, db: SqlExecutor): Promise<JobResult
     case 'setSetting':
       await db.execBatch([settingStatement(job.key, job.value)]);
       return { kind: 'setSetting', data: await calendarData(db) };
+    case 'setDelegate':
+      // T21-05: an item left to Hélène; the depth chart and practice become hers at once.
+      await db.execBatch([delegateStatement(job.item, job.on)]);
+      if (job.on && job.item === 'DEPTH') {
+        const { c, club, team } = await userTeam(db);
+        await saveDepth(db, club.abbr, autoDepth(team, c));
+      }
+      if (job.on && job.item === 'PRACTICE') await autoPractice(db);
+      return { kind: 'setDelegate', data: await stageData(db) };
     case 'renameClub': {
       // The club's name can be changed in the settings (T6-01, docs/02 §4.3).
       const name = job.nickname.trim();
@@ -1091,6 +1103,7 @@ export async function runJob(job: WorkerJob, db: SqlExecutor): Promise<JobResult
     }
     case 'savePractice':
       await savePractice(db, job.plan, job.menus);
+      await takeBack(db, 'PRACTICE');
       return { kind: 'savePractice', data: await practiceData(db) };
     case 'gameplanPreview':
       return { kind: 'gameplanPreview', preview: await gameplanPreview(db, job.plan) };

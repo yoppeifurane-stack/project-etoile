@@ -2650,5 +2650,20 @@
   "book.title": "{name}の図鑑",
   "book.open": "{name}の図鑑 {filled}/{places}",
   "unlock.title": "新しい絵",
-  "unlock.more": "枚の絵も、いっしょに"
+  "unlock.more": "枚の絵も、いっしょに",
+  "delegate.title": "エレーヌに任せる",
+  "delegate.help": "任せた項目は、ほかの球団と同じ考え方でエレーヌが決め、結果をお知らせに出します。自分で決めると（指名・デプスチャートや練習の保存）、その項目は自分に戻ります。主要キャラの契約は、任せていても聞きます。",
+  "delegate.item.CONTRACTS": "契約更改",
+  "delegate.item.FA": "FA（フリーエージェント）",
+  "delegate.item.DRAFT": "ドラフト",
+  "delegate.item.PRACTICE": "練習",
+  "delegate.item.DEPTH": "デプスチャート",
+  "delegate.self": "自分で",
+  "delegate.her": "エレーヌに任せる",
+  "delegate.news.CONTRACTS": "{turn} エレーヌが契約更改：{names}と再契約、{released}人と別れた",
+  "delegate.news.nobody": "だれも",
+  "delegate.news.FA": "{turn} エレーヌが FA で{names}と契約",
+  "delegate.news.DRAFT": "{turn} エレーヌがドラフトで{names}を指名",
+  "delegate.news.PRACTICE": "{turn} 練習をエレーヌに任せた",
+  "delegate.news.DEPTH": "{turn} エレーヌがデプスチャートを組み直した"
 }

@@ -7,7 +7,7 @@
 import { chapterNumber, dayNumber, frontGrade, LEADER_STATS, turnStarts } from '@etoile/core';
 import { hash64, parseSeed } from '@etoile/engine';
 import { leagueClubs, seasonPlayerLines, turnState, type LeagueClub, type SqlExecutor } from '@etoile/persistence';
-import type { ClubPlayersData, ClubRef, HistoryData, LeagueData, MemorialKind, NewsItem, TimelineYear } from '../ipc/protocol.ts';
+import type { ClubPlayersData, ClubRef, HistoryData, LeagueData, MemorialKind, NewsItem, TimelineYear, DelegateItem } from '../ipc/protocol.ts';
 import { content } from './content.ts';
 import { gmModes, gmProfiles } from './gm.ts';
 import { ensureHistory } from './history.ts';
@@ -46,6 +46,12 @@ export async function latestNews(db: SqlExecutor, limit = 8): Promise<NewsItem[]
     if (r['kind'] === 'BAILOUT' && refs.team !== undefined) {
       const c = byAbbr.get(refs.team);
       if (c) out.push({ id: Number(r['news_id']), kind: 'BAILOUT', turnCode: refs.turnCode ?? '', club: ref(c), amount: refs.amount ?? 0, user: refs.team === user });
+      continue;
+    }
+    if (r['kind'] === 'DELEGATE') {
+      // What Hélène did for an item left to her (T21-05).
+      const x = refs as { item?: DelegateItem; names?: string[]; released?: number };
+      if (x.item) out.push({ id: Number(r['news_id']), kind: 'DELEGATE', turnCode: refs.turnCode ?? '', item: x.item, names: x.names ?? [], ...(x.released ? { released: x.released } : {}), user: true });
       continue;
     }
     if (r['kind'] === 'EXPANSION') {

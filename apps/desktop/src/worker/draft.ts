@@ -47,6 +47,7 @@ import {
 import type { DraftData, DraftPickView, ProspectView, ScoutTarget, ScoutingData } from '../ipc/protocol.ts';
 import { ensureHistory } from './history.ts';
 import { content, economy } from './content.ts';
+import { delegated, delegateNews, takeBack } from './delegate.ts';
 import { facilityLevels, scoutingBudgets } from './finance.ts';
 import { scoutsOf } from './staff.ts';
 import { teamIds, userAbbr } from './contracts.ts';
@@ -592,6 +593,9 @@ async function runDraft(db: SqlExecutor, o: { readonly auto: boolean; readonly p
   const userViews = new Map(available.map((p) => [p.id, view(p, know(p.id), st, st.year, [], board)]));
   const statements: SqlStatement[] = [];
   let chosen = o.playerId;
+  // The draft left to Hélène (T21-05): the user's picks made as an AI club's, never stopping.
+  const hers = chosen === undefined && (await delegated(db)).has('DRAFT');
+  const herPicks: string[] = [];
   for (const pick of picks) {
     if (pick.playerId !== undefined) continue;
     if (available.length === 0) break;
@@ -600,6 +604,9 @@ async function runDraft(db: SqlExecutor, o: { readonly auto: boolean; readonly p
       p = available.find((x) => x.id === chosen);
       if (!p) throw new Error('that player is not available');
       chosen = undefined;
+    } else if (pick.team === user && hers) {
+      p = await choose(db, st, pick.team, available, rosters, '', userViews);
+      herPicks.push(`${p.position} ${p.name}`);
     } else if (pick.team === user && !o.auto) break;
     else p = await choose(db, st, pick.team, available, rosters, user, userViews);
     statements.push(...(await pickStatements(db, st, pick, p.id, ids.get(pick.team)!, picks.length)));
@@ -607,6 +614,7 @@ async function runDraft(db: SqlExecutor, o: { readonly auto: boolean; readonly p
     rosters.set(pick.team, [...(rosters.get(pick.team) ?? []), p.position]);
   }
   if (chosen !== undefined) throw new Error('the user is not on the clock');
+  if (hers) statements.push(...delegateNews(st, 'DRAFT', herPicks));
   await db.execBatch(statements);
 }
 
@@ -659,6 +667,8 @@ export async function draftAdvance(db: SqlExecutor): Promise<DraftData> {
 
 /** The user's pick on the clock, then the AI picks up to the next. */
 export async function draftPick(db: SqlExecutor, playerId: number): Promise<DraftData> {
+  // The GM picked: the draft is no longer Hélène's (T21-05).
+  await takeBack(db, 'DRAFT');
   await runDraft(db, { auto: false, playerId });
   await runDraft(db, { auto: false });
   return draftData(db);
