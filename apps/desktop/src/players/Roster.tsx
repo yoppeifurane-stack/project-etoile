@@ -10,7 +10,7 @@
 import { useMemo, useState, type DragEvent } from 'react';
 import type { RosterData, RosterPlayer } from '../ipc/protocol.ts';
 import { t } from '../i18n/index.ts';
-import { shortName } from '../i18n/format.ts';
+import { familyName, shortName } from '../i18n/format.ts';
 import { AbilityMark, RankBadge, tk } from './parts.tsx';
 import { ConditionIcon, Gauge } from '../ui/status.tsx';
 import { PlayerPicture } from './Portrait.tsx';
@@ -130,7 +130,7 @@ function TeamCard({ p, club, onOpen }: { p: RosterPlayer; club: RosterData['club
         </span>
       )}
       <span className="team-card-band">
-        <span className="team-card-name">{shortName(p.name)}</span>
+        <span className="team-card-name">{familyName(p.name)}</span>
         <span className="team-card-meta">
           <span className="team-card-pos ds-num">{p.position}</span>
           <span className="team-card-ovr ds-num">{p.ovr}</span>
