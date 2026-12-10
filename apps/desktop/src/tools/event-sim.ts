@@ -242,8 +242,8 @@ function count(e: EventView, phase: string, date: string) {
   for (const who of Object.values(e.cast)) cast.set(who.name, (cast.get(who.name) ?? 0) + 1);
 }
 
-/** `--perTopic N` tries another number of right answers a topic (tuning, T15-10). */
-const topicRule = { ...learningJson.topics, perTopic: intArg('perTopic', learningJson.topics.perTopic) };
+/** `--perTopic N` / `--topicCap N` try another number of right answers a topic and another cap (tuning, T15-10, T23-09). */
+const topicRule = { ...learningJson.topics, perTopic: intArg('perTopic', learningJson.topics.perTopic), cap: intArg('topicCap', learningJson.topics.cap) };
 const costs = c.relationship.topicCosts;
 /** The model's study so far: answers, the progress to the next topic, the topics held. */
 const learn = { answers: 0, progress: 0, topics: 0, tailwind: 0 };
