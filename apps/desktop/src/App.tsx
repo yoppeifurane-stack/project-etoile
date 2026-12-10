@@ -1396,6 +1396,8 @@ export function App({
             <Vocabulary
               api={learning}
               firstStudy={Boolean(stage?.firstHour?.opening && stage.firstHour.talked && studied === false && stage.settings.display !== 'MINIMAL')}
+              // T24-04: the main met in the prologue (else Eva) becomes the partner of the first training.
+              firstPartner={stage?.firstHour?.met ?? 'eva'}
               voice={VOICE}
               time={stage?.scene.time}
               uses={uses}

@@ -3,12 +3,15 @@
  * never on a wrong one; the stand-ins (her costume, her base picture; the clear's own); the 「最小」
  * display shows the place and not her; her voices only from fan service 1; the end's clear, its line,
  * 「今日はここまで」 (the next day) and 「もう少し続ける」; the points and the topics as today's study.
+ * T24-04: the screen opens on the training (two big buttons, today's study a link at the bottom), and
+ * the first hour makes the main met in the prologue the partner.
  */
 import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
 import initSqlJs from 'sql.js';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { useState } from 'react';
 import { buildQuestion, type QueueCard, type VocabItem } from '@etoile/learning';
 import { ArtContext, memoryArtLibrary, type ArtLibrary } from '../art/library.ts';
 import type { PartnerData, StudyData } from '../ipc/protocol.ts';
@@ -418,7 +421,7 @@ describe('the end (docs/02 §10.15)', () => {
   });
 });
 
-describe('on the learning screen (T24-03)', () => {
+describe('on the learning screen (T24-03, T24-04)', () => {
   const partnerData: PartnerData = {
     partner: who('エヴァ'),
     key: 'eva',
@@ -530,5 +533,104 @@ describe('on the learning screen (T24-03)', () => {
     expect(screen.queryByRole('button', { name: /分のコース/ })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: '学習パートナーを選ぶ' }));
     expect(await screen.findByRole('dialog', { name: '学習パートナーを選ぶ' })).toBeTruthy();
+  });
+  const pressed = (name: string) => screen.getByRole('button', { name }).getAttribute('aria-pressed');
+
+  it('T24-04: opens on the training; two big buttons, the pace line, today’s study a link at the very bottom', async () => {
+    const store = browserSaveStore(await initSqlJs({ locateFile: (f: string) => join(dist, f) }));
+    const api = learningApi(store.learning!, clock);
+    const partner: PartnerApi = { data: partnerData, club, choose: async () => undefined, session: async () => undefined };
+    const study: StudyApi = { club, load: async () => studyData };
+    render(
+      <ArtContext.Provider value={memoryArtLibrary()}>
+        <Vocabulary api={api} voice={voice} partner={partner} study={study} />
+      </ArtContext.Provider>,
+    );
+    await screen.findByText('トレーニングの相手', undefined, { timeout: 5000 });
+    expect(pressed('トレーニング')).toBe('true');
+    expect(pressed('ふたりきりの勉強会')).toBe('false');
+    expect([...document.querySelectorAll('.learn-mode-big')].map((b) => b.textContent)).toEqual(['トレーニング', 'ふたりきりの勉強会']);
+    expect(screen.queryByRole('button', { name: 'ふつうの学習' })).toBeNull();
+    expect(document.querySelector('.training-start .learn-pace')?.textContent).toMatch(/語/);
+    const start = document.querySelector('.training-start')!;
+    expect(start.lastElementChild?.className).toBe('learn-normal-link');
+    // The link: today's study as before (its goal bar, courses and 「ほかの学び方」); the big button back.
+    fireEvent.click(screen.getByRole('button', { name: 'ふつうの学習（カードだけ）' }));
+    expect(document.querySelector('.training-start')).toBeNull();
+    expect(screen.getByRole('button', { name: 'ほかの学び方' })).toBeTruthy();
+    expect(pressed('トレーニング')).toBe('false');
+    fireEvent.click(screen.getByRole('button', { name: 'トレーニング' }));
+    expect(document.querySelector('.training-start')).toBeTruthy();
+  });
+
+  it('T24-04: the study closed (fan service 0): its line in the second place, the training chosen', async () => {
+    const store = browserSaveStore(await initSqlJs({ locateFile: (f: string) => join(dist, f) }));
+    const api = learningApi(store.learning!, clock);
+    const partner: PartnerApi = { data: partnerData, club, choose: async () => undefined, session: async () => undefined };
+    const study: StudyApi = { club, load: async () => ({ ...studyData, cap: 0, fanService: 0 }) };
+    render(
+      <ArtContext.Provider value={memoryArtLibrary()}>
+        <Vocabulary api={api} voice={voice} partner={partner} study={study} />
+      </ArtContext.Provider>,
+    );
+    await screen.findByText('設定のファンサービスを1以上にすると使えます', undefined, { timeout: 5000 });
+    expect(pressed('トレーニング')).toBe('true');
+    expect(screen.queryByRole('button', { name: 'ふたりきりの勉強会' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'ふつうの学習（カードだけ）' })).toBeTruthy();
+  });
+
+  it('T24-04: the first hour without a partner: the main met in the prologue becomes hers, one line, 3 minutes first', async () => {
+    const store = browserSaveStore(await initSqlJs({ locateFile: (f: string) => join(dist, f) }));
+    const api = learningApi(store.learning!, clock);
+    const { partner: _none, key: _k, ...none } = partnerData;
+    const chosen: (string | null)[] = [];
+    const study: StudyApi = { club, load: async () => studyData };
+    function Host() {
+      const [data, setData] = useState<PartnerData>(none);
+      const partner: PartnerApi = {
+        data,
+        club,
+        choose: async (k) => {
+          chosen.push(k);
+          setData(partnerData);
+        },
+        session: async () => undefined,
+      };
+      return <Vocabulary api={api} voice={voice} partner={partner} study={study} firstStudy firstPartner="eva" />;
+    }
+    render(
+      <ArtContext.Provider value={memoryArtLibrary()}>
+        <Host />
+      </ArtContext.Provider>,
+    );
+    await screen.findByText('プロローグで会ったエヴァを、トレーニングの相手にしました。', undefined, { timeout: 5000 });
+    expect(chosen).toEqual(['eva']);
+    expect(pressed('トレーニング')).toBe('true');
+    expect(document.querySelector('.training-name b')?.textContent).toBe('エヴァ');
+    expect(document.querySelector('.training-start .learn-course.recommended .learn-course-min')?.textContent).toBe('3分');
+  });
+
+  it('T24-04: no first partner asked outside the first hour, nor when she has one', async () => {
+    const store = browserSaveStore(await initSqlJs({ locateFile: (f: string) => join(dist, f) }));
+    const api = learningApi(store.learning!, clock);
+    const chosen: (string | null)[] = [];
+    const choose = async (k: string | null) => void chosen.push(k);
+    const { partner: _none, key: _k, ...none } = partnerData;
+    const study: StudyApi = { club, load: async () => studyData };
+    const { unmount } = render(
+      <ArtContext.Provider value={memoryArtLibrary()}>
+        <Vocabulary api={api} voice={voice} partner={{ data: none, club, choose, session: async () => undefined }} study={study} firstPartner="eva" />
+      </ArtContext.Provider>,
+    );
+    await screen.findByText('トレーニングの相手（学習パートナー）を先に選んでください。', undefined, { timeout: 5000 });
+    unmount();
+    render(
+      <ArtContext.Provider value={memoryArtLibrary()}>
+        <Vocabulary api={api} voice={voice} partner={{ data: partnerData, club, choose, session: async () => undefined }} study={study} firstStudy firstPartner="mio" />
+      </ArtContext.Provider>,
+    );
+    await screen.findByText('トレーニングの相手', undefined, { timeout: 5000 });
+    expect(chosen).toEqual([]);
+    expect(screen.queryByText(/プロローグで会った/)).toBeNull();
   });
 });

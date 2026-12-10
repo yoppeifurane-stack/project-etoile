@@ -31,6 +31,8 @@ describe('the first hour (T22-05)', () => {
     expect(first.firstHour).toEqual({ opening: false, talked: false, outing: false });
     expect(first.event?.id).toBe('eva_opening');
     await run({ kind: 'chooseEvent' });
+    // T24-04: the main met in the prologue (her content id), for the first training's partner.
+    expect((await run({ kind: 'stage' })).data.firstHour?.met).toBe('eva');
     expect(await step(false)).toBe('TALK');
     await db.execBatch([{ sql: "INSERT OR IGNORE INTO story_flags (scope, flag, value) VALUES ('GLOBAL', 'first_talk', 1)", params: [] }]);
     expect(await step(false)).toBe('STUDY');

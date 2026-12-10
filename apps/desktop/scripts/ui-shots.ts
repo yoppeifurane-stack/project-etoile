@@ -8,10 +8,12 @@
  *
  *   pnpm ui-shots --round 0 [--only se,desktop] [--out <dir>]
  *   pnpm ui-shots --out docs/reports/ui-review/T23-08/2x3 --only pro-max,16,se,desktop --steps study --study-shape 2:3
+ *   pnpm ui-shots --out docs/reports/ui-review/T24-04/9x16 --only pro-max,16,se,desktop --steps training --study-shape 9:16
  *
  * `--steps a,b` shoots only those steps after the new game (the title and the stage are shot all the
  * same); `--study-shape W:H` takes the study photos in at that shape and keeps the session short
- * (T23-08); `16` (the iPhone 16, 393×852) is shot only when `--only` names it.
+ * (T23-08; the training's photos and clear images too, T24-04); `16` (the iPhone 16, 393×852) is shot
+ * only when `--only` names it.
  *
  * The players keep their generated portraits (no picture is imported). A step that fails is
  * reported and the tour goes on.
@@ -146,6 +148,12 @@ async function tour(browser: Browser, url: string, d: (typeof DEVICES)[number]) 
       },
       [sel, typeof text === 'string' ? text : text.source, typeof text !== 'string'] as const,
     );
+  /** Today's study (T24-04): the learning screen opens on the training; its link at the bottom. */
+  const normalStudy = async () => {
+    await page.locator('.training-start, .learn-other').first().waitFor({ timeout: 60_000 });
+    if ((await page.locator('.learn-normal-link').count()) > 0) await page.locator('.learn-normal-link').click();
+    await page.locator('.learn-other').waitFor({ timeout: 60_000 });
+  };
   const readGuide = async () => {
     for (let i = 0; i < 20; i++) {
       const read = await page.evaluate(() => {
@@ -342,12 +350,26 @@ async function tour(browser: Browser, url: string, d: (typeof DEVICES)[number]) 
   await step('learning', async () => {
     await go('VOCABULARY');
     await readGuide();
-    // The partner from the picker's sheet (T12-16): its second choice (the first after 「なし」).
+    // T24-04: the screen opens on the training; no partner yet, her pick first (the mains' face cards, T24-02).
+    await page.locator('.training-start, .learn-other').first().waitFor({ timeout: 60_000 });
+    if ((await page.locator('.training-who.none button').count()) > 0) {
+      await shot('training-none');
+      await page.locator('.training-who.none button').first().click();
+      await page.locator('.partner-pick-sheet .partner-card').first().waitFor({ timeout: 30_000 });
+      await shot('training-pick');
+      await page.locator('.partner-pick-sheet .partner-card').first().click();
+      await page.waitForTimeout(600);
+    }
+    if ((await page.locator('.training-start').count()) > 0) {
+      await shot('training-entrance');
+      await page.locator('.learn-normal-link').click();
+    }
+    // The partner from the picker's sheet (T24-02): the first of the mains' face cards.
     const partner = page.locator('.partner .partner-pick');
-    if ((await partner.count()) > 0) {
+    if ((await page.locator('.partner .partner-pick .ds-picker-value').count()) > 0 && (await page.evaluate(() => document.querySelector('.partner .partner-pick .ds-picker-value')?.textContent === 'なし'))) {
       await partner.first().click();
-      const second = page.locator('.ds-pick-list [role=radio]:nth-child(2)');
-      if ((await second.count()) > 0) await second.first().click();
+      const first = page.locator('.partner-pick-sheet .partner-card');
+      if (await first.first().waitFor({ timeout: 10_000 }).then(() => true, () => false)) await first.first().click();
       else await page.keyboard.press('Escape');
     }
     await page.locator('.learn-other').waitFor({ timeout: 60_000 });
@@ -402,15 +424,16 @@ async function tour(browser: Browser, url: string, d: (typeof DEVICES)[number]) 
     await dev('grantCollabTickets');
     await go('MATCHES');
     await go('VOCABULARY');
+    await normalStudy();
     // The cards need a partner (T12-08): choose her here if the learning step could not.
     const partner = page.locator('.partner .partner-pick').first();
     await partner.waitFor({ timeout: 60_000 });
-    // None chosen yet: the picker's sheet has 「なし」 checked (T12-16).
+    // None chosen yet: 「なし」 on the picker; the mains' face cards in its sheet (T24-02).
     const none = await page.evaluate(() => document.querySelector('.partner .partner-pick .ds-picker-value')?.textContent === 'なし');
     if (none) {
       await partner.click();
-      const second = page.locator('.ds-pick-list [role=radio]:nth-child(2)');
-      if ((await second.count()) > 0) await second.first().click();
+      const first = page.locator('.partner-pick-sheet .partner-card');
+      if (await first.first().waitFor({ timeout: 10_000 }).then(() => true, () => false)) await first.first().click();
       else await page.keyboard.press('Escape');
       await page.waitForTimeout(500);
     }
@@ -610,7 +633,7 @@ async function tour(browser: Browser, url: string, d: (typeof DEVICES)[number]) 
     if (studyShape) await page.evaluate(() => (globalThis as unknown as Record<string, Record<string, (n: number) => Promise<unknown>>>)['__etoileDev']?.['studyShort']?.(4));
     await go('CHARACTERS');
     await clickText('.main [role=tab]', 'アルバム・回想');
-    await clickText('.album [role=tab]', '勉強会の写真');
+    await clickText('.album [role=tab]', '学習の写真');
     await page.waitForTimeout(400);
     // T17-10: 「写真を追加」 for 「全員」 shows the mains' cards; Eva's sheet has a row a tier with its 「＋」.
     await clickText('.scene-album-actions button', '写真を追加');
@@ -698,7 +721,92 @@ async function tour(browser: Browser, url: string, d: (typeof DEVICES)[number]) 
     await shot('study-final');
     await page.locator('.study-final').click();
     await page.waitForTimeout(1500);
-    await clickText('.learn-twomodes button', 'ふつうの学習');
+    await clickText('.learn-twomodes button', 'トレーニング');
+  });
+
+  // The training (Phase 24, T24-03/T24-04): Eva's training photos and clear images taken in through her
+  // photos' sheet (made-up pictures at `--study-shape`, else 9:16), the entrance (the screen opens on it),
+  // the pick of her (「相手を変える」), a question, the photo after 5 right answers, and the clear.
+  await step('training', async () => {
+    const shape = studyShape ?? [9, 16];
+    await go('CHARACTERS');
+    await clickText('.main [role=tab]', 'アルバム・回想');
+    await clickText('.album [role=tab]', '学習の写真');
+    await page.waitForTimeout(400);
+    await clickText('.scene-album-actions button', '写真を追加');
+    await page.locator('.study-who-sheet').waitFor({ timeout: 30_000 });
+    await clickText('.study-who-card', /エヴァ/);
+    await page.locator('.study-photo-sheet .study-tier-row[data-tier="5"]').waitFor({ timeout: 30_000 });
+    for (const tier of [5, 6]) {
+      // Sizes apart a little so no two are the same file.
+      const files = [0, 1, 2].map((i) => {
+        const u = Math.round(1000 / Math.max(...shape)) - tier * 3 - i;
+        return { name: `training_${tier}_${i}.png`, mimeType: 'image/png', buffer: testPng(shape[0] * u, shape[1] * u) };
+      });
+      await page.locator(`.study-photo-sheet .study-tier-row[data-tier="${tier}"] input[type=file]`).setInputFiles(files);
+      await page.locator('.ceremony-unlock').waitFor({ timeout: 30_000 });
+      await page.locator('.ceremony-unlock').click();
+      await page.locator(`.study-photo-sheet .study-tier-row[data-tier="${tier}"] .study-tier-note`).waitFor({ timeout: 30_000 }).catch(() => undefined);
+      await page.waitForTimeout(300);
+    }
+    await page.evaluate(() => document.querySelector('.study-photo-sheet .study-tier-row[data-tier="5"]')?.scrollIntoView({ block: 'center' }));
+    await shot('training-photos-add');
+    await clickText('.study-photo-sheet .sheet-foot button', '閉じる');
+    await page.waitForTimeout(400);
+    await go('VOCABULARY');
+    await page.locator('.training-start, .learn-other').first().waitFor({ timeout: 60_000 });
+    if ((await page.locator('.training-start').count()) === 0) await clickText('.learn-twomodes button', 'トレーニング');
+    await page.locator('.training-start').waitFor({ timeout: 30_000 });
+    // No partner yet: her pick from the one line; else 「相手を変える」. Eva chosen (her photos above).
+    await page.locator('.training-who.none button, .training-change').first().click();
+    await page.locator('.partner-pick-sheet .partner-card').first().waitFor({ timeout: 30_000 });
+    await page.waitForTimeout(400);
+    await shot('training-pick');
+    if (!(await clickText('.partner-pick-sheet .partner-card', /エヴァ/))) await page.locator('.partner-pick-sheet .partner-card').first().click();
+    await page.locator('.partner-pick-sheet').waitFor({ state: 'detached', timeout: 30_000 }).catch(() => undefined);
+    await page.waitForTimeout(800);
+    await shot('training-entrance');
+    await page.locator('.training-start .learn-course').first().click();
+    await page.locator('.study-session.training .learn-question').waitFor({ timeout: 60_000 });
+    await page.waitForTimeout(1200); // the first photo's fade
+    await shot('training-session');
+    // Five right answers (the development server marks the right choice): her next photo, slowly.
+    let changed = false;
+    for (let i = 0; i < 12 && !changed; i++) {
+      const photo = () => page.evaluate(() => [...document.querySelectorAll('.study-session.training .training-layer')].pop()?.getAttribute('data-photo') ?? '');
+      const before = await photo();
+      const marked = await page.evaluate(() => {
+        const q = document.querySelector('.study-session.training .learn-question');
+        q?.setAttribute('data-shot-old', '');
+        return q !== null;
+      });
+      if (!marked) break;
+      const right = page.locator('.study-session.training .learn-choices button[data-dev-right]');
+      if ((await right.count()) === 0) break;
+      await right.first().click();
+      await page.waitForTimeout(400);
+      const after = await photo();
+      if (after && after !== before) {
+        changed = true;
+        await shot('training-photo-change');
+      }
+      await page.locator('[data-shot-old]').waitFor({ state: 'detached', timeout: 30_000 }).catch(() => undefined);
+      await page.waitForTimeout(150);
+    }
+    await page.waitForTimeout(1200);
+    if ((await page.locator('.study-session.training .study-quit').count()) > 0) await page.locator('.study-session.training .study-quit').click();
+    await page.locator('.study-session.training .training-clear').waitFor({ timeout: 30_000 });
+    await page.waitForTimeout(1500); // the clear image's fade
+    await shot('training-clear');
+    // Not the day's end here (the steps after go on in this day): back to the entrance.
+    if ((await page.getByRole('button', { name: '学習の最初へ' }).count()) > 0) await page.getByRole('button', { name: '学習の最初へ' }).click();
+    else {
+      await page.getByRole('button', { name: 'もう少し続ける' }).click();
+      await page.locator('.study-session.training .study-quit').click({ timeout: 60_000 });
+    }
+    await page.locator('.training-start').waitFor({ timeout: 30_000 });
+    await page.locator('.learn-normal-link').click();
+    await page.locator('.learn-other').waitFor({ timeout: 30_000 });
   });
 
   // The match: on to week 1, the team's state before it, watched, the result, then the week's growth.

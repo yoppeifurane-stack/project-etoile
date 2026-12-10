@@ -2887,15 +2887,7 @@
 .learn-mode-big.study.on {
   background: linear-gradient(135deg, #6a2470, #c2477f);
 }
-/* T24-03: the training's button first (three in a row; T24-04 orders the screen). */
-.learn-twomodes.three {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
-}
-.learn-twomodes.three .learn-mode-big {
-  padding: 6px 4px;
-  font-size: 0.92rem;
-}
+/* T24-04: 「トレーニング」 first (chosen when the screen opens), 「ふたりきりの勉強会」 second. */
 .learn-mode-big.training.on {
   background: linear-gradient(135deg, #3a4f8f, #3f8f9a);
 }
@@ -2948,6 +2940,26 @@
 .training-change {
   flex: none;
   min-height: 44px;
+}
+/* T24-04: the first hour's partner, one line; today's study as a quiet text link at the very bottom. */
+.training-first {
+  margin: 0 0 10px;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+.learn-normal-link {
+  display: block;
+  min-height: 44px;
+  margin: 8px auto 0;
+  padding: 0 12px;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--ds-violet-2);
+  font-size: 0.9rem;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 .learn-twomodes .study-closed {
   align-self: center;
