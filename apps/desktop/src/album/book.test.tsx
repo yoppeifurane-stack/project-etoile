@@ -58,13 +58,37 @@ describe('bookOf (T21-01)', () => {
     // Tier 4 is above the cap (2).
     expect(row(eva, 'study')).toMatchObject({ pictures: 1, filled: 1, places: 2 });
     expect(row(eva, 'collab')).toMatchObject({ pictures: 2, places: null });
-    expect(eva).toMatchObject({ filled: 2 + 1 + 1 + 1 + 1, places: 4 + 2 + 2 + 2 + 2 });
+    // T24-01: the training photos and the clear images, one row, a place each.
+    expect(row(eva, 'training')).toMatchObject({
+      pictures: 0,
+      filled: 0,
+      places: 2,
+      gaps: [
+        { kind: 'training', id: '5' },
+        { kind: 'clear', id: '6' },
+      ],
+    });
+    expect(eva).toMatchObject({ filled: 2 + 1 + 1 + 1 + 1, places: 4 + 2 + 2 + 2 + 2 + 2 });
     expect(row(mio, 'collab').pictures).toBe(1);
   });
 
-  it('a setting that shows no spots and no study leaves those kinds out', () => {
-    const [eva] = bookOf(save, { characters: [], venues: [], studyCap: 0 }, { scenes: [], study: [], collab: [] });
-    expect(eva!.rows.map((r) => r.kind)).toEqual(['base', 'outfit', 'memorial', 'collab']);
+  it('a setting that shows no spots and no study leaves those kinds out; the training photos and the clear images stay (T24-01)', () => {
+    const [eva] = bookOf(
+      save,
+      { characters: [], venues: [], studyCap: 0 },
+      {
+        scenes: [],
+        study: [
+          { contentKey: 'eva', tier: 2 },
+          { contentKey: 'eva', tier: 5 },
+          { contentKey: 'eva', tier: 5 },
+          { contentKey: 'mio', tier: 6 },
+        ],
+        collab: [],
+      },
+    );
+    expect(eva!.rows.map((r) => r.kind)).toEqual(['base', 'outfit', 'memorial', 'training', 'collab']);
+    expect(eva!.rows.find((r) => r.kind === 'training')).toMatchObject({ pictures: 2, filled: 1, places: 2, gaps: [{ kind: 'clear', id: '6' }] });
   });
 });
 
@@ -77,7 +101,7 @@ describe('the album\'s 図鑑 tab (T21-01)', () => {
       </ArtContext.Provider>,
     );
     expect(screen.getByRole('tab', { name: '図鑑' }).getAttribute('aria-selected')).toBe('true');
-    const card = await screen.findByRole('button', { name: 'エヴァの図鑑 4/12' });
+    const card = await screen.findByRole('button', { name: 'エヴァの図鑑 4/14' });
     expect(card.getAttribute('data-feel')).toBe('tap');
     fireEvent.click(card);
     const sheet = screen.getByRole('dialog', { name: 'エヴァの図鑑' });
@@ -86,6 +110,10 @@ describe('the album\'s 図鑑 tab (T21-01)', () => {
     expect(within(sheet).getByText('こんな絵：エヴァの私服')).toBeTruthy();
     expect(within(sheet).getByText('こんな絵：エヴァの親密度Lv5')).toBeTruthy();
     expect(within(sheet).getByText('こんな絵：エヴァのプール')).toBeTruthy();
+    // T24-01: the two kinds of the training, by their own lines.
+    expect(within(sheet).getByText('トレーニングの写真・クリア画像')).toBeTruthy();
+    expect(within(sheet).getByText('トレーニングの写真がほしい')).toBeTruthy();
+    expect(within(sheet).getByText('クリア画像がほしい')).toBeTruthy();
     // No decimals anywhere (rule 2).
     expect(sheet.textContent).not.toMatch(/\d\.\d/);
   });
@@ -102,8 +130,8 @@ describe('the album\'s 図鑑 tab (T21-01)', () => {
     const sheet = screen.getByRole('dialog', { name: 'エヴァの図鑑' });
     expect(within(sheet).getByText('こんな絵：エヴァの段階2 水着')).toBeTruthy();
     const plus = within(sheet).getByRole('button', { name: 'エヴァの段階2 水着に写真を追加' });
-    // Only the study's lines have it.
-    expect(within(sheet).getAllByRole('button', { name: /に写真を追加$/ })).toHaveLength(2);
+    // Only the study's lines have it, and the training's two (T24-01).
+    expect(within(sheet).getAllByRole('button', { name: /に写真を追加$/ })).toHaveLength(4);
     expect((plus.nextElementSibling as HTMLInputElement).multiple).toBe(true);
     await act(async () => {
       fireEvent.change(plus.nextElementSibling!, { target: { files: [new File([png(700, 900) as Uint8Array<ArrayBuffer>], 'IMG_1.PNG')] } });
@@ -112,5 +140,28 @@ describe('the album\'s 図鑑 tab (T21-01)', () => {
     expect((await lib.studyPhotos()).map((p) => [p.contentKey, p.tier, p.number])).toEqual([['eva', 2, 1]]);
     await waitFor(() => expect(within(sheet).queryByText('こんな絵：エヴァの段階2 水着')).toBeNull());
     expect(screen.getByRole('dialog', { name: 'エヴァの図鑑' })).toBeTruthy();
+  });
+
+  it('T24-01: at fan service 0 the book still has 「トレーニングの写真がほしい」 with its 「＋」, into the training tier', async () => {
+    const data: AlbumData = { characters: [], scenes: { ...catalog, venues: [], studyCap: 0 }, book: save };
+    const lib = memoryArtLibrary();
+    render(
+      <ArtContext.Provider value={lib}>
+        <Album data={data} />
+      </ArtContext.Provider>,
+    );
+    fireEvent.click(await screen.findByRole('button', { name: /^エヴァの図鑑/ }));
+    const sheet = screen.getByRole('dialog', { name: 'エヴァの図鑑' });
+    expect(within(sheet).queryByText(/段階/)).toBeNull();
+    const plus = within(sheet).getByRole('button', { name: 'エヴァのトレーニングに写真を追加' });
+    expect(within(sheet).getByRole('button', { name: 'エヴァのクリアに写真を追加' })).toBeTruthy();
+    await act(async () => {
+      fireEvent.change(plus.nextElementSibling!, { target: { files: [new File([png(710, 900) as Uint8Array<ArrayBuffer>], 'IMG_2.PNG')] } });
+    });
+    await within(sheet).findByText('1枚を入れました');
+    expect((await lib.studyPhotos()).map((p) => [p.contentKey, p.tier, p.number])).toEqual([['eva', 5, 1]]);
+    await waitFor(() => expect(within(sheet).queryByText('トレーニングの写真がほしい')).toBeNull());
+    // The album's tab is 「学習の写真」 and shows at this setting.
+    expect(screen.getByRole('tab', { name: '学習の写真' })).toBeTruthy();
   });
 });

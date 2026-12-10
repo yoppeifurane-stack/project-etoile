@@ -9,6 +9,7 @@ import { createContext, useContext } from 'react';
 import { invoke } from '@tauri-apps/api/core';
 import {
   ART_WIDTHS,
+  CLEAR_TIER,
   checkImage,
   cropVariant,
   inspectImage,
@@ -340,7 +341,7 @@ export function memoryArtLibrary(): ArtLibrary {
     sceneUrl: (hash) => sceneUrls.get(hash) ?? '',
     exportSceneRefs: async () => null,
     studyImport: async (bytes, key, tier, number, now) => {
-      if (!Number.isInteger(tier) || tier < 1 || tier > 4) throw new Error(`not a tier: ${tier}`);
+      if (!Number.isInteger(tier) || tier < 1 || tier > CLEAR_TIER) throw new Error(`not a tier: ${tier}`);
       const { info, issues } = checkImage(bytes.length, inspectImage(bytes));
       const error = issues.find((i) => i.level === 'error');
       if (!info || error) throw new Error(`picture refused: ${error?.code ?? 'FORMAT'}`);

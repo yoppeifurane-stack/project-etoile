@@ -110,12 +110,26 @@ describe('bulk add (T3-14)', () => {
     await screen.findByRole('heading', { name: 'まとめて追加' });
     const input = screen.getByLabelText('画像を選ぶ（複数可）') as HTMLInputElement;
     await act(async () => {
-      fireEvent.change(input, { target: { files: [file('eva_carlisle_study3_02.png', png(900, 1200, 3), 1), file('Eva_STUDY_1.jpg', png(901, 1200, 3), 2)] } });
+      fireEvent.change(input, {
+        target: {
+          files: [
+            file('eva_carlisle_study3_02.png', png(900, 1200, 3), 1),
+            file('Eva_STUDY_1.jpg', png(901, 1200, 3), 2),
+            // T24-01: the training photos and the clear images, by full name or key, any case.
+            file('eva_carlisle_training_03.png', png(902, 1200, 3), 3),
+            file('EVA_Training.png', png(903, 1200, 3), 4),
+            file('eva_clear_01.webp', png(904, 1200, 3), 5),
+          ],
+        },
+      });
     });
-    await screen.findByText('勉強会の写真 2 枚を入れました（アルバムの「勉強会の写真」）。');
+    await screen.findByText('学習の写真 5 枚を入れました（アルバムの「学習の写真」）。');
     expect((await lib.studyPhotos()).map((x) => [x.contentKey, x.tier, x.number])).toEqual([
       ['eva', 1, 1],
       ['eva', 3, 2],
+      ['eva', 5, 3],
+      ['eva', 5, 4],
+      ['eva', 6, 1],
     ]);
     expect(saved).toHaveLength(0);
     cleanup();

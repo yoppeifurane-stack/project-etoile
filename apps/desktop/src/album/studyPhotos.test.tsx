@@ -61,10 +61,37 @@ describe('the album of study photos (docs/11 §13)', () => {
     expect(screen.getAllByText('NEW')).toHaveLength(5);
   });
 
-  it('nothing at fan service 0 or the minimal display', async () => {
+  it('no study tier at fan service 0 or the minimal display', async () => {
     show(await library(), 0);
-    expect(await screen.findByText('設定のファンサービスを1以上にすると、勉強会の写真が見られます。')).toBeTruthy();
+    expect(await screen.findByText('設定のファンサービスを1以上にすると、勉強会の写真も見られます。')).toBeTruthy();
     expect(screen.queryByRole('button', { name: /全画面で見る/ })).toBeNull();
+  });
+
+  it('T24-01: the training photos and the clear images show at fan service 0 (and the minimal display), the study tiers do not', async () => {
+    const lib = await library();
+    await lib.studyImport(png(640, 800), 'eva', 5, undefined, '2027-01-01');
+    await lib.studyImport(png(641, 800), 'eva', 5, undefined, '2027-01-01');
+    await lib.studyImport(png(642, 800), 'mio', 6, undefined, '2027-01-01');
+    show(lib, 0);
+    await screen.findByRole('button', { name: 'エヴァ・トレーニング 1を全画面で見る' });
+    expect(screen.getByRole('button', { name: 'エヴァ・トレーニング 2を全画面で見る' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'ミオ・クリア 1を全画面で見る' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /段階\d.*全画面で見る/ })).toBeNull();
+    expect(screen.getByText('NEW 3')).toBeTruthy();
+    // The tier picker: the two kinds only, with their counts.
+    choose('段階', 'トレーニング（2）');
+    expect(screen.getAllByRole('button', { name: /全画面で見る/ })).toHaveLength(2);
+    // Seen and taken off as the study photos.
+    fireEvent.click(screen.getByRole('button', { name: 'エヴァ・トレーニング 1を全画面で見る' }));
+    await waitFor(() => expect(screen.getByText('NEW 1')).toBeTruthy());
+    fireEvent.click(screen.getByRole('button', { name: /閉じる/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'エヴァ・トレーニング 2を外す' }));
+    fireEvent.click(screen.getByRole('button', { name: '本当に外す' }));
+    await screen.findByText('エヴァ・トレーニング 2を外しました。');
+    expect((await lib.studyPhotos()).filter((p) => p.tier === 5).map((p) => [p.number, p.seen])).toEqual([[1, true]]);
+    // 「写真を追加」 opens at fan service 0 too.
+    fireEvent.click(screen.getByRole('button', { name: '写真を追加' }));
+    await screen.findByRole('dialog', { name: 'だれの写真を追加しますか' });
   });
 
   it('a photo comes off after asking twice', async () => {
@@ -101,11 +128,41 @@ describe('her photos\' sheet (T17-10, docs/06 §4.15)', () => {
     ] as const) {
       sheet(await library(), cap);
       await screen.findByRole('dialog', { name: 'エヴァの写真' });
-      await waitFor(() => expect(rows()).toHaveLength(n));
+      // The training's two rows (T24-01) come after the study's tiers.
+      await waitFor(() => expect(rows()).toHaveLength(n + 2));
+      expect(rows().map((r) => r.dataset['tier'])).toEqual([...Array.from({ length: n }, (_, i) => String(i + 1)), '5', '6']);
       expect(document.querySelector('select')).toBeNull();
-      expect(screen.getAllByRole('button', { name: /に写真を追加$/ })).toHaveLength(n);
+      expect(screen.getAllByRole('button', { name: /に写真を追加$/ })).toHaveLength(n + 2);
       cleanup();
     }
+  });
+
+  it('T24-01: at fan service 0 the sheet has the 「トレーニング」 and 「クリア」 rows only; their 「＋」 and a drop take photos in, NEW, numbered, once', async () => {
+    const lib = await library();
+    sheet(lib, 0);
+    await screen.findByRole('dialog', { name: 'エヴァの写真' });
+    await waitFor(() => expect(rows().map((r) => r.dataset['tier'])).toEqual(['5', '6']));
+    expect(within(row(5)).getByText('トレーニング')).toBeTruthy();
+    expect(within(row(6)).getByText('クリア')).toBeTruthy();
+    const plus = screen.getByRole('button', { name: 'トレーニングに写真を追加' });
+    await act(async () => {
+      fireEvent.change(inputOf(plus), { target: { files: [file(730), file(731), file(730, 'again.png')] } });
+    });
+    // The same picture twice is stored once.
+    await waitFor(() => expect(within(row(5)).getByText('2枚')).toBeTruthy());
+    expect(within(row(5)).getAllByText('NEW')).toHaveLength(2);
+    await act(async () => {
+      fireEvent.drop(row(6), { dataTransfer: { files: [file(732)] } });
+    });
+    await waitFor(() => expect(within(row(6)).getByText('1枚')).toBeTruthy());
+    const mine = (await lib.studyPhotos()).filter((p) => p.contentKey === 'eva' && p.tier >= 5);
+    expect(mine.map((p) => [p.tier, p.number])).toEqual([
+      [5, 1],
+      [5, 2],
+      [6, 1],
+    ]);
+    fireEvent.click(within(row(6)).getByRole('button', { name: 'エヴァ・クリア 1を全画面で見る' }));
+    await waitFor(async () => expect((await lib.studyPhotos()).find((p) => p.tier === 6)?.seen).toBe(true));
   });
 
   it('a row\'s 「＋」 takes several photos into that tier; they show in the row at once, NEW', async () => {

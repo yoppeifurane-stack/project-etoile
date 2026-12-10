@@ -17,7 +17,7 @@ describe('memoryArtLibrary study photos', () => {
     expect([a.number, b.number]).toEqual([1, 2]);
     expect(await lib.studyImport(png(600, 800), 'eva', 3, undefined, '2027-01-01')).toEqual(a);
     expect((await lib.studyImport(png(600, 800), 'eva', 1, undefined, '2027-01-01')).number).toBe(1);
-    await expect(lib.studyImport(png(600, 800), 'eva', 5, undefined, '2027-01-01')).rejects.toThrow();
+    await expect(lib.studyImport(png(600, 800), 'eva', 7, undefined, '2027-01-01')).rejects.toThrow();
     expect(lib.studyUrl(a.hash)).toMatch(/^data:image\/png/);
     await lib.studySeen('eva', 3, a.hash, false);
     await lib.studySeen('eva', 3, b.hash, false);

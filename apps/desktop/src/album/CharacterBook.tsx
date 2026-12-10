@@ -2,7 +2,8 @@
  * The album's 「図鑑」 tab (T21-01, docs/02 §17.5): a card a main with how full her book is; a tap
  * opens her sheet — each kind's count and, for the empty places, a short line of the picture that
  * would fit there (the game never calls an image AI, rule 8). An empty tier of the study has its 「＋」
- * beside the line (T17-10): the photo picker at once, into that tier, the count going up in place.
+ * beside the line (T17-10): the photo picker at once, into that tier, the count going up in place;
+ * so do 「トレーニングの写真がほしい」 and 「クリア画像がほしい」 (T24-01).
  * @see docs/02_gdd.md §17.5, docs/06_ui_ux.md §4.14
  */
 import { useCallback, useEffect, useState } from 'react';
@@ -24,7 +25,7 @@ const gapName = (g: BookGap): string =>
     ? t(`visual.slot.${g.id as 'MAIN'}`)
     : g.kind === 'memorial'
       ? t(`memorial.kind.${g.id as 'FIRST_WIN'}`)
-      : g.kind === 'study'
+      : g.kind === 'study' || g.kind === 'training' || g.kind === 'clear'
         ? tierName(Number(g.id))
         : (g.name ?? g.id);
 
@@ -60,7 +61,19 @@ function Row({ row, name, onStudy }: { row: BookRow; name: string; onStudy: (tie
         <b className="book-num">{row.places === null ? t('book.pictures', { n: row.pictures }) : t('book.count', { filled: row.filled, places: row.places })}</b>
       </div>
       {row.places !== null && row.places > 0 && <span className="book-bar" style={{ ['--fill' as string]: `${Math.round((100 * row.filled) / row.places)}%` }} aria-hidden="true" />}
-      {row.gaps.slice(0, GAPS_SHOWN).map((g) =>
+      {row.kind === 'training' && row.gaps.length > 0 ? (
+        // The training's two wishes side by side (T24-01): the sheet stays one screen on a small phone.
+        <div className="book-plus-pair">
+          {row.gaps.map((g) => (
+            <div key={g.id} className="book-wish book-plus-row">
+              <span>{t(`book.want.${g.kind as 'training' | 'clear'}`)}</span>
+              <PlusFile label={t('studyPhoto.bookAdd', { name, tier: gapName(g) })} onFiles={(f) => onStudy(Number(g.id), f)} />
+            </div>
+          ))}
+        </div>
+      ) : null}
+      {row.kind !== 'training' &&
+        row.gaps.slice(0, GAPS_SHOWN).map((g) =>
         g.kind === 'study' ? (
           <div key={g.id} className="book-wish book-plus-row">
             <span>{t('book.wish', { name, what: gapName(g) })}</span>
@@ -72,7 +85,7 @@ function Row({ row, name, onStudy }: { row: BookRow; name: string; onStudy: (tie
           </p>
         ),
       )}
-      {rest > 0 && <p className="book-wish muted">{t('book.more', { n: rest })}</p>}
+      {row.kind !== 'training' && rest > 0 && <p className="book-wish muted">{t('book.more', { n: rest })}</p>}
     </li>
   );
 }

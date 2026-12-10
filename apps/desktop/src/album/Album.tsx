@@ -40,7 +40,8 @@ export function Album({
   const [tab, setTab] = useState<Tab>(data.book ? 'book' : 'pictures');
   // The collab pictures (T12-10), from learning.db when the app gives it.
   const collab = useAlbumCollab();
-  const tabs: readonly Tab[] = [...(data.book ? (['book'] as const) : []), 'pictures', ...(memorials && memorialActions ? (['memorials'] as const) : []), ...(collab ? (['collab'] as const) : []), ...(data.scenes ? (['scenes'] as const) : []), ...(data.scenes && (data.scenes.studyCap ?? 0) > 0 ? (['study'] as const) : []), 'events'];
+  // 「学習の写真」 shows at any setting: the training's photos and clear images are open (T24-01).
+  const tabs: readonly Tab[] = [...(data.book ? (['book'] as const) : []), 'pictures', ...(memorials && memorialActions ? (['memorials'] as const) : []), ...(collab ? (['collab'] as const) : []), ...(data.scenes ? (['scenes'] as const) : []), ...(data.scenes ? (['study'] as const) : []), 'events'];
   const [who, setWho] = useState<string | null>(null);
   const [open, setOpen] = useState<{ items: readonly ViewerItem[]; start: number } | null>(null);
   const shown = data.characters.filter((c) => who === null || c.id === who);
