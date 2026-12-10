@@ -239,6 +239,16 @@ const measure = () => {
       .filter(visible)
       .flatMap((d) => [d, ...d.querySelectorAll('button')])
       .filter(visible)
+      // A button in the dialog's own scrolling part (the learning partner's 16 face cards, T24-04) is
+      // reached by scrolling it: that part is judged instead (on the screen).
+      .map((e) => {
+        for (let a = e.parentElement; a && !a.matches('[role=dialog]'); a = a.parentElement) {
+          const o = getComputedStyle(a).overflowY;
+          if ((o === 'auto' || o === 'scroll') && a.scrollHeight > a.clientHeight + 1) return a;
+        }
+        return e;
+      })
+      .filter((e, i, all) => all.indexOf(e) === i)
       .filter((e) => {
         const r = e.getBoundingClientRect();
         return r.top < -1 || r.left < -1 || r.bottom > window.innerHeight + 1 || r.right > window.innerWidth + 1;
