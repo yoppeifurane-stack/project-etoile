@@ -477,7 +477,8 @@ describe('on the learning screen (T24-03)', () => {
       </ArtContext.Provider>,
     );
     fireEvent.click(await screen.findByRole('button', { name: 'トレーニング' }, { timeout: 5000 }));
-    expect(screen.getByText('エヴァとトレーニング')).toBeTruthy();
+    expect(screen.getByText('トレーニングの相手')).toBeTruthy();
+    expect(document.querySelector('.training-name b')?.textContent).toBe('エヴァ');
     expect(screen.getByRole('button', { name: '相手を変える' })).toBeTruthy();
     fireEvent.click(screen.getAllByRole('button', { name: /分のコース/ })[0]!);
     await screen.findByText('être');

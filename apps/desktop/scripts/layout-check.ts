@@ -440,12 +440,12 @@ async function main() {
       await page.locator('.learn-other').waitFor({ timeout: 60_000 });
       // The assistant GM's note on the first visit, then a partner chosen (the first French speaker) so she stands beside the card.
       if ((await page.getByRole('button', { name: 'わかった' }).count()) > 0) await page.getByRole('button', { name: 'わかった' }).first().click();
-      // The partner from the picker's sheet (T12-16): its second choice (the first after 「なし」).
+      // The partner from the picker's sheet (T24-02): the first of the mains' face cards.
       const partnerPick = page.locator('.partner .partner-pick');
       if ((await partnerPick.count()) > 0) {
         await partnerPick.first().click();
-        const second = page.locator('.ds-pick-list [role=radio]:nth-child(2)');
-        if ((await second.count()) > 0) await second.first().click();
+        const first = page.locator('.partner-pick-sheet .partner-card');
+        if (await first.first().waitFor({ timeout: 10_000 }).then(() => true, () => false)) await first.first().click();
         else await page.keyboard.press('Escape');
         await page.waitForTimeout(500);
       }
@@ -508,6 +508,17 @@ async function main() {
           const unlock = page.locator('.ceremony-unlock');
           if (await unlock.waitFor({ timeout: 30_000 }).then(() => true, () => false)) await unlock.click();
           await page.waitForTimeout(500);
+          // T24-03: her training photos (9:16 and 2:3) and a clear image (9:16), for the training below.
+          for (const [tier, shapes] of [
+            [5, [STUDY_SHAPES[2], STUDY_SHAPES[0]]],
+            [6, [STUDY_SHAPES[2]]],
+          ] as const) {
+            await page
+              .locator(`.study-photo-sheet .study-tier-row[data-tier="${tier}"] input[type=file]`)
+              .setInputFiles(shapes.map(([w, h, n]) => ({ name: `training_${tier}_${n.replace(':', 'x')}.png`, mimeType: 'image/png', buffer: testPng(w + tier, h) })));
+            if (await unlock.waitFor({ timeout: 5_000 }).then(() => true, () => false)) await unlock.click();
+            await page.waitForTimeout(500);
+          }
           await page.locator('.study-photo-sheet .sheet-foot button, .study-photo-sheet footer button').last().click();
           await page.locator('.study-photo-sheet').waitFor({ state: 'detached', timeout: 30_000 });
         } else failures.push(`${v.name} study-entrance: no 「写真 n ＋」`);
@@ -690,8 +701,72 @@ async function main() {
         const shapes = new Set(studyPhotos.filter((x) => x.view === v.name).map((x) => x.shape));
         if (shapes.size < STUDY_SHAPES.length) failures.push(`${v.name} study: her photo seen in ${shapes.size} of ${STUDY_SHAPES.length} shapes`);
         await page.evaluate(() => (globalThis as unknown as Record<string, Record<string, (n: number) => Promise<unknown>>>)['__etoileDev']?.['studyShort']?.(0));
-        await page.locator('.learn-twomodes .learn-mode-big:not(.study)').click();
+        await page.locator('.learn-twomodes .learn-mode-big:not(.study):not(.training)').click();
         await page.locator('.learn-other').waitFor({ timeout: 60_000 });
+        // The training (T24-03, docs/06 §4.15): the study's stage, calmer. Her training photo whole above the
+        // word, the thin bar under 「やめる」; the clear image in the same frame, 「今日はここまで」 the one main step.
+        const trainingBtn = page.locator('.learn-twomodes .learn-mode-big.training');
+        if (await trainingBtn.waitFor({ timeout: 30_000 }).then(() => true, () => false)) {
+          await trainingBtn.click();
+          await page.locator('.training-start').waitFor({ timeout: 60_000 });
+          await check('training-entrance', false, v.name, v.layout);
+          const course = page.locator('.training-start .learn-course');
+          if (await course.first().waitFor({ timeout: 30_000 }).then(() => true, () => false)) {
+            await course.first().click();
+            await page.locator('.study-session.training .learn-question').waitFor({ timeout: 60_000 });
+            await page.waitForTimeout(1200); // the first photo's fade
+            await check('training-session', false, v.name, v.layout, true);
+            const trainingPhoto = await photoWhole('training-session');
+            if (!trainingPhoto) failures.push(`${v.name} training-session: no training photo of her`);
+            const bar = await page.evaluate(() => {
+              const out: string[] = [];
+              const s = document.querySelector('.study-session.training')!.getBoundingClientRect();
+              if (s.top > 0.5 || s.left > 0.5 || s.bottom < window.innerHeight - 0.5 || s.right < window.innerWidth - 0.5) out.push('not the whole screen');
+              const top = document.querySelector('.study-session.training .study-top')?.getBoundingClientRect();
+              const b = document.querySelector('.study-session.training .training-bar')?.getBoundingClientRect();
+              if (!top || !b) out.push('no bar under 「やめる」');
+              else if (b.top < top.bottom - 0.5 || b.top - top.bottom > 16) out.push(`the bar not just under 「やめる」 (${Math.round(b.top - top.bottom)}px)`);
+              for (const sel of ['.study-gauge', '.study-flash', '.study-toast']) if (document.querySelector(`.study-session.training ${sel}`)) out.push(`${sel} shows`);
+              if (window.innerWidth <= 700) {
+                const stage = document.querySelector('.study-session.training .study-stage')!.getBoundingClientRect();
+                const glass = document.querySelector('.study-session.training .study-glass')!.getBoundingClientRect();
+                if (stage.bottom > glass.top + 0.5) out.push(`the photo under the card (${Math.round(stage.bottom)} > ${Math.round(glass.top)})`);
+              }
+              return out;
+            });
+            if (bar.length) failures.push(`${v.name} training-session: ${bar.join(', ')}`);
+            // One right answer, then 「やめる」: the clear.
+            const good = page.locator('.study-session.training .learn-choices button[data-dev-right]');
+            if ((await good.count()) > 0) {
+              await good.first().click();
+              await page.locator('.study-session.training .learn-question:not(.answered)').waitFor({ timeout: 10_000 }).catch(() => undefined);
+            }
+            await page.locator('.study-session.training .study-quit').click();
+            await page.locator('.study-session.training .training-clear').waitFor({ timeout: 30_000 });
+            await page.waitForTimeout(1200); // the clear image's fade
+            await check('training-clear', false, v.name, v.layout, true);
+            const clearPhoto = await photoWhole('training-clear');
+            if (trainingPhoto && clearPhoto && clearPhoto.stage.some((x, i) => Math.abs(x - trainingPhoto.stage[i]!) > 1)) failures.push(`${v.name} training-clear: her photo's frame moved (${trainingPhoto.frame} → ${clearPhoto.frame})`);
+            const clear = await page.evaluate(() => {
+              const out: string[] = [];
+              const panel = document.querySelector('.training-clear')!.getBoundingClientRect();
+              if (panel.bottom > window.innerHeight + 0.5 || panel.top < -0.5) out.push(`the panel off the screen (${Math.round(panel.top)}–${Math.round(panel.bottom)})`);
+              const primaries = document.querySelectorAll('.training-clear .primary').length;
+              if (primaries !== 1) out.push(`${primaries} primary buttons`);
+              const small = [...document.querySelectorAll('.training-clear button')].filter((b) => b.getBoundingClientRect().height < 43.5).length;
+              if (small) out.push(`${small} buttons under 44px`);
+              return out;
+            });
+            if (clear.length) failures.push(`${v.name} training-clear: ${clear.join(', ')}`);
+            // 「もう少し続ける」 (the next course; the day does not end here), then 「やめる」 with no answer: back.
+            await page.getByRole('button', { name: 'もう少し続ける' }).click();
+            await page.locator('.study-session.training .learn-question').waitFor({ timeout: 60_000 });
+            await page.locator('.study-session.training .study-quit').click();
+            await page.locator('.training-start').waitFor({ timeout: 30_000 });
+          } else failures.push(`${v.name} training-entrance: no course`);
+          await page.locator('.learn-twomodes .learn-mode-big:not(.study):not(.training)').click();
+          await page.locator('.learn-other').waitFor({ timeout: 60_000 });
+        } else failures.push(`${v.name} training: no 「トレーニング」 button`);
       } else failures.push(`${v.name} study: no 「ふたりきりの勉強会」 button`);
       // The Paris map (T15-06): the tab, then a district's words in its sheet.
       await page.getByRole('tab', { name: 'パリの地図' }).click();

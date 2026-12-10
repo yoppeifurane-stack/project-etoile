@@ -354,9 +354,11 @@ export function TrainingSession({
           <span aria-hidden="true" />
           <section className="training-clear" aria-label={t('training.clearLabel')}>
             {top?.kind === 'PHOTO' && top.fresh && <b className="scene-new study-new">NEW</b>}
-            <b className="training-clear-word">{t('training.clear')}</b>
-            <p className="training-clear-result">
-              {t('training.result', { n: result.right, m: result.answered, p: fmt(result.earned) })}
+            <p className="training-clear-head">
+              <b className="training-clear-word">{t('training.clear')}</b>
+              <span className="training-clear-result">
+                {t('training.result', { n: result.right, m: result.answered, p: fmt(result.earned) })}
+              </span>
             </p>
             {day && !day.can && <p className="learn-end-noday">{t('learn.end.noDay')}</p>}
             <div className="training-clear-actions">
@@ -365,7 +367,6 @@ export function TrainingSession({
                   <Button
                     variant="primary"
                     big
-                    chevron
                     className="main-action learn-day-end"
                     onClick={day.onEnd}
                   >
@@ -380,7 +381,6 @@ export function TrainingSession({
                   <Button
                     variant="primary"
                     big
-                    chevron
                     className="main-action learn-more"
                     onClick={onMore}
                   >
@@ -428,7 +428,10 @@ export function TrainingPartner({
       <span className="training-face">
         <StagePicture who={p} club={club} />
       </span>
-      <b className="training-name">{t('training.with', { name: p.name })}</b>
+      <span className="training-name">
+        <span className="training-label">{t('training.partnerLabel')}</span>
+        <b>{p.name}</b>
+      </span>
       <Button variant="secondary" className="training-change" onClick={onPick}>
         {t('partner.change')}
       </Button>

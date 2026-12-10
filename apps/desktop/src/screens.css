@@ -2893,8 +2893,8 @@
   gap: 8px;
 }
 .learn-twomodes.three .learn-mode-big {
-  padding: 6px 8px;
-  font-size: 1rem;
+  padding: 6px 4px;
+  font-size: 0.92rem;
 }
 .learn-mode-big.training.on {
   background: linear-gradient(135deg, #3a4f8f, #3f8f9a);
@@ -2932,9 +2932,18 @@
   animation: none;
 }
 .training-name {
+  display: flex;
+  flex-direction: column;
   flex: 1;
   min-width: 0;
-  font-size: 1.1rem;
+}
+.training-label {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--ds-ink-2, #6b5a7d);
+}
+.training-name > b {
+  font-size: 1.2rem;
 }
 .training-change {
   flex: none;
@@ -3673,29 +3682,46 @@
   flex-direction: column;
   align-items: stretch;
   gap: 8px;
-  padding: 12px 14px;
+  padding: 10px 12px;
   border-radius: 18px;
   background: rgba(20, 8, 30, 0.58);
   text-align: center;
   text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
 }
+/* On one row (the panel fits in the card's place, under her clear image). */
+.training-clear-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: center;
+  gap: 4px 14px;
+  margin: 0;
+}
 .training-clear-word {
-  font-size: 2rem;
+  font-size: 1.8rem;
   font-weight: 900;
   letter-spacing: 0.08em;
 }
 .training-clear-result {
-  margin: 0;
   font-weight: 800;
 }
 .training-clear .learn-end-noday {
   margin: 0;
-  font-size: 0.9rem;
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 0.8rem;
 }
+/* The two steps side by side: the main one first. */
 .training-clear-actions {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
+}
+.training-clear-actions > * {
+  min-width: 0;
+  min-height: 48px;
+  padding-inline: 8px;
+  font-size: 1rem;
+  white-space: nowrap;
 }
 .training-clear .study-new {
   position: absolute;
