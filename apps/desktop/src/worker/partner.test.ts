@@ -1,4 +1,4 @@
-/** The learning partner (T6-14, T12-07, docs/02 §10.8, §10.10): any main character, affinity once a game day when she plays here, her scenes flagged. */
+/** The learning partner (T6-14, T12-07, T24-02, docs/02 §10.8, §10.10): any main character or a French speaker of the club, affinity once a game day when she plays here, her scenes flagged. */
 import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
 import initSqlJs from 'sql.js';
@@ -72,5 +72,65 @@ describe('learning partner (T6-14, T12-07)', () => {
     await db.execBatch([{ sql: "INSERT INTO game_settings (key, value) VALUES ('learningPartner', ?)", params: [`P${String(sophie!['player_id'])}`] }]);
     const p = ((await runJob({ kind: 'partner', character: null }, db)) as { data: PartnerData }).data;
     expect(p.legacy).toBe('sophie');
+  });
+
+  it('T24-02: a main who speaks no French (Eva) is named as any other; her face card, affinity and word line', { timeout: 240_000 }, async () => {
+    const db = browserSaveStore(await sqlJs).executor;
+    await runJob({ kind: 'newGame', masterSeed: '20270306', difficulty: 'NORMAL', now: '2027-03-01T10:00:00Z', start: 'O1' }, db);
+    let p = ((await runJob({ kind: 'partner', character: null }, db)) as { data: PartnerData }).data;
+    const eva = p.choices.find((c) => c.key === 'eva')!;
+    expect(eva.french).toBe(false);
+    expect(p.choices.filter((c) => c.french).map((c) => c.key).sort()).toEqual(['camille', 'chloe', 'sophie']);
+    // Every card has a face: her player here, else her portrait.
+    expect(p.choices.every((c) => c.who.name !== '' && c.who.portrait !== undefined)).toBe(true);
+    p = ((await runJob({ kind: 'setLearningPartner', character: 'eva' }, db)) as { data: PartnerData }).data;
+    expect(p.key).toBe('eva');
+    expect(p.partner?.key).toBe('eva');
+    const s = ((await runJob({ kind: 'partnerSession' }, db)) as { data: Session }).data;
+    expect(s.outcome?.lines[0]?.points).toBe(content().relationship.partner.points);
+    const daily = content().events.find((e) => e.kind === 'DAILY')!;
+    expect((await eventView(db, daily, { A: p.partner!.playerId })).wordLine).toBe(true);
+  });
+
+  it('T24-02: a French speaker of the club (a French-speaking region) is named for this save; affinity; a main takes her place; she leaves with the club', { timeout: 240_000 }, async () => {
+    const db = browserSaveStore(await sqlJs).executor;
+    await runJob({ kind: 'newGame', masterSeed: '20270307', difficulty: 'NORMAL', now: '2027-03-01T10:00:00Z', start: 'O1' }, db);
+    // One of the club's generated players from Quebec.
+    const [row] = await db.query(
+      `SELECT p.player_id FROM players p JOIN teams t ON t.team_id = p.team_id AND t.is_user = 1
+        LEFT JOIN characters c ON c.player_id = p.player_id WHERE c.player_id IS NULL AND p.status = 'ACTIVE' ORDER BY p.player_id LIMIT 1`,
+    );
+    const id = `P${String(row!['player_id'])}`;
+    await db.execBatch([{ sql: "UPDATE players SET region = 'QC' WHERE player_id = ?", params: [Number(row!['player_id'])] }]);
+    let p = ((await runJob({ kind: 'partner', character: null }, db)) as { data: PartnerData }).data;
+    expect(p.speakers.map((x) => x.playerId)).toContain(id);
+    // No main among the speakers: they are the cards.
+    expect(p.speakers.some((x) => p.choices.some((c) => c.who.playerId === x.playerId))).toBe(false);
+    // An American of another club cannot be named.
+    const [away] = await db.query("SELECT p.player_id FROM players p JOIN teams t ON t.team_id = p.team_id AND t.is_user = 0 WHERE p.status = 'ACTIVE' LIMIT 1");
+    await expect(runJob({ kind: 'setLearningPartner', character: null, player: `P${String(away!['player_id'])}` }, db)).rejects.toThrow();
+    p = ((await runJob({ kind: 'setLearningPartner', character: null, player: id }, db)) as { data: PartnerData }).data;
+    expect(p.player).toBe(id);
+    expect(p.key).toBeUndefined();
+    expect(p.partner?.playerId).toBe(id);
+    expect(p.bonusHere).toBe(true);
+    expect(p.talk).toEqual(content().partnerLines.sets['default']);
+    // Opening the screen again with learning.db's 「なし」 keeps her.
+    p = ((await runJob({ kind: 'partner', character: null }, db)) as { data: PartnerData }).data;
+    expect(p.player).toBe(id);
+    const s = ((await runJob({ kind: 'partnerSession' }, db)) as { data: Session }).data;
+    expect(s.outcome?.lines[0]?.points).toBe(content().relationship.partner.points);
+    // A main chosen since (here or in another save) takes her place.
+    p = ((await runJob({ kind: 'partner', character: 'camille' }, db)) as { data: PartnerData }).data;
+    expect(p.player).toBeUndefined();
+    expect(p.key).toBe('camille');
+    // Named again, then she leaves the club: no partner, and the setting is gone.
+    await runJob({ kind: 'setLearningPartner', character: null, player: id }, db);
+    const [other] = await db.query('SELECT team_id FROM teams WHERE is_user = 0 LIMIT 1');
+    await db.execBatch([{ sql: 'UPDATE players SET team_id = ? WHERE player_id = ?', params: [other!['team_id'] ?? null, Number(id.slice(1))] }]);
+    p = ((await runJob({ kind: 'partner', character: null }, db)) as { data: PartnerData }).data;
+    expect(p.player).toBeUndefined();
+    expect(p.partner).toBeUndefined();
+    expect(await db.query("SELECT 1 FROM game_settings WHERE key = 'learningPartnerPlayer'")).toHaveLength(0);
   });
 });

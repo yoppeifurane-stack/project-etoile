@@ -56,7 +56,9 @@ describe('Characters (T6-08)', () => {
     expect(birthday.querySelector('b')!.textContent).toBe('4月14日');
     fireEvent.click(screen.getByRole('button', { name: '一覧に戻る' }));
     fireEvent.click(screen.getByRole('button', { name: /ソフィー/ }));
-    expect(screen.getByRole('region', { name: 'ソフィーのプロフィール' }).textContent).toContain('学習パートナーになれる');
+    // Any main can be the learning partner (T12-07); French is only her language (T24-02).
+    expect(screen.getByRole('region', { name: 'ソフィーのプロフィール' }).textContent).toContain('フランス語話せる');
+    expect(screen.getByRole('region', { name: 'ソフィーのプロフィール' }).textContent).not.toContain('学習パートナー');
     fireEvent.click(screen.getByRole('button', { name: '一覧に戻る' }));
     fireEvent.click(screen.getByRole('tab', { name: 'アルバム・回想' }));
     expect(screen.getByRole('region', { name: 'アルバム' })).toBeTruthy();
