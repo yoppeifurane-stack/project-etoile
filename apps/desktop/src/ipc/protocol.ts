@@ -1924,6 +1924,8 @@ export interface PartnerData {
 export interface StudyData {
   /** The highest study-photo tier shown (0: closed — fan service 0 or the 「最小」 display). */
   readonly cap: number;
+  /** The character layer's 「最小」 display (T24-03): the training shows the place, not her, and no voice. */
+  readonly minimal: boolean;
   readonly fanService: number;
   readonly romance: number;
   /** The save's master seed (text) and today's date: the photos' display stream. */

@@ -77,6 +77,7 @@ export async function studyData(db: SqlExecutor, key?: string): Promise<StudyDat
   }
   return {
     cap: settings.display === 'MINIMAL' ? 0 : studyTierCap(settings.fanService),
+    minimal: settings.display === 'MINIMAL',
     fanService: settings.fanService,
     romance: settings.romance,
     seed: st.masterSeed,

@@ -11,6 +11,15 @@ import { MessageCard, messageDue, shareOf, voiced, type MessagesApi } from './Me
 import type { MessageView } from '../ipc/protocol.ts';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { StudyTogether, type StudyApi } from './StudyTogether.tsx';
+import {
+  TrainingPartner,
+  TrainingSession,
+  trainingHer,
+  useStudyPlace,
+  type TrainingHer,
+  type TrainingSettings,
+} from './Training.tsx';
+import { PartnerPick } from './PartnerPick.tsx';
 import type { StudyData } from '../ipc/protocol.ts';
 import {
   BONUS_STRENGTHS,
@@ -36,22 +45,38 @@ import { PartnerStage } from './PartnerStage.tsx';
 import { partnerLine, pickBy } from './partnerLines.ts';
 import { EndScreen } from './EndScreen.tsx';
 import { Courses, GoalBar, ModeButtons, RankBadge, RankUp } from './Entrance.tsx';
-import { CollabDraw, CollabRequests, CollabTodayView, TicketBar, TODAY_LINES, type CollabCardsApi } from './Collab.tsx';
+import {
+  CollabDraw,
+  CollabRequests,
+  CollabTodayView,
+  TicketBar,
+  TODAY_LINES,
+  type CollabCardsApi,
+} from './Collab.tsx';
 import type { CollabCard } from '../worker/collab.ts';
 import { useArt } from '../art/library.ts';
 import { refreshHomeCollab } from '../home/background.ts';
 import { CollabSheet } from './CollabSheet.tsx';
 import type { CollabRequestRow } from '@etoile/persistence';
 import { summarize, suggestUses, type Answered, type SessionSummary } from './endSummary.ts';
-import { PARTNER_SIZES, TALK_START, afterAnswer, crossedMilestone, lineFor, loadLearnPrefs, partnerSizeFor, saveLearnPrefs, type LearnPrefs, type TalkState } from './partnerTalk.ts';
+import {
+  PARTNER_SIZES,
+  TALK_START,
+  afterAnswer,
+  crossedMilestone,
+  lineFor,
+  loadLearnPrefs,
+  partnerSizeFor,
+  saveLearnPrefs,
+  type LearnPrefs,
+  type TalkState,
+} from './partnerTalk.ts';
 import { usePortrait } from '../ui/media.ts';
 import { useOneScreen } from '../ui/PagedFlow.tsx';
 import { Icon, posIcon } from '../ui/icons/index.ts';
 import { feel, tapProps } from '../ui/feel.ts';
 import { Ceremony } from '../ui/Ceremony.tsx';
 import { Sheet } from '../ui/Sheet.tsx';
-import { useSceneSnapshot } from '../scene/useScene.ts';
-import { sceneBackground } from '../stage/background.ts';
 import type { PartnerLine, PartnerMoment } from '@etoile/content';
 import type { PartnerFace } from '../ipc/protocol.ts';
 import type { SceneContext } from '@etoile/assets';
@@ -81,7 +106,10 @@ const tk = (k: string) => t(k as MessageKey);
  */
 export function formsNoticeLine(forms: readonly Mode[]): string {
   const names = forms.map((m) => `「${tk(`learn.mode.${m}`)}」`);
-  const list = names.length === 1 ? t('learn.formsNotice.only', { form: names[0]! }) : names.join(t('learn.formsNotice.and'));
+  const list =
+    names.length === 1
+      ? t('learn.formsNotice.only', { form: names[0]! })
+      : names.join(t('learn.formsNotice.and'));
   return t('learn.formsNotice', { n: learningNumbers.pace.perDayMax, forms: list });
 }
 
@@ -124,7 +152,10 @@ export function Vocabulary({
   /** The first hour's study (T22-05, docs/02 §17.7): the shortest course is the recommended one. */
   firstStudy?: boolean;
   /** The letters of the open save (T15-03): read with the same answers as a locked scene. */
-  letters?: { readonly items: readonly SceneLetterView[]; readonly onOpen: (id: number) => void } | null;
+  letters?: {
+    readonly items: readonly SceneLetterView[];
+    readonly onOpen: (id: number) => void;
+  } | null;
   /** Messages from the open save's mains during a session (T15-04). */
   messages?: MessagesApi | null;
   /** Studying together with a main of the open save (T17-03). */
@@ -176,20 +207,50 @@ export function Vocabulary({
     saveLearnPrefs(p);
   };
   return (
-    <section className={`vocabulary${inSession ? ' in-session' : ''}${inStudy ? ' in-study' : ''}`} aria-label={t('learn.heading')}>
+    <section
+      className={`vocabulary${inSession ? ' in-session' : ''}${inStudy ? ' in-study' : ''}`}
+      aria-label={t('learn.heading')}
+    >
       <h2 className={inSession || inStudy ? 'visually-hidden' : undefined}>{t('learn.heading')}</h2>
-      {!inSession && !inStudy && letters && <LettersBar letters={letters.items} onOpen={letters.onOpen} />}
+      {!inSession && !inStudy && letters && (
+        <LettersBar letters={letters.items} onOpen={letters.onOpen} />
+      )}
       {!inSession && !inStudy && (
         <div role="tablist" className="tabs">
           {TABS.filter((x) => x !== 'USE' || uses).map((x) => (
-            <button key={x} type="button" role="tab" aria-selected={x === tab} {...tapProps({ onClick: () => setTab(x) })}>
+            <button
+              key={x}
+              type="button"
+              role="tab"
+              aria-selected={x === tab}
+              {...tapProps({ onClick: () => setTab(x) })}
+            >
               {tk(`learn.tab.${x}`)}
             </button>
           ))}
         </div>
       )}
-      {tab === 'STUDY' && <Study api={learnApi} voice={voice} prefs={prefs} cue={cue} time={time} onSession={setInSession} onStudy={setInStudy} study={study} firstStudy={firstStudy} dayEnd={dayEnd} {...(uses ? { onUse: () => setTab('USE') } : {})} {...(partner ? { partner } : {})} {...(collab ? { collab } : {})} {...(messages ? { messages } : {})} />}
-      {tab === 'USE' && uses && <Uses api={uses} wallet={async () => (await api.today(false)).wallet} />}
+      {tab === 'STUDY' && (
+        <Study
+          api={learnApi}
+          voice={voice}
+          prefs={prefs}
+          cue={cue}
+          time={time}
+          onSession={setInSession}
+          onStudy={setInStudy}
+          study={study}
+          firstStudy={firstStudy}
+          dayEnd={dayEnd}
+          {...(uses ? { onUse: () => setTab('USE') } : {})}
+          {...(partner ? { partner } : {})}
+          {...(collab ? { collab } : {})}
+          {...(messages ? { messages } : {})}
+        />
+      )}
+      {tab === 'USE' && uses && (
+        <Uses api={uses} wallet={async () => (await api.today(false)).wallet} />
+      )}
       {tab === 'MAP' && <ParisMap load={api.parisMap} />}
       {tab === 'STATS' && <Stats api={api} />}
       {tab === 'DECKS' && <Decks api={api} />}
@@ -244,11 +305,15 @@ function OneScreen() {
  * director chose (T9-02), blurred and darkened; the place's gradient without a picture.
  * @see docs/06_ui_ux.md §4.15
  */
-function StudyBackdrop({ time, picture }: { time: StudyTime | undefined; picture?: string | undefined }) {
-  const snap = useSceneSnapshot();
-  const at = time ?? 'night';
+function StudyBackdrop({
+  time,
+  picture,
+}: {
+  time: StudyTime | undefined;
+  picture?: string | undefined;
+}) {
   // Today's collab picture (T12-10) is the day's background once the goal is met.
-  const css = sceneBackground({ location: at === 'day' ? 'locker' : 'cafe', time: at, weather: 'clear' }, picture ?? (snap.scene === 'learning' ? snap.background?.url : undefined));
+  const css = useStudyPlace(time, picture);
   return <div className="learn-backdrop" aria-hidden="true" style={{ background: css }} />;
 }
 
@@ -320,7 +385,11 @@ function Study({
   const [made, setMade] = useState(false);
   const [listing, setListing] = useState(false);
   const [sheet, setSheet] = useState<CollabRequestRow | null>(null);
-  const loadTickets = () => void api.collab().then(setTickets).catch(() => undefined);
+  const loadTickets = () =>
+    void api
+      .collab()
+      .then(setTickets)
+      .catch(() => undefined);
   /** The rank read again; a step not yet shown is celebrated (the first one is recorded silently). */
   const checkRank = async () => {
     const r = await api.rank();
@@ -353,7 +422,8 @@ function Study({
     const stats = await api.stats();
     setTomorrow(stats.dueForecast[1] ?? 0);
     const after = stats.learnedByCefr.reduce((a, r) => a + r.learned, 0);
-    const milestone = learnedBefore.current !== null && crossedMilestone(learnedBefore.current, after);
+    const milestone =
+      learnedBefore.current !== null && crossedMilestone(learnedBefore.current, after);
     if (herTalk && prefs.lines) {
       const l = lineFor(herTalk, milestone ? 'MILESTONE' : 'END', sessionKey.current) ?? null;
       setEndLine(l);
@@ -369,12 +439,30 @@ function Study({
   const [streakBand, setStreakBand] = useState<number | null>(null);
   const [topicBand, setTopicBand] = useState<{ from: number; to: number } | null>(null);
   const topicsBefore = useRef<number | null>(null);
-  // The two modes of the start screen (T17-03): today's study, or studying together.
-  const [together, setTogether] = useState(false);
+  // The modes of the start screen (T17-03; the training T24-03): today's study, studying together, the training.
+  const [mode, setMode] = useState<'NORMAL' | 'TOGETHER' | 'TRAINING'>('NORMAL');
+  const together = mode === 'TOGETHER';
+  // The training's run (T24-03): its cards, her, the save's settings; `n` a new session each time.
+  const [trainingRun, setTrainingRun] = useState<{
+    n: number;
+    queue: readonly QueueCard[];
+    her: TrainingHer | null;
+    settings: TrainingSettings;
+  } | null>(null);
+  const [picking, setPicking] = useState(false);
+  const training = trainingRun !== null;
+  useEffect(() => {
+    if (!training) return undefined;
+    onStudy(true);
+    return () => onStudy(false);
+  }, [training, onStudy]);
   const [studyCap, setStudyCap] = useState<number | null>(null);
   useEffect(() => {
     if (!study) return;
-    void study.load().then((d: StudyData) => setStudyCap(d.cap)).catch(() => setStudyCap(0));
+    void study
+      .load()
+      .then((d: StudyData) => setStudyCap(d.cap))
+      .catch(() => setStudyCap(0));
   }, [study]);
   const studyRunning = useCallback((on: boolean) => onStudy(on), [onStudy]);
   const [audio, setAudio] = useState(false);
@@ -416,7 +504,10 @@ function Study({
   }, [running, onSession]);
   // Today's collab picture (T12-10): picked once the day's goal is met, shown big the first time.
   const lib = useArt();
-  const [todayArt, setTodayArt] = useState<{ today: CollabToday; card: CollabCard | undefined } | null>(null);
+  const [todayArt, setTodayArt] = useState<{
+    today: CollabToday;
+    card: CollabCard | undefined;
+  } | null>(null);
   const [showToday, setShowToday] = useState(false);
   const met = today?.goal.met ?? false;
   const partnerKey = partner?.data.key ?? null;
@@ -427,7 +518,8 @@ function Study({
     const c = collabRef.current;
     if (!c) return;
     void (async () => {
-      const got = met && partnerKey ? await api.pickToday(partnerKey, TODAY_LINES) : await api.todayArt();
+      const got =
+        met && partnerKey ? await api.pickToday(partnerKey, TODAY_LINES) : await api.todayArt();
       if (!got) return setTodayArt(null);
       const [card] = await c.labels([got.request]);
       setTodayArt({ today: got, card });
@@ -435,10 +527,18 @@ function Study({
       await refreshHomeCollab(api, (h) => lib.collabUrl(h));
     })().catch(() => undefined);
   }, [met, partnerKey, hasCollab, api, lib]);
-  const todayUrl = todayArt?.today.request.artHash ? lib.collabUrl(todayArt.today.request.artHash) : undefined;
+  const todayUrl = todayArt?.today.request.artHash
+    ? lib.collabUrl(todayArt.today.request.artHash)
+    : undefined;
   const todayView =
     showToday && todayArt && todayUrl ? (
-      <CollabTodayView url={todayUrl} card={todayArt.card} partner={partnerKey ?? todayArt.today.request.partner} line={todayArt.today.line} onClose={() => setShowToday(false)} />
+      <CollabTodayView
+        url={todayUrl}
+        card={todayArt.card}
+        partner={partnerKey ?? todayArt.today.request.partner}
+        line={todayArt.today.line}
+        onClose={() => setShowToday(false)}
+      />
     ) : null;
   if (error) return <p role="alert">{error}</p>;
   if (!today) return <Loading text={t('learn.loading')} />;
@@ -452,7 +552,10 @@ function Study({
     // A course (T18-02) takes the first cards of today's queue (the same ones its preview counted).
     const queue = cards !== undefined ? picked.slice(0, cards) : picked;
     setOther(false);
-    void api.topics().then((ts) => (topicsBefore.current = ts.held.length), () => undefined);
+    void api.topics().then(
+      (ts) => (topicsBefore.current = ts.held.length),
+      () => undefined,
+    );
     if (queue.length === 0) return;
     setDone(null);
     sessionKey.current = new Date().toISOString();
@@ -463,15 +566,84 @@ function Study({
     setLine(null);
     say('START', 'start');
     learnedBefore.current = null;
-    void api.stats().then((st) => (learnedBefore.current = st.learnedByCefr.reduce((a, r) => a + r.learned, 0)));
+    void api
+      .stats()
+      .then((st) => (learnedBefore.current = st.learnedByCefr.reduce((a, r) => a + r.learned, 0)));
     void api.pairLines().then(setSaidBy, () => undefined);
-    setSession({ queue, index: 0, until: typeof minutes === 'number' && cards === undefined ? Date.now() + minutes * 60_000 : null, earned: noPoints, answered: 0, started: Date.now(), log: [], streak: 0 });
+    setSession({
+      queue,
+      index: 0,
+      until:
+        typeof minutes === 'number' && cards === undefined ? Date.now() + minutes * 60_000 : null,
+      earned: noPoints,
+      answered: 0,
+      started: Date.now(),
+      log: [],
+      streak: 0,
+    });
   };
+  /**
+   * The training (T24-03, docs/02 §10.15): a course's first cards of today's queue (all of them
+   * without `cards`), with the partner; her casual picture and the save's settings from the study's data.
+   */
+  const startTraining = async (cards?: number, view: TodayView = today) => {
+    if (!partner || !study) return;
+    const all = [...view.due, ...view.fresh];
+    const queue = cards !== undefined ? all.slice(0, cards) : all;
+    if (queue.length === 0) return;
+    const d = await study.load(partner.data.key);
+    void api.pairLines().then(setSaidBy, () => undefined);
+    setTrainingRun((r) => ({
+      n: (r?.n ?? 0) + 1,
+      queue,
+      her: trainingHer(partner.data, d.her),
+      settings: { fanService: d.fanService, minimal: d.minimal, seed: d.seed, date: d.date },
+    }));
+  };
+  /** The training over (its clear): today's affinity, the rank and the tickets, as after today's study. */
+  const afterTraining = async (answered: number) => {
+    if (answered === 0) return;
+    void checkRank().catch(() => undefined);
+    loadTickets();
+    if (partner) await partner.session().catch(() => undefined);
+  };
+  /** 「もう少し続ける」 after a training: the shortest course of what is left of today. */
+  const moreTraining = async () => {
+    const view = await api.today(audioRef.current);
+    setToday(view);
+    setTrainingRun(null);
+    const next = view.courses
+      .filter((c) => !c.all && c.cards > 0)
+      .sort((a, b) => a.cards - b.cards)[0];
+    if (next) await startTraining(next.cards, view);
+  };
+  if (trainingRun && study)
+    return (
+      <TrainingSession
+        key={trainingRun.n}
+        api={api}
+        voice={audio ? voice : null}
+        her={trainingRun.her}
+        settings={trainingRun.settings}
+        club={partner?.club ?? study.club}
+        time={time}
+        queue={trainingRun.queue}
+        items={items}
+        capped={today.capped}
+        said={saidBy}
+        day={dayEnd}
+        onClear={(n) => void afterTraining(n)}
+        onMore={() => void moreTraining()}
+        onBack={() => {
+          setTrainingRun(null);
+          void refresh();
+        }}
+      />
+    );
   if (session) {
     const card = session.queue[session.index];
     const item = card ? items.get(card.itemId) : undefined;
-    if (!card || !item)
-      return null;
+    if (!card || !item) return null;
     const view = (
       <QuestionView
         key={`${card.cardId}:${session.index}`}
@@ -486,7 +658,9 @@ function Study({
         cefr={rank?.cefr}
         streak={session.streak}
         said={saidBy.get(card.itemId)}
-        onPaused={(ms) => setSession((s) => (s && s.until !== null ? { ...s, until: s.until + ms } : s))}
+        onPaused={(ms) =>
+          setSession((s) => (s && s.until !== null ? { ...s, until: s.until + ms } : s))
+        }
         onAnswer={(verdict, ms, text) => {
           const next = afterAnswer(talk, verdict);
           setTalk(next.state);
@@ -498,16 +672,29 @@ function Study({
           feel(verdict === 'WRONG' ? 'answer_wrong' : 'answer_correct', null);
           const run = verdict === 'WRONG' ? 0 : session.streak + 1;
           if (run === 5 || run === 10) setStreakBand(run);
-          setSession((x) => (x ? { ...x, streak: run, log: [...x.log, { itemId: card.itemId, right: verdict !== 'WRONG' }] } : x));
+          setSession((x) =>
+            x
+              ? {
+                  ...x,
+                  streak: run,
+                  log: [...x.log, { itemId: card.itemId, right: verdict !== 'WRONG' }],
+                }
+              : x,
+          );
           return api.answer(card.cardId, verdict, ms, text);
         }}
         onNext={(outcome) => {
           const earned = session.earned + (outcome?.earned ?? 0);
           // A card missed comes back once at the end of the session.
-          const again = outcome?.rating === 'AGAIN' && session.queue.filter((c) => c.cardId === card.cardId).length < 2;
-          const queue = again ? [...session.queue, { ...card, memory: outcome.memory }] : session.queue;
+          const again =
+            outcome?.rating === 'AGAIN' &&
+            session.queue.filter((c) => c.cardId === card.cardId).length < 2;
+          const queue = again
+            ? [...session.queue, { ...card, memory: outcome.memory }]
+            : session.queue;
           const index = session.index + 1;
-          const over = index >= queue.length || (session.until !== null && Date.now() >= session.until);
+          const over =
+            index >= queue.length || (session.until !== null && Date.now() >= session.until);
           if (over) {
             setSession(null);
             setDone({ earned, summary: summarize(session.log, Date.now() - session.started) });
@@ -526,11 +713,23 @@ function Study({
             }
           }
           // The day's points and the wallet move with each answer (the end's balance tile counts up to it, T18-02).
-          if (outcome) setToday((d) => (d ? { ...d, capped: d.capped + outcome.earned, wallet: { ...d.wallet, PT: d.wallet.PT + outcome.earned } } : d));
+          if (outcome)
+            setToday((d) =>
+              d
+                ? {
+                    ...d,
+                    capped: d.capped + outcome.earned,
+                    wallet: { ...d.wallet, PT: d.wallet.PT + outcome.earned },
+                  }
+                : d,
+            );
         }}
         onQuit={() => {
           setSession(null);
-          setDone({ earned: session.earned, summary: summarize(session.log, Date.now() - session.started) });
+          setDone({
+            earned: session.earned,
+            summary: summarize(session.log, Date.now() - session.started),
+          });
           void refresh();
           // Every answer given counts, the last one too (it may not have been moved past yet).
           void finish(session.log.length);
@@ -542,7 +741,14 @@ function Study({
     return (
       <div className={`learn-session size-${size}${standing ? '' : ' solo'}`}>
         {portrait && <OneScreen />}
-        {streakBand !== null && <Ceremony key={streakBand} event="streak" title={t('learn.streakBand', { n: streakBand })} onClose={() => setStreakBand(null)} />}
+        {streakBand !== null && (
+          <Ceremony
+            key={streakBand}
+            event="streak"
+            title={t('learn.streakBand', { n: streakBand })}
+            onClose={() => setStreakBand(null)}
+          />
+        )}
         {portrait && <StudyBackdrop time={time} picture={todayUrl} />}
         <div className="learn-main">
           {message && messages ? (
@@ -561,36 +767,51 @@ function Study({
             view
           )}
         </div>
-        {partner?.data.partner && <PartnerStage data={partner.data} club={partner.club} face={face} line={herLine} size={size} />}
+        {partner?.data.partner && (
+          <PartnerStage
+            data={partner.data}
+            club={partner.club}
+            face={face}
+            line={herLine}
+            size={size}
+          />
+        )}
       </div>
     );
   }
   const w = today.wallet;
   if (done && done.summary.answered > 0) {
     const key = `${partner?.data.partner?.playerId ?? ''}:DONE:${word?.id ?? ''}`;
-    const example = partner && word ? partnerLine(pickBy(partner.data.lines.EXAMPLE, key) ?? '', word) : undefined;
+    const example =
+      partner && word
+        ? partnerLine(pickBy(partner.data.lines.EXAMPLE, key) ?? '', word)
+        : undefined;
     return (
       <>
-      {todayView}
-      <EndScreen
-        summary={done.summary}
-        earned={done.earned}
-        items={items}
-        suggestions={suggestUses(w, done.earned)}
-        tomorrow={tomorrow}
-        partner={partner}
-        line={endLine}
-        example={example ? { text: example, ...(word?.exampleFr ? { speak: word.exampleFr } : {}) } : undefined}
-        bond={bond}
-        onSpeak={audio ? (s) => void voice.speak(s).catch(() => undefined) : null}
-        onMore={() => start(5)}
-        onUse={onUse}
-        onBack={() => (setDone(null), setTopicBand(null))}
-        size={size}
-        balance={w.PT}
-        topics={topicBand}
-        day={dayEnd}
-      />
+        {todayView}
+        <EndScreen
+          summary={done.summary}
+          earned={done.earned}
+          items={items}
+          suggestions={suggestUses(w, done.earned)}
+          tomorrow={tomorrow}
+          partner={partner}
+          line={endLine}
+          example={
+            example
+              ? { text: example, ...(word?.exampleFr ? { speak: word.exampleFr } : {}) }
+              : undefined
+          }
+          bond={bond}
+          onSpeak={audio ? (s) => void voice.speak(s).catch(() => undefined) : null}
+          onMore={() => start(5)}
+          onUse={onUse}
+          onBack={() => (setDone(null), setTopicBand(null))}
+          size={size}
+          balance={w.PT}
+          topics={topicBand}
+          day={dayEnd}
+        />
       </>
     );
   }
@@ -598,15 +819,36 @@ function Study({
     if (rankUp) void api.markRank(rankUp.cefr);
     setRankUp(null);
   };
-  // The two big buttons (T17-03): 「ふつうの学習」 and 「ふたりきりの勉強会」 (closed with a line at fan
-  // service 0 or the 「最小」 display).
+  // The big buttons (T17-03): 「トレーニング」 (T24-03, with a partner api), 「ふつうの学習」 and
+  // 「ふたりきりの勉強会」 (closed with a line at fan service 0 or the 「最小」 display).
+  const canTrain = Boolean(partner && study);
   const modes = study && studyCap !== null && (
-    <div className="learn-twomodes">
-      <button type="button" className={`learn-mode-big${together ? '' : ' on'}`} aria-pressed={!together} onClick={() => setTogether(false)}>
+    <div className={`learn-twomodes${canTrain ? ' three' : ''}`}>
+      {canTrain && (
+        <button
+          type="button"
+          className={`learn-mode-big training${mode === 'TRAINING' ? ' on' : ''}`}
+          aria-pressed={mode === 'TRAINING'}
+          onClick={() => setMode('TRAINING')}
+        >
+          {t('study.mode.training')}
+        </button>
+      )}
+      <button
+        type="button"
+        className={`learn-mode-big${mode === 'NORMAL' ? ' on' : ''}`}
+        aria-pressed={mode === 'NORMAL'}
+        onClick={() => setMode('NORMAL')}
+      >
         {t('study.mode.normal')}
       </button>
       {studyCap > 0 ? (
-        <button type="button" className={`learn-mode-big study${together ? ' on' : ''}`} aria-pressed={together} onClick={() => setTogether(true)}>
+        <button
+          type="button"
+          className={`learn-mode-big study${together ? ' on' : ''}`}
+          aria-pressed={together}
+          onClick={() => setMode('TOGETHER')}
+        >
           {t('study.mode.together')}
         </button>
       ) : (
@@ -614,16 +856,68 @@ function Study({
       )}
     </div>
   );
+  if (mode === 'TRAINING' && partner && study)
+    return (
+      <div className="learn-start training-start">
+        {modes}
+        <TrainingPartner
+          partner={partner.data}
+          club={partner.club}
+          onPick={() => setPicking(true)}
+        />
+        {partner.data.partner &&
+          (today.due.length + today.fresh.length === 0 ? (
+            <p className="learn-courses-none">{t('learn.course.none')}</p>
+          ) : (
+            <Courses
+              courses={firstStudy ? firstCourses(today.courses) : today.courses}
+              onStart={(c) => void startTraining(c.all ? undefined : c.cards)}
+            />
+          ))}
+        {picking && (
+          <PartnerPick
+            data={partner.data}
+            club={partner.club}
+            onMain={(k) => {
+              setPicking(false);
+              void partner.choose(k);
+            }}
+            onPlayer={(id) => {
+              setPicking(false);
+              void partner.choosePlayer?.(id);
+            }}
+            onNone={() => {
+              setPicking(false);
+              void partner.choose(null);
+            }}
+            onClose={() => setPicking(false)}
+          />
+        )}
+      </div>
+    );
   if (together && study && studyCap)
     return (
       <div className="learn-start study-start">
         {modes}
-        <StudyTogether api={api} voice={voice} study={study} audio={audio} onRunning={studyRunning} onDone={() => (dayEnd?.can ? dayEnd.onEnd() : void refresh())} />
+        <StudyTogether
+          api={api}
+          voice={voice}
+          study={study}
+          audio={audio}
+          onRunning={studyRunning}
+          onDone={() => (dayEnd?.can ? dayEnd.onEnd() : void refresh())}
+        />
       </div>
     );
   return (
     <div className={`learn-start${todayUrl ? ' has-today' : ''}`}>
-      {todayUrl && <div className="learn-today-bg" aria-hidden="true" style={{ backgroundImage: `url("${todayUrl}")` }} />}
+      {todayUrl && (
+        <div
+          className="learn-today-bg"
+          aria-hidden="true"
+          style={{ backgroundImage: `url("${todayUrl}")` }}
+        />
+      )}
       {modes}
       {todayView}
       {rankUp && <RankUp rank={rankUp} onClose={closeRankUp} />}
@@ -636,7 +930,20 @@ function Study({
       )}
       <p className="learn-pace">
         {t('learn.pace.met', { n: today.pace.met, total: today.pace.total })}
-        {today.pace.met < today.pace.total && <> · {t(today.pace.left.years === 0 ? 'learn.pace.leftMonths' : today.pace.left.months === 0 ? 'learn.pace.leftYears' : 'learn.pace.left', { y: today.pace.left.years, m: today.pace.left.months })}</>}
+        {today.pace.met < today.pace.total && (
+          <>
+            {' '}
+            ·{' '}
+            {t(
+              today.pace.left.years === 0
+                ? 'learn.pace.leftMonths'
+                : today.pace.left.months === 0
+                  ? 'learn.pace.leftYears'
+                  : 'learn.pace.left',
+              { y: today.pace.left.years, m: today.pace.left.months },
+            )}
+          </>
+        )}
       </p>
       {todayUrl && (
         <button type="button" className="learn-today-open" onClick={() => setShowToday(true)}>
@@ -644,11 +951,24 @@ function Study({
         </button>
       )}
       {/* The courses (T18-02): the recommended one is the main button; the rest of the ways in a sheet. */}
-      {today.due.length + today.fresh.length === 0 ? <p className="learn-courses-none">{t('learn.course.none')}</p> : <Courses courses={firstStudy ? firstCourses(today.courses) : today.courses} onStart={(c) => start(c.minutes, undefined, c.cards)} />}
+      {today.due.length + today.fresh.length === 0 ? (
+        <p className="learn-courses-none">{t('learn.course.none')}</p>
+      ) : (
+        <Courses
+          courses={firstStudy ? firstCourses(today.courses) : today.courses}
+          onStart={(c) => start(c.minutes, undefined, c.cards)}
+        />
+      )}
       <Button variant="secondary" className="learn-other" onClick={() => setOther(true)}>
         {t('learn.other')}
       </Button>
-      {tickets && <TicketBar view={tickets} onUse={collab ? () => (setMade(false), setDrawing(true)) : null} onRequests={collab ? () => setListing(true) : null} />}
+      {tickets && (
+        <TicketBar
+          view={tickets}
+          onUse={collab ? () => (setMade(false), setDrawing(true)) : null}
+          onRequests={collab ? () => setListing(true) : null}
+        />
+      )}
       {listing && tickets && collab && (
         <CollabRequests
           view={tickets}
@@ -660,8 +980,20 @@ function Study({
           onClose={() => setListing(false)}
         />
       )}
-      {sheet && collab && <CollabSheet api={api} sheetApi={collab} request={sheet} onClose={() => setSheet(null)} onChanged={loadTickets} />}
-      {made && <p className="note" role="status">{t('collab.made')}</p>}
+      {sheet && collab && (
+        <CollabSheet
+          api={api}
+          sheetApi={collab}
+          request={sheet}
+          onClose={() => setSheet(null)}
+          onChanged={loadTickets}
+        />
+      )}
+      {made && (
+        <p className="note" role="status">
+          {t('collab.made')}
+        </p>
+      )}
       {drawing && tickets && collab && (
         <CollabDraw
           api={api}
@@ -674,25 +1006,50 @@ function Study({
             setMade(true);
             loadTickets();
             // The new request's sheet opens at once (T12-09).
-            void api.collab().then((v) => setSheet(v.requests.find((r) => r.requestId === id) ?? null));
+            void api
+              .collab()
+              .then((v) => setSheet(v.requests.find((r) => r.requestId === id) ?? null));
           }}
         />
       )}
-      {partner && <PartnerBox api={partner} moment="GREET" {...(audio ? { onSpeak: (s: string) => void voice.speak(s) } : {})} />}
+      {partner && (
+        <PartnerBox
+          api={partner}
+          moment="GREET"
+          {...(audio ? { onSpeak: (s: string) => void voice.speak(s) } : {})}
+        />
+      )}
       {other && (
-        <Sheet title={t('learn.otherTitle')} onClose={() => setOther(false)} className="learn-other-sheet">
+        <Sheet
+          title={t('learn.otherTitle')}
+          onClose={() => setOther(false)}
+          className="learn-other-sheet"
+        >
           <p>{t('learn.todayCards', { due: today.due.length, fresh: today.fresh.length })}</p>
-          <button type="button" className="learn-today" onClick={() => start('TODAY')} disabled={today.due.length + today.fresh.length === 0}>
+          <button
+            type="button"
+            className="learn-today"
+            onClick={() => start('TODAY')}
+            disabled={today.due.length + today.fresh.length === 0}
+          >
             <span className="learn-today-title">{t('learn.allToday')}</span>
             <span className="learn-today-est">
               {today.due.length + today.fresh.length === 0
                 ? t('learn.todayNone')
-                : t('learn.todayEstimate', { min: estimateMinutes(today.due.length, today.fresh.length), n: today.due.length + today.fresh.length })}
+                : t('learn.todayEstimate', {
+                    min: estimateMinutes(today.due.length, today.fresh.length),
+                    n: today.due.length + today.fresh.length,
+                  })}
             </span>
           </button>
           <div className="learn-buttons learn-small">
             {MINUTES.map((m) => (
-              <button key={m} type="button" onClick={() => start(m)} disabled={today.due.length + today.fresh.length === 0}>
+              <button
+                key={m}
+                type="button"
+                onClick={() => start(m)}
+                disabled={today.due.length + today.fresh.length === 0}
+              >
                 {t('learn.minutes', { n: m })}
               </button>
             ))}
@@ -703,12 +1060,14 @@ function Study({
           <ModeButtons offers={today.offers} onStart={(m) => start('TODAY', m)} />
         </Sheet>
       )}
-      <p>{t('learn.dayWallet', { n: fmt(today.capped), pt: fmt(w.PT) })}{w.ETOILE > 0 ? `・${t('learn.etoile', { n: fmt(w.ETOILE) })}` : ''}</p>
+      <p>
+        {t('learn.dayWallet', { n: fmt(today.capped), pt: fmt(w.PT) })}
+        {w.ETOILE > 0 ? `・${t('learn.etoile', { n: fmt(w.ETOILE) })}` : ''}
+      </p>
       {!audio && <p className="note">{t('learn.noVoice')}</p>}
     </div>
   );
 }
-
 
 const AUTO_NEXT_MS = 800;
 /** The study session's next after a right answer (T17-09, docs/02 §10.13): always, a little sooner. */
@@ -764,11 +1123,18 @@ export function QuestionView({
   onNext: (outcome: ReviewOutcome | null) => void;
   onQuit: () => void;
 }) {
-  const q: Question = useMemo(() => buildQuestion(item, card.mode, pool, card.memory.reps), [item, card, pool]);
+  const q: Question = useMemo(
+    () => buildQuestion(item, card.mode, pool, card.memory.reps),
+    [item, card, pool],
+  );
   const shown = useRef(performance.now());
   const [typed, setTyped] = useState('');
   const [picked, setPicked] = useState<number | null>(null);
-  const [result, setResult] = useState<{ verdict: Verdict; outcome: ReviewOutcome | null; settled?: boolean } | null>(null);
+  const [result, setResult] = useState<{
+    verdict: Verdict;
+    outcome: ReviewOutcome | null;
+    settled?: boolean;
+  } | null>(null);
   const input = useRef<HTMLInputElement>(null);
   const say = (text: string) => void voice?.speak(text).catch(() => undefined);
   useEffect(() => {
@@ -847,18 +1213,36 @@ export function QuestionView({
   // Next by itself after a right answer, once the points are in (never after a wrong one).
   // The study session always goes on by itself after a right answer, a little sooner (T17-09).
   useEffect(() => {
-    if (!(autoNext || compact) || paused !== null || result?.verdict !== 'CORRECT' || !result.outcome) return;
+    if (
+      !(autoNext || compact) ||
+      paused !== null ||
+      result?.verdict !== 'CORRECT' ||
+      !result.outcome
+    )
+      return;
     const id = setTimeout(() => keys.current.goNext(), compact ? STUDY_AUTO_NEXT_MS : AUTO_NEXT_MS);
     return () => clearTimeout(id);
   }, [autoNext, compact, paused, result]);
   // The study's wrong answer: a tap anywhere on the screen goes on (never by itself, T17-09).
   const missed = compact && result !== null && result.verdict !== 'CORRECT';
-  useTapAnywhere(missed && result?.settled === true && paused === null, () => keys.current.goNext(), result);
+  useTapAnywhere(
+    missed && result?.settled === true && paused === null,
+    () => keys.current.goNext(),
+    result,
+  );
   // A swipe to the left after the answer is next (the iPhone).
   const touch = useRef<{ x: number; y: number } | null>(null);
   const p = q.prompt;
   // What the card brings if answered right (the reward's own calculation, before the strength).
-  const worth = answerPoints({ mode: card.mode, rating: 'GOOD', wasDue: card.memory.state !== 0, wasNew: card.memory.state === 0 }, REWARDS);
+  const worth = answerPoints(
+    {
+      mode: card.mode,
+      rating: 'GOOD',
+      wasDue: card.memory.state !== 0,
+      wasNew: card.memory.state === 0,
+    },
+    REWARDS,
+  );
   return (
     <div
       className={`learn-question${result ? ' answered' : ''}${compact ? ' compact' : ''}${missed ? ' missed' : ''}`}
@@ -876,98 +1260,157 @@ export function QuestionView({
       }}
     >
       {!bare && (
-      <div className="learn-topbar ds-learn-top">
-        <Button className="learn-quit" onClick={onQuit}>
-          {t('learn.quitShort')}
-        </Button>
-        <span className="learn-progress">
-          <span className="learn-progress-text">
-            {t('learn.todayProgress')} <b className="ds-num">{t('learn.progress', { at: progress.at, of: progress.of })}</b>
+        <div className="learn-topbar ds-learn-top">
+          <Button className="learn-quit" onClick={onQuit}>
+            {t('learn.quitShort')}
+          </Button>
+          <span className="learn-progress">
+            <span className="learn-progress-text">
+              {t('learn.todayProgress')}{' '}
+              <b className="ds-num">{t('learn.progress', { at: progress.at, of: progress.of })}</b>
+            </span>
+            <span
+              className="learn-bar"
+              role="progressbar"
+              aria-label={t('learn.progress', { at: progress.at, of: progress.of })}
+              aria-valuemin={0}
+              aria-valuemax={progress.of}
+              aria-valuenow={progress.at - 1}
+            >
+              <span style={{ width: `${((progress.at - 1) / Math.max(1, progress.of)) * 100}%` }} />
+            </span>
           </span>
-          <span className="learn-bar" role="progressbar" aria-label={t('learn.progress', { at: progress.at, of: progress.of })} aria-valuemin={0} aria-valuemax={progress.of} aria-valuenow={progress.at - 1}>
-            <span style={{ width: `${((progress.at - 1) / Math.max(1, progress.of)) * 100}%` }} />
-          </span>
-        </span>
-        {streak >= 2 && <span className="learn-streak">{t('learn.streak', { n: streak })}</span>}
-        {/* The points of a right answer rise by the bar (the small tier, T18-02; its sound is the answer's). */}
-        {result?.outcome && result.outcome.earned > 0 && (
-          <span className="learn-gain">
-            <Ceremony event="points_gain" from={0} to={result.outcome.earned} silent onClose={() => undefined} />
-          </span>
-        )}
-        {cefr && (
-          <span className="learn-rank-mini" aria-label={t('learn.rank.title', { cefr })}>
-            <span aria-hidden="true">{cefr}</span>
-          </span>
-        )}
-      </div>
+          {streak >= 2 && <span className="learn-streak">{t('learn.streak', { n: streak })}</span>}
+          {/* The points of a right answer rise by the bar (the small tier, T18-02; its sound is the answer's). */}
+          {result?.outcome && result.outcome.earned > 0 && (
+            <span className="learn-gain">
+              <Ceremony
+                event="points_gain"
+                from={0}
+                to={result.outcome.earned}
+                silent
+                onClose={() => undefined}
+              />
+            </span>
+          )}
+          {cefr && (
+            <span className="learn-rank-mini" aria-label={t('learn.rank.title', { cefr })}>
+              <span aria-hidden="true">{cefr}</span>
+            </span>
+          )}
+        </div>
       )}
       {(!result || (compact && !missed)) && (
-      <div className={`learn-card${item.gender && card.mode !== 'GENDER' ? ` gender-${item.gender}` : ''}`}>
-        <div className="learn-card-head">
-          <span className="ds-chip-static learn-mode-chip">{tk(`learn.mode.${card.mode}`)}</span>
-          {compact ? (
-            // The study's card: only the points of a right answer (the small tier, T18-02), no worth
-            // line; 「わからない」 small on the chip's row (no footer row of its own).
-            result ? (
-              result.outcome &&
-              result.outcome.earned > 0 && (
-                <span className="learn-gain">
-                  <Ceremony event="points_gain" from={0} to={result.outcome.earned} silent onClose={() => undefined} />
-                </span>
+        <div
+          className={`learn-card${item.gender && card.mode !== 'GENDER' ? ` gender-${item.gender}` : ''}`}
+        >
+          <div className="learn-card-head">
+            <span className="ds-chip-static learn-mode-chip">{tk(`learn.mode.${card.mode}`)}</span>
+            {compact ? (
+              // The study's card: only the points of a right answer (the small tier, T18-02), no worth
+              // line; 「わからない」 small on the chip's row (no footer row of its own).
+              result ? (
+                result.outcome &&
+                result.outcome.earned > 0 && (
+                  <span className="learn-gain">
+                    <Ceremony
+                      event="points_gain"
+                      from={0}
+                      to={result.outcome.earned}
+                      silent
+                      onClose={() => undefined}
+                    />
+                  </span>
+                )
+              ) : (
+                <Button
+                  variant="secondary"
+                  className="learn-giveup"
+                  disabled={card.mode === 'SOUND' && voice === null}
+                  onClick={() => void submit('WRONG')}
+                >
+                  {t('learn.giveUp')}
+                </Button>
               )
             ) : (
-              <Button variant="secondary" className="learn-giveup" disabled={card.mode === 'SOUND' && voice === null} onClick={() => void submit('WRONG')}>
-                {t('learn.giveUp')}
-              </Button>
-            )
-          ) : (
-          <span className="learn-card-points" title={t('learn.dayPoints', { n: fmt(dayPoints) })}>
-            <Icon name={POINT_ICON} size={16} /> {worth > 0 ? t('learn.earned', { n: fmt(worth) }) : t('learn.cardPractice')}
-          </span>
-          )}
-          {item.gender && card.mode === 'RECOG' && p.kind === 'WORD' && <GenderBadge gender={item.gender} />}
-        </div>
-        <div className="learn-prompt">
-          {p.kind === 'WORD' && <p className="learn-word" lang="fr">{p.text}</p>}
-          {p.kind === 'WORD' && card.mode === 'RECOG' && !compact && (
-            // The word's sound and kind (not in the sound and le/la questions, where they would give it away).
-            <p className="learn-entry-info">
-              {item.ipa && <span className="learn-ipa">/{item.ipa}/</span>}
-              <span className="learn-pos">
-                <Icon name={posIcon(item.pos)} size={14} /> {tk(`learn.pos.${item.pos}`)}
+              <span
+                className="learn-card-points"
+                title={t('learn.dayPoints', { n: fmt(dayPoints) })}
+              >
+                <Icon name={POINT_ICON} size={16} />{' '}
+                {worth > 0 ? t('learn.earned', { n: fmt(worth) }) : t('learn.cardPractice')}
               </span>
-            </p>
-          )}
-          {p.kind === 'MEANING' && (
-            <p className="learn-word">
-              {p.text} <small>（{tk(`learn.pos.${p.pos}`)}）</small>
-            </p>
-          )}
-          {p.kind === 'AUDIO' && (
-            <p className="learn-word learn-listen">
-              <Icon name="speaker" size={40} />
-            </p>
-          )}
-          {p.kind === 'SENTENCE' && (
-            <>
-              <p className="learn-word learn-sentence" lang="fr">{p.text}</p>
-              <p className="learn-translation">{p.translation}</p>
-            </>
+            )}
+            {item.gender && card.mode === 'RECOG' && p.kind === 'WORD' && (
+              <GenderBadge gender={item.gender} />
+            )}
+          </div>
+          <div className="learn-prompt">
+            {p.kind === 'WORD' && (
+              <p className="learn-word" lang="fr">
+                {p.text}
+              </p>
+            )}
+            {p.kind === 'WORD' && card.mode === 'RECOG' && !compact && (
+              // The word's sound and kind (not in the sound and le/la questions, where they would give it away).
+              <p className="learn-entry-info">
+                {item.ipa && <span className="learn-ipa">/{item.ipa}/</span>}
+                <span className="learn-pos">
+                  <Icon name={posIcon(item.pos)} size={14} /> {tk(`learn.pos.${item.pos}`)}
+                </span>
+              </p>
+            )}
+            {p.kind === 'MEANING' && (
+              <p className="learn-word">
+                {p.text} <small>（{tk(`learn.pos.${p.pos}`)}）</small>
+              </p>
+            )}
+            {p.kind === 'AUDIO' && (
+              <p className="learn-word learn-listen">
+                <Icon name="speaker" size={40} />
+              </p>
+            )}
+            {p.kind === 'SENTENCE' && (
+              <>
+                <p className="learn-word learn-sentence" lang="fr">
+                  {p.text}
+                </p>
+                <p className="learn-translation">{p.translation}</p>
+              </>
+            )}
+          </div>
+          {voice && (p.kind === 'AUDIO' || (p.kind === 'WORD' && card.mode === 'RECOG')) && (
+            <button
+              type="button"
+              className="learn-say"
+              onClick={() => say(p.kind === 'AUDIO' ? p.speak : withArticle(item))}
+              aria-label={t(p.kind === 'AUDIO' ? 'learn.play' : 'learn.playWord')}
+            >
+              <Icon name="speaker" size={22} />
+            </button>
           )}
         </div>
-        {voice && (p.kind === 'AUDIO' || (p.kind === 'WORD' && card.mode === 'RECOG')) && (
-          <button type="button" className="learn-say" onClick={() => say(p.kind === 'AUDIO' ? p.speak : withArticle(item))} aria-label={t(p.kind === 'AUDIO' ? 'learn.play' : 'learn.playWord')}>
-            <Icon name="speaker" size={22} />
-          </button>
-        )}
-      </div>
       )}
-      {result && !compact && <Feedback item={item} verdict={result.verdict} outcome={result.outcome} say={voice ? say : null} said={said} />}
+      {result && !compact && (
+        <Feedback
+          item={item}
+          verdict={result.verdict}
+          outcome={result.outcome}
+          say={voice ? say : null}
+          said={said}
+        />
+      )}
       {missed ? (
         // One line of the answer at the bottom; the photo stays seen (T17-09). A tap anywhere goes on.
-        <button type="button" className="study-wrong" onClick={goNext} aria-label={`${t('study.wrongLine', { answer: withArticle(item), meaning: item.meanings[0] ?? '' })}　${t('study.tapNext')}`}>
-          <span className="study-wrong-text">{t('study.wrongLine', { answer: withArticle(item), meaning: item.meanings[0] ?? '' })}</span>
+        <button
+          type="button"
+          className="study-wrong"
+          onClick={goNext}
+          aria-label={`${t('study.wrongLine', { answer: withArticle(item), meaning: item.meanings[0] ?? '' })}　${t('study.tapNext')}`}
+        >
+          <span className="study-wrong-text">
+            {t('study.wrongLine', { answer: withArticle(item), meaning: item.meanings[0] ?? '' })}
+          </span>
           <span className="study-wrong-next" aria-hidden="true">
             <Icon name="chevronRight" size={18} />
           </span>
@@ -975,13 +1418,29 @@ export function QuestionView({
       ) : q.answer.kind === 'CHOICE' && card.mode === 'SOUND' ? (
         <div className="learn-choices learn-sounds">
           {q.answer.choices.map((c, i) => (
-            <span key={i} className={`learn-sound${result ? (i === (q.answer as { correct: number }).correct ? ' right' : picked === i ? ' wrong' : '') : ''}`}>
-              <button type="button" className="learn-sound-play" onClick={() => say(c.speak ?? c.label)} aria-label={t('learn.playChoice', { n: i + 1 })}>
+            <span
+              key={i}
+              className={`learn-sound${result ? (i === (q.answer as { correct: number }).correct ? ' right' : picked === i ? ' wrong' : '') : ''}`}
+            >
+              <button
+                type="button"
+                className="learn-sound-play"
+                onClick={() => say(c.speak ?? c.label)}
+                aria-label={t('learn.playChoice', { n: i + 1 })}
+              >
                 <Icon name="speaker" size={18} /> {i + 1}
               </button>
-              <button type="button" className="learn-choice" disabled={result !== null || voice === null} aria-pressed={picked === i} onClick={() => pick(i)}>
+              <button
+                type="button"
+                className="learn-choice"
+                disabled={result !== null || voice === null}
+                aria-pressed={picked === i}
+                onClick={() => pick(i)}
+              >
                 {t('learn.pick', { n: i + 1 })}
-                {result && i === (q.answer as { correct: number }).correct && <span className="learn-right-mark">{t('learn.right')}</span>}
+                {result && i === (q.answer as { correct: number }).correct && (
+                  <span className="learn-right-mark">{t('learn.right')}</span>
+                )}
               </button>
             </span>
           ))}
@@ -998,13 +1457,18 @@ export function QuestionView({
                 aria-pressed={picked === i}
                 className={`learn-choice${result ? (right ? ' right' : picked === i ? ' wrong' : '') : ''}`}
                 // The development server marks the right choice for the UI's screenshots (T18-05); never in a built app.
-                {...(import.meta.env.DEV && i === (q.answer as { correct: number }).correct ? { 'data-dev-right': '' } : {})}
+                {...(import.meta.env.DEV && i === (q.answer as { correct: number }).correct
+                  ? { 'data-dev-right': '' }
+                  : {})}
                 onClick={() => pick(i)}
               >
                 <kbd className="learn-key" aria-hidden="true">
                   {i + 1}
                 </kbd>
-                <span className="learn-choice-label" {...(card.mode === 'GENDER' ? { lang: 'fr' } : {})}>
+                <span
+                  className="learn-choice-label"
+                  {...(card.mode === 'GENDER' ? { lang: 'fr' } : {})}
+                >
                   {c.label}
                 </span>
                 {right && <span className="learn-right-mark">{t('learn.right')}</span>}
@@ -1021,7 +1485,15 @@ export function QuestionView({
             void submit(scoreTyped(typed, q.answer), typed);
           }}
         >
-          <input ref={input} lang="fr" value={typed} onChange={(e) => setTyped(e.target.value)} disabled={result !== null} aria-label={t('learn.answer')} autoFocus />
+          <input
+            ref={input}
+            lang="fr"
+            value={typed}
+            onChange={(e) => setTyped(e.target.value)}
+            disabled={result !== null}
+            aria-label={t('learn.answer')}
+            autoFocus
+          />
           <div className="learn-accents" aria-label={t('learn.accents')}>
             {ACCENTS.map((a) => (
               <button key={a} type="button" onClick={() => insert(a)} disabled={result !== null}>
@@ -1035,21 +1507,32 @@ export function QuestionView({
         </form>
       )}
       {!compact && (
-      <div className="learn-footer">
-        <span className="learn-keys" aria-hidden="true">
-          {t(result ? 'learn.keysAfter' : q.answer.kind === 'TYPED' ? 'learn.keysTyped' : 'learn.keys')}
-        </span>
-        {result ? (
-          <Button variant="primary" chevron className="learn-next" onClick={goNext}>
-            {t('learn.next')}
-          </Button>
-        ) : (
-          // 「わからない」: the answer shown, scored as missed (no points, the card comes back).
-          <Button variant="secondary" className="learn-giveup" disabled={card.mode === 'SOUND' && voice === null} onClick={() => void submit('WRONG')}>
-            {t('learn.giveUp')}
-          </Button>
-        )}
-      </div>
+        <div className="learn-footer">
+          <span className="learn-keys" aria-hidden="true">
+            {t(
+              result
+                ? 'learn.keysAfter'
+                : q.answer.kind === 'TYPED'
+                  ? 'learn.keysTyped'
+                  : 'learn.keys',
+            )}
+          </span>
+          {result ? (
+            <Button variant="primary" chevron className="learn-next" onClick={goNext}>
+              {t('learn.next')}
+            </Button>
+          ) : (
+            // 「わからない」: the answer shown, scored as missed (no points, the card comes back).
+            <Button
+              variant="secondary"
+              className="learn-giveup"
+              disabled={card.mode === 'SOUND' && voice === null}
+              onClick={() => void submit('WRONG')}
+            >
+              {t('learn.giveUp')}
+            </Button>
+          )}
+        </div>
       )}
       {paused !== null && (
         <div className="learn-pause" role="dialog" aria-modal="true" aria-label={t('learn.paused')}>
@@ -1078,7 +1561,11 @@ function Stats({ api }: { api: LearningApi }) {
   return (
     <div className="learn-stats">
       <p>{t('learn.stats.days', { n: s.daysThisMonth })}</p>
-      <p>{s.retention === null ? t('learn.stats.noRetention') : t('learn.stats.retention', { n: Math.round(s.retention * 100) })}</p>
+      <p>
+        {s.retention === null
+          ? t('learn.stats.noRetention')
+          : t('learn.stats.retention', { n: Math.round(s.retention * 100) })}
+      </p>
       {/* T12-16: row cards in white panels instead of tables. */}
       <div className="ds-panel learn-stats-panel">
         <h4>{t('learn.stats.learned')}</h4>
@@ -1086,7 +1573,9 @@ function Stats({ api }: { api: LearningApi }) {
           {s.learnedByCefr.map((r) => (
             <li key={r.cefr ?? '-'} className="ds-rowcard learn-stat-row">
               <b className="learn-stat-name">{r.cefr ?? t('learn.stats.userWords')}</b>
-              <span className="learn-stat-value">{t('learn.stats.words', { n: r.learned, of: r.total })}</span>
+              <span className="learn-stat-value">
+                {t('learn.stats.words', { n: r.learned, of: r.total })}
+              </span>
             </li>
           ))}
         </ul>
@@ -1096,7 +1585,9 @@ function Stats({ api }: { api: LearningApi }) {
         <ul className="learn-forecast" aria-label={t('learn.stats.forecast')}>
           {s.dueForecast.map((n, i) => (
             <li key={i}>
-              <span className="learn-forecast-day">{i === 0 ? t('learn.stats.today') : t('learn.stats.inDays', { n: i })}</span>
+              <span className="learn-forecast-day">
+                {i === 0 ? t('learn.stats.today') : t('learn.stats.inDays', { n: i })}
+              </span>
               <b className="ds-num">{n}</b>
             </li>
           ))}
@@ -1105,12 +1596,21 @@ function Stats({ api }: { api: LearningApi }) {
       <div className="ds-panel learn-stats-panel">
         <h4>{t('learn.stats.byMode')}</h4>
         <ul className="ds-rowcards" aria-label={t('learn.stats.byMode')}>
-          {s.byMode.filter((m) => !asked || asked.includes(m.mode)).map((m) => (
-            <li key={m.mode} className="ds-rowcard learn-stat-row">
-              <b className="learn-stat-name">{tk(`learn.mode.${m.mode}`)}</b>
-              <span className="learn-stat-value">{m.reviews === 0 ? '—' : t('learn.stats.accuracy', { n: Math.round((m.correct / m.reviews) * 100), of: m.reviews })}</span>
-            </li>
-          ))}
+          {s.byMode
+            .filter((m) => !asked || asked.includes(m.mode))
+            .map((m) => (
+              <li key={m.mode} className="ds-rowcard learn-stat-row">
+                <b className="learn-stat-name">{tk(`learn.mode.${m.mode}`)}</b>
+                <span className="learn-stat-value">
+                  {m.reviews === 0
+                    ? '—'
+                    : t('learn.stats.accuracy', {
+                        n: Math.round((m.correct / m.reviews) * 100),
+                        of: m.reviews,
+                      })}
+                </span>
+              </li>
+            ))}
         </ul>
       </div>
     </div>
@@ -1131,7 +1631,12 @@ function Decks({ api }: { api: LearningApi }) {
       <ul className="ds-rowcards learn-deck-list" aria-label={t('learn.tab.DECKS')}>
         {decks.map((d) => (
           <li key={d.id} className="ds-rowcard learn-deck">
-            <Toggle label={d.name} note={t('learn.decks.words', { n: d.words })} checked={d.enabled} onChange={(on) => void api.setDeck(d.id, on).then(load)} />
+            <Toggle
+              label={d.name}
+              note={t('learn.decks.words', { n: d.words })}
+              checked={d.enabled}
+              onChange={(on) => void api.setDeck(d.id, on).then(load)}
+            />
           </li>
         ))}
       </ul>
@@ -1153,10 +1658,15 @@ function Decks({ api }: { api: LearningApi }) {
         onChange={async (e) => {
           const f = e.target.files?.[0];
           if (!f) return;
-          const r = await api.importCsv(name.trim() || f.name.replace(/\.csv$/i, ''), await readText(f));
+          const r = await api.importCsv(
+            name.trim() || f.name.replace(/\.csv$/i, ''),
+            await readText(f),
+          );
           setMessage(
             t('learn.decks.imported', { n: r.added }) +
-              (r.issues.length > 0 ? ` ${t('learn.decks.issues', { lines: r.issues.map((x) => `${x.line}（${tk(`learn.csv.${x.problem}`)}）`).join('、') })}` : ''),
+              (r.issues.length > 0
+                ? ` ${t('learn.decks.issues', { lines: r.issues.map((x) => `${x.line}（${tk(`learn.csv.${x.problem}`)}）`).join('、') })}`
+                : ''),
           );
           e.target.value = '';
           load();
@@ -1176,7 +1686,15 @@ const readText = (f: Blob) =>
     r.readAsText(f, 'utf-8');
   });
 
-function Settings({ api, prefs, onPrefs }: { api: LearningApi; prefs: LearnPrefs; onPrefs: (p: LearnPrefs) => void }) {
+function Settings({
+  api,
+  prefs,
+  onPrefs,
+}: {
+  api: LearningApi;
+  prefs: LearnPrefs;
+  onPrefs: (p: LearnPrefs) => void;
+}) {
   const sizeNow = partnerSizeFor(prefs, usePortrait());
   const [s, setS] = useState<LearningSettings | null>(null);
   useEffect(() => {
@@ -1191,10 +1709,18 @@ function Settings({ api, prefs, onPrefs }: { api: LearningApi; prefs: LearnPrefs
     <div className="learn-settings">
       <label>
         {t('learn.settings.pace')}{' '}
-        <select value={s.paceYears} onChange={(e) => save({ ...s, paceYears: Number(e.target.value) })}>
+        <select
+          value={s.paceYears}
+          onChange={(e) => save({ ...s, paceYears: Number(e.target.value) })}
+        >
           {learningNumbers.pace.years.choices.map((y) => (
             <option key={y} value={y}>
-              {t(y === learningNumbers.pace.years.default ? 'learn.settings.paceDefault' : 'learn.settings.paceYears', { n: y })}
+              {t(
+                y === learningNumbers.pace.years.default
+                  ? 'learn.settings.paceDefault'
+                  : 'learn.settings.paceYears',
+                { n: y },
+              )}
             </option>
           ))}
         </select>
@@ -1208,17 +1734,32 @@ function Settings({ api, prefs, onPrefs }: { api: LearningApi; prefs: LearnPrefs
             checked={s.modes.includes(m)}
             // at least one form stays on
             disabled={s.modes.length === 1 && s.modes.includes(m)}
-            onChange={(on) => save({ ...s, modes: MODES.filter((x) => (x === m ? on : s.modes.includes(x))) })}
+            onChange={(on) =>
+              save({ ...s, modes: MODES.filter((x) => (x === m ? on : s.modes.includes(x))) })
+            }
           />
         ))}
-        <p className="help">{t(s.modes.includes('RECOG') ? 'learn.settings.modesHelp' : 'learn.settings.noRecog')}</p>
+        <p className="help">
+          {t(s.modes.includes('RECOG') ? 'learn.settings.modesHelp' : 'learn.settings.noRecog')}
+        </p>
         {/* T23-09: more forms than a day of 100 holds put reviews off to the next study day. */}
-        <p className="help learn-forms-day">{t('learn.settings.formsDay', { n: learningNumbers.pace.perDayMax })}</p>
+        <p className="help learn-forms-day">
+          {t('learn.settings.formsDay', { n: learningNumbers.pace.perDayMax })}
+        </p>
       </fieldset>
       <fieldset>
         <legend>{t('learn.settings.partner')}</legend>
-        <Toggle label={t('learn.settings.lines')} checked={prefs.lines} onChange={(lines) => onPrefs({ ...prefs, lines })} />
-        <Toggle label={t('learn.settings.speak')} checked={prefs.speak} disabled={!prefs.lines} onChange={(speak) => onPrefs({ ...prefs, speak })} />
+        <Toggle
+          label={t('learn.settings.lines')}
+          checked={prefs.lines}
+          onChange={(lines) => onPrefs({ ...prefs, lines })}
+        />
+        <Toggle
+          label={t('learn.settings.speak')}
+          checked={prefs.speak}
+          disabled={!prefs.lines}
+          onChange={(speak) => onPrefs({ ...prefs, speak })}
+        />
       </fieldset>
       <fieldset className="learn-size">
         <legend>{t('learn.settings.size')}</legend>
@@ -1232,7 +1773,11 @@ function Settings({ api, prefs, onPrefs }: { api: LearningApi; prefs: LearnPrefs
       </fieldset>
       <fieldset>
         <legend>{t('learn.settings.flow')}</legend>
-        <Toggle label={t('learn.settings.autoNext')} checked={prefs.autoNext} onChange={(autoNext) => onPrefs({ ...prefs, autoNext })} />
+        <Toggle
+          label={t('learn.settings.autoNext')}
+          checked={prefs.autoNext}
+          onChange={(autoNext) => onPrefs({ ...prefs, autoNext })}
+        />
       </fieldset>
       <fieldset>
         <legend>{t('learn.settings.bonus')}</legend>
@@ -1252,7 +1797,9 @@ function Settings({ api, prefs, onPrefs }: { api: LearningApi; prefs: LearnPrefs
  * today's cards left; the courses' numbers are the same.
  * @see docs/02_gdd.md §17.7
  */
-export function firstCourses<C extends { readonly minutes: number; readonly recommended: boolean; readonly all?: boolean }>(courses: readonly C[]): C[] {
+export function firstCourses<
+  C extends { readonly minutes: number; readonly recommended: boolean; readonly all?: boolean },
+>(courses: readonly C[]): C[] {
   const short = Math.min(...courses.filter((c) => !c.all).map((c) => c.minutes));
   return courses.map((c) => ({ ...c, recommended: !c.all && c.minutes === short }));
 }

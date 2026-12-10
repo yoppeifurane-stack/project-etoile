@@ -28,7 +28,14 @@ export type PhotoTier = (typeof PHOTO_TIERS)[number];
 export const OPEN_TIERS: readonly PhotoTier[] = [TRAINING_TIER, CLEAR_TIER];
 
 /** The tier a place's scene photos count in (docs/11 §13). */
-export const SCENE_VENUE_TIER: Readonly<Record<string, StudyTier>> = { sauna: 2, pool: 2, jacuzzi: 2, nightpool: 2, massage: 3, spa: 3 };
+export const SCENE_VENUE_TIER: Readonly<Record<string, StudyTier>> = {
+  sauna: 2,
+  pool: 2,
+  jacuzzi: 2,
+  nightpool: 2,
+  massage: 3,
+  spa: 3,
+};
 
 /** The highest tier the fan-service setting shows (0 none, 1 → 1, 2 → 2, 3 → 4). */
 export function studyTierCap(fanService: number): number {
@@ -43,7 +50,8 @@ export interface ParsedStudyName {
 }
 
 /** The word of a tier in a file name: `study1`…`study4`, `training` (5), `clear` (6). */
-const tierWord = (tier: PhotoTier): string => (tier === TRAINING_TIER ? 'training' : tier === CLEAR_TIER ? 'clear' : `study${tier}`);
+const tierWord = (tier: PhotoTier): string =>
+  tier === TRAINING_TIER ? 'training' : tier === CLEAR_TIER ? 'clear' : `study${tier}`;
 
 /**
  * `eva_carlisle_study3_01.png` → Eva, tier 3, 1 (the full name, or the first name alone when it is
@@ -52,7 +60,10 @@ const tierWord = (tier: PhotoTier): string => (tier === TRAINING_TIER ? 'trainin
  * Read as `parseSceneFilename`.
  * @see docs/11 §13, §14
  */
-export function parseStudyFilename(file: string, characters: readonly SceneCharacter[]): ParsedStudyName | undefined {
+export function parseStudyFilename(
+  file: string,
+  characters: readonly SceneCharacter[],
+): ParsedStudyName | undefined {
   const m = /^(.+)\.(png|jpe?g|webp)$/i.exec(file.replace(/^.*[\\/]/, '').trim());
   if (!m) return undefined;
   const parts = m[1]!
@@ -70,12 +81,22 @@ export function parseStudyFilename(file: string, characters: readonly SceneChara
   if (!found) return undefined;
   const number = rest.length === 1 ? Number(rest[0]) : 0;
   const word = parts[at]!;
-  const tier: PhotoTier = word === 'training' ? TRAINING_TIER : word === 'clear' ? CLEAR_TIER : (Number(word.slice(5)) as StudyTier);
+  const tier: PhotoTier =
+    word === 'training'
+      ? TRAINING_TIER
+      : word === 'clear'
+        ? CLEAR_TIER
+        : (Number(word.slice(5)) as StudyTier);
   return { key: found.key, tier, ...(number > 0 ? { number } : {}) };
 }
 
 /** The file name a ledger photo is written as (`eva_carlisle_study3_01.png`, `eva_carlisle_training_01.png`). @see docs/11 §13, §14 */
-export function studyFilename(c: SceneCharacter, tier: PhotoTier, number: number, ext = 'png'): string {
+export function studyFilename(
+  c: SceneCharacter,
+  tier: PhotoTier,
+  number: number,
+  ext = 'png',
+): string {
   const word = (s: string) => normalizeName(s);
   return `${word(c.firstName)}_${word(c.lastName)}_${tierWord(tier)}_${String(number).padStart(2, '0')}.${ext === 'jpeg' ? 'jpg' : ext}`;
 }
@@ -94,15 +115,43 @@ export interface StudyCandidate {
 
 /** Her study photos and scene photos as candidates (the ledgers stay apart). */
 export function studyCandidates(
-  study: readonly { readonly tier: number; readonly number: number; readonly hash: string; readonly seen: boolean }[],
-  scenes: readonly { readonly venue: string; readonly number: number; readonly hash: string; readonly seen: boolean }[],
+  study: readonly {
+    readonly tier: number;
+    readonly number: number;
+    readonly hash: string;
+    readonly seen: boolean;
+  }[],
+  scenes: readonly {
+    readonly venue: string;
+    readonly number: number;
+    readonly hash: string;
+    readonly seen: boolean;
+  }[],
 ): StudyCandidate[] {
   const pad = (n: number) => String(n).padStart(4, '0');
   return [
-    ...study.map((p) => ({ source: 'study' as const, hash: p.hash, tier: p.tier, order: `a${pad(p.number)}`, seen: p.seen, group: String(p.tier) })),
+    ...study.map((p) => ({
+      source: 'study' as const,
+      hash: p.hash,
+      tier: p.tier,
+      order: `a${pad(p.number)}`,
+      seen: p.seen,
+      group: String(p.tier),
+    })),
     ...scenes.flatMap((p) => {
       const tier = SCENE_VENUE_TIER[p.venue];
-      return tier ? [{ source: 'scene' as const, hash: p.hash, tier, order: `b${p.venue}${pad(p.number)}`, seen: p.seen, group: p.venue }] : [];
+      return tier
+        ? [
+            {
+              source: 'scene' as const,
+              hash: p.hash,
+              tier,
+              order: `b${p.venue}${pad(p.number)}`,
+              seen: p.seen,
+              group: p.venue,
+            },
+          ]
+        : [];
     }),
   ];
 }
@@ -127,17 +176,73 @@ export type StudyPick =
  */
 export function pickStudyPhoto(
   candidates: readonly StudyCandidate[],
-  a: { readonly tier: number; readonly fanService: number; readonly seed: string; readonly last?: string | undefined; readonly hasCostume?: boolean },
+  a: {
+    readonly tier: number;
+    readonly fanService: number;
+    readonly seed: string;
+    readonly last?: string | undefined;
+    readonly hasCostume?: boolean;
+  },
 ): StudyPick {
   const cap = studyTierCap(a.fanService);
   for (let tier = Math.min(a.tier, cap); tier >= 1; tier--) {
-    const pool0 = candidates.filter((c) => c.tier === tier).sort((x, y) => (x.order < y.order ? -1 : x.order > y.order ? 1 : 0));
+    const pool0 = candidates
+      .filter((c) => c.tier === tier)
+      .sort((x, y) => (x.order < y.order ? -1 : x.order > y.order ? 1 : 0));
     if (pool0.length === 0) continue;
     const unseen = pool0.filter((c) => !c.seen);
     const reset = unseen.length === 0;
-    const pool = reset ? (pool0.length > 1 ? pool0.filter((c) => c.hash !== a.last) : pool0) : unseen;
+    const pool = reset
+      ? pool0.length > 1
+        ? pool0.filter((c) => c.hash !== a.last)
+        : pool0
+      : unseen;
     const i = Number(hash64('study-photo', a.seed) % BigInt(pool.length));
     return { kind: 'PHOTO', photo: pool[i]!, tier, reset };
   }
   return a.hasCostume ? { kind: 'COSTUME' } : { kind: 'BASE' };
+}
+
+/** The order of a tier's photos (their place in the ledger). */
+const byOrder = (x: StudyCandidate, y: StudyCandidate) =>
+  x.order < y.order ? -1 : x.order > y.order ? 1 : 0;
+
+/**
+ * The training's photo, or its clear image (docs/11 §14, docs/02 §10.15, T24-03): open tiers, whatever
+ * the fan-service setting. Of `tier`, one not seen yet by `hash64('training-photo', seed)`; when all
+ * are seen, any but `last` (`reset`). No training photo: her costume picture, else the base. No clear
+ * image: a training photo not `shown` this time (not seen first), else the base.
+ * @see docs/11_art_pipeline.md §14, docs/02_gdd.md §10.15
+ */
+export function pickTrainingPhoto(
+  candidates: readonly StudyCandidate[],
+  a: {
+    readonly tier: typeof TRAINING_TIER | typeof CLEAR_TIER;
+    readonly seed: string;
+    readonly last?: string | undefined;
+    readonly hasCostume?: boolean;
+    /** The photos shown this time (the clear's stand-in is another one). */
+    readonly shown?: ReadonlySet<string>;
+  },
+): StudyPick {
+  const of = (tier: number) => candidates.filter((c) => c.tier === tier).sort(byOrder);
+  const at = (pool: readonly StudyCandidate[]) =>
+    pool[Number(hash64('training-photo', a.seed) % BigInt(pool.length))]!;
+  const own = of(a.tier);
+  if (own.length > 0) {
+    const unseen = own.filter((c) => !c.seen);
+    const reset = unseen.length === 0;
+    const pool = reset ? (own.length > 1 ? own.filter((c) => c.hash !== a.last) : own) : unseen;
+    return { kind: 'PHOTO', photo: at(pool), tier: a.tier, reset };
+  }
+  if (a.tier === TRAINING_TIER) return a.hasCostume ? { kind: 'COSTUME' } : { kind: 'BASE' };
+  const rest = of(TRAINING_TIER).filter((c) => !a.shown?.has(c.hash));
+  if (rest.length === 0) return { kind: 'BASE' };
+  const unseen = rest.filter((c) => !c.seen);
+  return {
+    kind: 'PHOTO',
+    photo: at(unseen.length > 0 ? unseen : rest),
+    tier: TRAINING_TIER,
+    reset: false,
+  };
 }

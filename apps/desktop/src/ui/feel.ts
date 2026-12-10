@@ -21,6 +21,8 @@ export const feelTier = (event: FeelEvent): FeelTier => FEEL.events[event].tier;
 export const countUpMs = (tier: FeelTier): number => FEEL.countUpMs[tier];
 /** How long a main character's cut-in stays (T20-04, `feel.json` cutInMs). @see docs/02 §17.4 */
 export const cutInMs = (): number => FEEL.cutInMs;
+/** The training's photo pace and crossfade (T24-03, `feel.json` training). @see docs/02 §10.15 */
+export const trainingFeel = (): Feel['training'] => FEEL.training;
 
 /** What a moment did (tests and the screen rules). */
 export interface FeelOut {
@@ -70,7 +72,11 @@ type TapProps<E> = {
  * The main and gold buttons feel 「decide」. `data-feel` tells the global tap (audio/index.ts) to stay out.
  * @see docs/06 §3.3
  */
-export function tapProps<E extends { detail: number; currentTarget: EventTarget }>(p: TapProps<E>, event: 'tap' | 'decide' = 'tap', se?: string) {
+export function tapProps<E extends { detail: number; currentTarget: EventTarget }>(
+  p: TapProps<E>,
+  event: 'tap' | 'decide' = 'tap',
+  se?: string,
+) {
   return {
     'data-feel': event,
     onPointerDown: (e: E) => {
