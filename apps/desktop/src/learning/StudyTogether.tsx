@@ -86,7 +86,9 @@ export function useCardSpace(session: HTMLElement | null, glass: HTMLElement | n
     }
     if (!glass) return undefined;
     const measure = () => {
-      if (glass.querySelector('.learn-question.missed')) return;
+      // An answered card is not measured (T23-09): a right answer drops the 「わからない」 row and a miss
+      // folds to one line, so her photo keeps the question's frame until the next card.
+      if (glass.querySelector('.learn-question.answered')) return;
       const space = Math.round(session.getBoundingClientRect().bottom - glass.getBoundingClientRect().top + CARD_GAP);
       if (space > CARD_GAP) session.style.setProperty('--study-card-space', `${space}px`);
     };

@@ -199,6 +199,12 @@ const measure = () => {
     return r.width > 0 && r.height > 0 && getComputedStyle(e).visibility !== 'hidden';
   };
   const tabbar = document.querySelector('.tabbar');
+  /** The tabs under another layer: what is hit at their middle is not theirs. */
+  const tabsCovered = (e: Element) => {
+    const r = e.getBoundingClientRect();
+    const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+    return hit !== null && !e.contains(hit);
+  };
   const targets = [...document.querySelectorAll('.stage button, .tabbar button')].filter(visible);
   const small = targets
     .filter((e) => {
@@ -239,8 +245,9 @@ const measure = () => {
       })
       .map((e) => `${e.getAttribute('aria-label') ?? e.textContent?.trim().slice(0, 20)} (${Math.round(e.getBoundingClientRect().bottom)} > ${window.innerHeight})`),
     answersBottom,
-    // where the screen ends for the answers: the tabs' top on a portrait screen
-    floor: tabbar && visible(tabbar) ? tabbar.getBoundingClientRect().top : window.innerHeight,
+    // where the screen ends for the answers: the tabs' top on a portrait screen, unless a layer covers
+    // the tabs (the study together's whole screen, T23-06): then the screen's foot (T23-09)
+    floor: tabbar && visible(tabbar) && !tabsCovered(tabbar) ? tabbar.getBoundingClientRect().top : window.innerHeight,
   };
 };
 

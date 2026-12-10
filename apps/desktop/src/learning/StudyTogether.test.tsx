@@ -366,6 +366,49 @@ describe('the session (docs/02 §10.13)', () => {
     }
   });
 
+  it('portrait: an answered card is not measured, so a right answer does not move her photo (T23-09)', async () => {
+    vi.stubGlobal('matchMedia', (q: string) => ({ matches: q.includes('max-width'), media: q, addEventListener() {}, removeEventListener() {} }));
+    const observers: (() => void)[] = [];
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        constructor(cb: () => void) {
+          observers.push(cb);
+        }
+        observe() {}
+        disconnect() {}
+      },
+    );
+    // Four choices: the card's top at 440; a right answer drops the 「わからない」 row (497).
+    let glassTop = 440;
+    const rect = vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
+      const top = this.classList.contains('study-glass') ? glassTop : 0;
+      return { top, bottom: 667, left: 0, right: 375, width: 375, height: 667 - top, x: 0, y: top, toJSON: () => ({}) } as DOMRect;
+    });
+    try {
+      const api = await learning();
+      const spy = vi.spyOn(api, 'answer');
+      const { lib } = await photos();
+      const { queue, items } = await session(api, lib, 2);
+      const space = () => (document.querySelector('.study-session') as HTMLElement).style.getPropertyValue('--study-card-space');
+      await waitFor(() => expect(space()).toBe('233px'));
+      const { correct, choices } = await choicesOf(items, queue[0]!);
+      glassTop = 497;
+      await act(async () => {
+        fireEvent.click(choices[correct]!);
+      });
+      await act(async () => {
+        await spy.mock.results[0]!.value;
+      });
+      expect(document.querySelector('.learn-question.answered')).not.toBeNull();
+      act(() => observers.forEach((f) => f()));
+      expect(space()).toBe('233px');
+    } finally {
+      rect.mockRestore();
+      vi.unstubAllGlobals();
+    }
+  });
+
   it('her photo whole (T23-08): contained at the frame foot, never zoomed; her blurred copy behind, the same picture, hidden from readers', async () => {
     const api = await learning();
     const { lib } = await photos();
