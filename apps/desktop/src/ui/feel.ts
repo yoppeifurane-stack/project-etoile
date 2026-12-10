@@ -72,11 +72,7 @@ type TapProps<E> = {
  * The main and gold buttons feel 「decide」. `data-feel` tells the global tap (audio/index.ts) to stay out.
  * @see docs/06 §3.3
  */
-export function tapProps<E extends { detail: number; currentTarget: EventTarget }>(
-  p: TapProps<E>,
-  event: 'tap' | 'decide' = 'tap',
-  se?: string,
-) {
+export function tapProps<E extends { detail: number; currentTarget: EventTarget }>(p: TapProps<E>, event: 'tap' | 'decide' = 'tap', se?: string) {
   return {
     'data-feel': event,
     onPointerDown: (e: E) => {

@@ -31,17 +31,7 @@ import { Confetti, Flash, SHAKES, shake as shakeEl, type ShakeKind } from '../ui
 import { haptic } from '../haptics.ts';
 import type { StudyVoiceScene } from '@etoile/assets';
 import { audio } from '../audio/index.ts';
-import {
-  PhotoBackdrop,
-  StudyCard,
-  StudyOneScreen as OneScreen,
-  StudyPhoto,
-  StudyTop,
-  photoCandidates as candidatesOf,
-  playStudyVoice,
-  useCardSpace,
-  type Shown,
-} from './studyStage.tsx';
+import { PhotoBackdrop, StudyCard, StudyOneScreen as OneScreen, StudyPhoto, StudyTop, photoCandidates as candidatesOf, playStudyVoice, useCardSpace, type Shown } from './studyStage.tsx';
 
 /** What the learning screen asks of the open save for studying together. */
 export interface StudyApi {
@@ -58,10 +48,7 @@ export const devStudy = { cards: 0 };
 function nextRound(date: string): number {
   const key = 'etoile.study.round';
   try {
-    const was = JSON.parse(localStorage.getItem(key) ?? 'null') as {
-      date?: string;
-      n?: number;
-    } | null;
+    const was = JSON.parse(localStorage.getItem(key) ?? 'null') as { date?: string; n?: number } | null;
     const n = was?.date === date ? (was.n ?? 0) + 1 : 1;
     localStorage.setItem(key, JSON.stringify({ date, n }));
     return n;
@@ -79,15 +66,7 @@ export function shownCount(c: readonly StudyCandidate[], cap: number): number {
  * The entrance (docs/06 §4.15): the 16 mains' cards (face, name, photo count), any of them, any
  * time. Closed with a line at fan service 0 or the 「最小」 display.
  */
-export function StudyEntrance({
-  data,
-  club,
-  onPick,
-}: {
-  data: StudyData;
-  club: Pick<ClubRef, 'colors'>;
-  onPick: (key: string) => void;
-}) {
+export function StudyEntrance({ data, club, onPick }: { data: StudyData; club: Pick<ClubRef, 'colors'>; onPick: (key: string) => void }) {
   const lib = useArt();
   const [counts, setCounts] = useState<ReadonlyMap<string, number>>(new Map());
   /** Her photos' sheet (T17-10), opened by 「写真 n ＋」; its close reads the counts again. */
@@ -97,8 +76,7 @@ export function StudyEntrance({
     let live = true;
     void (async () => {
       const m = new Map<string, number>();
-      for (const c of data.characters)
-        m.set(c.key, shownCount(await candidatesOf(lib, c.key), data.cap));
+      for (const c of data.characters) m.set(c.key, shownCount(await candidatesOf(lib, c.key), data.cap));
       if (live) setCounts(m);
     })();
     return () => {
@@ -112,23 +90,13 @@ export function StudyEntrance({
       <ul className="study-cards" aria-label={t('study.pick')}>
         {data.characters.map((c) => (
           <li key={c.key}>
-            <button
-              type="button"
-              className="study-card-pick"
-              onClick={() => onPick(c.key)}
-              aria-label={t('study.with', { name: c.name })}
-            >
+            <button type="button" className="study-card-pick" onClick={() => onPick(c.key)} aria-label={t('study.with', { name: c.name })}>
               <span className="study-card-face">
                 <StagePicture who={c.who} club={club} />
               </span>
               <b className="study-card-name">{c.name}</b>
             </button>
-            <button
-              type="button"
-              className="study-card-photos"
-              onClick={() => setPhotosOf({ key: c.key, name: c.name })}
-              aria-label={t('study.photosAddOf', { name: c.name })}
-            >
+            <button type="button" className="study-card-photos" onClick={() => setPhotosOf({ key: c.key, name: c.name })} aria-label={t('study.photosAddOf', { name: c.name })}>
               {t('study.photosAdd', { n: counts.get(c.key) ?? 0 })}
             </button>
           </li>
@@ -149,24 +117,9 @@ export function StudyEntrance({
 }
 
 /** No card of today left (docs/02 §10.13): five new cards for today, or a practice with no points. */
-export function StudyNoCards({
-  canAdd,
-  onAdd,
-  onPractice,
-  onClose,
-}: {
-  canAdd: boolean;
-  onAdd: () => void;
-  onPractice: () => void;
-  onClose: () => void;
-}) {
+export function StudyNoCards({ canAdd, onAdd, onPractice, onClose }: { canAdd: boolean; onAdd: () => void; onPractice: () => void; onClose: () => void }) {
   return (
-    <Sheet
-      title={t('study.noCardsTitle')}
-      onClose={onClose}
-      className="study-nocards"
-      footer={<Button onClick={onClose}>{t('study.close')}</Button>}
-    >
+    <Sheet title={t('study.noCardsTitle')} onClose={onClose} className="study-nocards" footer={<Button onClick={onClose}>{t('study.close')}</Button>}>
       <p>{t('study.noCards')}</p>
       <div className="study-nocards-actions">
         {canAdd && (
@@ -198,30 +151,13 @@ export const STUDY_SHAKES = SHAKES;
  * rising in it. An SVG; the bubbles stop with 「動きを減らす」.
  * @see docs/06 §4.15
  */
-function StudyGlass({
-  fill,
-  label,
-  now,
-  max,
-}: {
-  fill: number;
-  label: string;
-  now: number;
-  max: number;
-}) {
+function StudyGlass({ fill, label, now, max }: { fill: number; label: string; now: number; max: number }) {
   const clip = `study-glass-${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
   const top = 3;
   const bottom = 60;
   const y = bottom - (bottom - top) * Math.max(0, Math.min(1, fill));
   return (
-    <div
-      className="study-gauge"
-      role="progressbar"
-      aria-label={label}
-      aria-valuemin={0}
-      aria-valuemax={max}
-      aria-valuenow={now}
-    >
+    <div className="study-gauge" role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={max} aria-valuenow={now}>
       <svg viewBox="0 0 24 100" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
         <defs>
           <clipPath id={clip}>
@@ -234,13 +170,7 @@ function StudyGlass({
           {fill > 0 && (
             <g className="study-bubbles">
               {[6, 9, 12, 15, 18].map((x, i) => (
-                <circle
-                  key={x}
-                  cx={x}
-                  cy={bottom - 2}
-                  r={0.9 + (i % 2) * 0.4}
-                  style={{ animationDelay: `${i * 0.35}s` }}
-                />
+                <circle key={x} cx={x} cy={bottom - 2} r={0.9 + (i % 2) * 0.4} style={{ animationDelay: `${i * 0.35}s` }} />
               ))}
             </g>
           )}
@@ -322,63 +252,27 @@ export function StudySession({
   const markSeen = async (photo: StudyCandidate, reset: boolean) => {
     const list = cands.current ?? [];
     if (reset) {
-      const groups = new Set(
-        list.filter((c) => c.tier === photo.tier).map((c) => `${c.source}:${c.group}`),
-      );
+      const groups = new Set(list.filter((c) => c.tier === photo.tier).map((c) => `${c.source}:${c.group}`));
       for (const g of [...groups].sort()) {
         const [source, group] = g.split(':') as ['study' | 'scene', string];
         if (source === photo.source && group === photo.group) continue;
-        await (
-          source === 'study'
-            ? lib.studySeen(her.key, Number(group), NO_PHOTO, true)
-            : lib.sceneSeen(her.key, group, NO_PHOTO, true)
-        ).catch(() => undefined);
+        await (source === 'study' ? lib.studySeen(her.key, Number(group), NO_PHOTO, true) : lib.sceneSeen(her.key, group, NO_PHOTO, true)).catch(() => undefined);
       }
     }
-    await (
-      photo.source === 'study'
-        ? lib.studySeen(her.key, photo.tier, photo.hash, reset)
-        : lib.sceneSeen(her.key, photo.group, photo.hash, reset)
-    ).catch(() => undefined);
-    cands.current = list.map((c) =>
-      c.hash === photo.hash
-        ? { ...c, seen: true }
-        : reset && c.tier === photo.tier
-          ? { ...c, seen: false }
-          : c,
-    );
+    await (photo.source === 'study' ? lib.studySeen(her.key, photo.tier, photo.hash, reset) : lib.sceneSeen(her.key, photo.group, photo.hash, reset)).catch(() => undefined);
+    cands.current = list.map((c) => (c.hash === photo.hash ? { ...c, seen: true } : reset && c.tier === photo.tier ? { ...c, seen: false } : c));
   };
 
   /** The photo of a tier for a switch (docs/11 §13), shown and marked seen. */
-  const show = async (
-    tier: number,
-    switchNo: number | 'end',
-    avoid?: ReadonlySet<string>,
-  ): Promise<Shown> => {
+  const show = async (tier: number, switchNo: number | 'end', avoid?: ReadonlySet<string>): Promise<Shown> => {
     if (!cands.current) cands.current = await candidatesOf(lib, her.key);
     const all = cands.current;
-    const opts = {
-      tier,
-      fanService: data.fanService,
-      seed: `${data.seed}|${data.date}|${round}|${switchNo}`,
-      last: current?.hash,
-      hasCostume: Boolean(her.costume),
-    };
-    const fresh = avoid
-      ? pickStudyPhoto(
-          all.filter((c) => !avoid.has(c.hash)),
-          opts,
-        )
-      : undefined;
+    const opts = { tier, fanService: data.fanService, seed: `${data.seed}|${data.date}|${round}|${switchNo}`, last: current?.hash, hasCostume: Boolean(her.costume) };
+    const fresh = avoid ? pickStudyPhoto(all.filter((c) => !avoid.has(c.hash)), opts) : undefined;
     const pick = fresh?.kind === 'PHOTO' ? fresh : pickStudyPhoto(all, opts);
     if (pick.kind !== 'PHOTO') return { kind: pick.kind };
     const p = pick.photo;
-    const out: Shown = {
-      kind: 'PHOTO',
-      hash: p.hash,
-      url: p.source === 'study' ? lib.studyUrl(p.hash) : lib.sceneUrl(p.hash),
-      fresh: !p.seen,
-    };
+    const out: Shown = { kind: 'PHOTO', hash: p.hash, url: p.source === 'study' ? lib.studyUrl(p.hash) : lib.sceneUrl(p.hash), fresh: !p.seen };
     seenThisTime.current.add(p.hash);
     await markSeen(p, pick.reset);
     return out;
@@ -434,29 +328,15 @@ export function StudySession({
   const photo = shown ? <StudyPhoto shown={shown} her={her} club={club} /> : null;
   const ending = phase !== 'QUIZ';
   return (
-    <div
-      ref={setSessionEl}
-      className={`study-session${ending ? ' ending' : ''}`}
-      data-phase={phase}
-      data-tier={flow.act}
-    >
+    <div ref={setSessionEl} className={`study-session${ending ? ' ending' : ''}`} data-phase={phase} data-tier={flow.act}>
       {photoUrl && <PhotoBackdrop url={photoUrl} />}
       {portrait && <OneScreen />}
       <div className="study-stage" aria-hidden={phase === 'QUIZ' ? undefined : 'true'}>
-        <div
-          ref={shot}
-          className="study-shot"
-          data-shake={shake ? `${shake.kind}:${shake.n}` : undefined}
-        >
+        <div ref={shot} className="study-shot" data-shake={shake ? `${shake.kind}:${shake.n}` : undefined}>
           {photo}
         </div>
         {flash > 0 && <Flash key={flash} className="study-flash" />}
-        <StudyGlass
-          fill={fill}
-          label={t('study.gauge')}
-          now={phase === 'QUIZ' ? rights : total}
-          max={total}
-        />
+        <StudyGlass fill={fill} label={t('study.gauge')} now={phase === 'QUIZ' ? rights : total} max={total} />
       </div>
       {!ending && (
         <div className="study-side">
@@ -466,50 +346,47 @@ export function StudySession({
               glassRef={setGlassEl}
               key={`${card.cardId}:${index}`}
               card={card}
-              item={item}
-              pool={pool}
-              progress={{ at: index + 1, of: queue.length }}
-              dayPoints={points}
-              voice={voice}
-              said={said.get(card.itemId)}
-              onAnswer={(verdict, ms, text) => {
-                answered.current++;
-                const step = afterStudyAnswer(flowRef.current, verdict !== 'WRONG', total);
-                setFlow(step.flow);
-                // Her voice: a run's, else praise (an act's change is praise: it has no slot); a miss its own.
-                if (verdict === 'WRONG') say('wrong');
-                else if (step.streak) say(step.streak === 5 ? 'streak5' : 'streak10');
-                else say('right');
-                // The effects (T17-05): the photo shakes; a run or a switch shakes big with the flash.
-                if (verdict === 'WRONG') shakeIt('WRONG');
-                else {
-                  setRights((r) => r + 1);
-                  const big = step.streak > 0 || step.change !== 'NONE';
-                  shakeIt(big ? 'BIG' : 'RIGHT');
-                  haptic(step.streak > 0 ? 'STRONG' : 'RIGHT');
-                  if (big) setFlash((x) => x + 1);
-                }
-                if (step.change !== 'NONE')
-                  void show(step.flow.act, step.flow.switchNo).then(setShown);
-                return api.answer(card.cardId, verdict, ms, text);
-              }}
-              onNext={(outcome) => {
-                if (outcome) setPoints((p) => p + outcome.earned);
-                // A card missed comes back once at the end, as in today's study.
-                const again =
-                  outcome?.rating === 'AGAIN' &&
-                  queue.filter((c) => c.cardId === card.cardId).length < 2;
-                const next = again ? [...queue, { ...card, memory: outcome.memory }] : queue;
-                if (index + 1 >= next.length) {
+                item={item}
+                pool={pool}
+                progress={{ at: index + 1, of: queue.length }}
+                dayPoints={points}
+                voice={voice}
+                said={said.get(card.itemId)}
+                onAnswer={(verdict, ms, text) => {
+                  answered.current++;
+                  const step = afterStudyAnswer(flowRef.current, verdict !== 'WRONG', total);
+                  setFlow(step.flow);
+                  // Her voice: a run's, else praise (an act's change is praise: it has no slot); a miss its own.
+                  if (verdict === 'WRONG') say('wrong');
+                  else if (step.streak) say(step.streak === 5 ? 'streak5' : 'streak10');
+                  else say('right');
+                  // The effects (T17-05): the photo shakes; a run or a switch shakes big with the flash.
+                  if (verdict === 'WRONG') shakeIt('WRONG');
+                  else {
+                    setRights((r) => r + 1);
+                    const big = step.streak > 0 || step.change !== 'NONE';
+                    shakeIt(big ? 'BIG' : 'RIGHT');
+                    haptic(step.streak > 0 ? 'STRONG' : 'RIGHT');
+                    if (big) setFlash((x) => x + 1);
+                  }
+                  if (step.change !== 'NONE') void show(step.flow.act, step.flow.switchNo).then(setShown);
+                  return api.answer(card.cardId, verdict, ms, text);
+                }}
+                onNext={(outcome) => {
+                  if (outcome) setPoints((p) => p + outcome.earned);
+                  // A card missed comes back once at the end, as in today's study.
+                  const again = outcome?.rating === 'AGAIN' && queue.filter((c) => c.cardId === card.cardId).length < 2;
+                  const next = again ? [...queue, { ...card, memory: outcome.memory }] : queue;
+                  if (index + 1 >= next.length) {
+                    setQueue(next);
+                    toEnd();
+                    return;
+                  }
                   setQueue(next);
-                  toEnd();
-                  return;
-                }
-                setQueue(next);
-                setIndex(index + 1);
-              }}
-              onQuit={() => onEnd(answered.current)}
-            />
+                  setIndex(index + 1);
+                }}
+                onQuit={() => onEnd(answered.current)}
+              />
           )}
         </div>
       )}
@@ -520,12 +397,7 @@ export function StudySession({
       )}
       {phase === 'TOAST' && <Confetti className="study-confetti" />}
       {phase === 'FINAL' && (
-        <button
-          type="button"
-          className="study-final"
-          onClick={() => setPhase('FADE')}
-          aria-label={t('study.finish')}
-        >
+        <button type="button" className="study-final" onClick={() => setPhase('FADE')} aria-label={t('study.finish')}>
           {shown?.kind === 'PHOTO' && shown.fresh && <b className="scene-new study-new">NEW</b>}
         </button>
       )}
@@ -556,20 +428,11 @@ export function StudyTogether({
   onDone: () => void;
 }) {
   const [data, setData] = useState<StudyData | null>(null);
-  const [run, setRun] = useState<{
-    data: StudyData;
-    queue: QueueCard[];
-    items: Map<string, VocabItem>;
-    capped: number;
-    said: ReadonlyMap<string, Said>;
-  } | null>(null);
+  const [run, setRun] = useState<{ data: StudyData; queue: QueueCard[]; items: Map<string, VocabItem>; capped: number; said: ReadonlyMap<string, Said> } | null>(null);
   const [empty, setEmpty] = useState<{ key: string; canAdd: boolean } | null>(null);
   const [note, setNote] = useState<string | null>(null);
   useEffect(() => {
-    void study
-      .load()
-      .then(setData)
-      .catch(() => undefined);
+    void study.load().then(setData).catch(() => undefined);
   }, [study]);
   useEffect(() => {
     onRunning(run !== null);
@@ -577,24 +440,13 @@ export function StudyTogether({
   }, [run, onRunning]);
   if (!data) return <Loading text={t('learn.loading')} />;
   const begin = async (key: string, practice?: QueueCard[]) => {
-    const [her, today, items, said] = await Promise.all([
-      study.load(key),
-      api.today(audio),
-      api.items(),
-      api.pairLines().catch(() => new Map<string, Said>()),
-    ]);
+    const [her, today, items, said] = await Promise.all([study.load(key), api.today(audio), api.items(), api.pairLines().catch(() => new Map<string, Said>())]);
     const all = practice ?? [...today.due, ...today.fresh];
     // The development server can make a session short (the layout check reaches its end, T23-08).
     const queue = import.meta.env.DEV && devStudy.cards > 0 ? all.slice(0, devStudy.cards) : all;
     if (queue.length === 0) return setEmpty({ key, canAdd: true });
     setEmpty(null);
-    setRun({
-      data: her,
-      queue,
-      items: new Map(items.map((x) => [x.id, x])),
-      capped: today.capped,
-      said,
-    });
+    setRun({ data: her, queue, items: new Map(items.map((x) => [x.id, x])), capped: today.capped, said });
   };
   if (run)
     return (

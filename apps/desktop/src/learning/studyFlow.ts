@@ -54,23 +54,12 @@ export function afterStudyAnswer(f: StudyFlow, right: boolean, total: number): F
   const streak = f.streak + 1;
   const due = actOf(answered - 1, total);
   if (due > f.act) {
-    return {
-      flow: { act: due, rights: 0, streak, switchNo: f.switchNo + 1, answered },
-      change: 'ACT',
-      streak: streak === 5 || streak === 10 ? streak : 0,
-      actLine: due === 2 ? 2 : 3,
-    };
+    return { flow: { act: due, rights: 0, streak, switchNo: f.switchNo + 1, answered }, change: 'ACT', streak: streak === 5 || streak === 10 ? streak : 0, actLine: due === 2 ? 2 : 3 };
   }
   const rights = f.rights + 1;
   const photo = rights >= RIGHTS_PER_PHOTO;
   return {
-    flow: {
-      ...f,
-      answered,
-      streak,
-      rights: photo ? 0 : rights,
-      switchNo: photo ? f.switchNo + 1 : f.switchNo,
-    },
+    flow: { ...f, answered, streak, rights: photo ? 0 : rights, switchNo: photo ? f.switchNo + 1 : f.switchNo },
     change: photo ? 'PHOTO' : 'NONE',
     streak: streak === 5 || streak === 10 ? streak : 0,
     actLine: 0,
@@ -95,11 +84,7 @@ export const TRAINING_START: TrainingFlow = { rights: 0, streak: 0, switchNo: 0 
  * starts again, the rights toward the next photo stay).
  * @see docs/02_gdd.md §10.15
  */
-export function afterTrainingAnswer(
-  f: TrainingFlow,
-  right: boolean,
-  every: number,
-): { readonly flow: TrainingFlow; readonly change: boolean; readonly streak: 0 | 5 | 10 } {
+export function afterTrainingAnswer(f: TrainingFlow, right: boolean, every: number): { readonly flow: TrainingFlow; readonly change: boolean; readonly streak: 0 | 5 | 10 } {
   if (!right) return { flow: { ...f, streak: 0 }, change: false, streak: 0 };
   const streak = f.streak + 1;
   const rights = f.rights + 1;
