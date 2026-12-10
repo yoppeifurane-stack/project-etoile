@@ -58,10 +58,17 @@ describe('bookOf (T21-01)', () => {
     // Tier 4 is above the cap (2).
     expect(row(eva, 'study')).toMatchObject({ pictures: 1, filled: 1, places: 2 });
     expect(row(eva, 'collab')).toMatchObject({ pictures: 2, places: null });
-    // T24-01: the training photos and the clear images, one place each.
-    expect(row(eva, 'training')).toMatchObject({ pictures: 0, filled: 0, places: 1, gaps: [{ kind: 'training', id: '5' }] });
-    expect(row(eva, 'clear')).toMatchObject({ pictures: 0, filled: 0, places: 1, gaps: [{ kind: 'clear', id: '6' }] });
-    expect(eva).toMatchObject({ filled: 2 + 1 + 1 + 1 + 1, places: 4 + 2 + 2 + 2 + 2 + 1 + 1 });
+    // T24-01: the training photos and the clear images, one row, a place each.
+    expect(row(eva, 'training')).toMatchObject({
+      pictures: 0,
+      filled: 0,
+      places: 2,
+      gaps: [
+        { kind: 'training', id: '5' },
+        { kind: 'clear', id: '6' },
+      ],
+    });
+    expect(eva).toMatchObject({ filled: 2 + 1 + 1 + 1 + 1, places: 4 + 2 + 2 + 2 + 2 + 2 });
     expect(row(mio, 'collab').pictures).toBe(1);
   });
 
@@ -80,9 +87,8 @@ describe('bookOf (T21-01)', () => {
         collab: [],
       },
     );
-    expect(eva!.rows.map((r) => r.kind)).toEqual(['base', 'outfit', 'memorial', 'training', 'clear', 'collab']);
-    expect(eva!.rows.find((r) => r.kind === 'training')).toMatchObject({ pictures: 2, filled: 1, places: 1, gaps: [] });
-    expect(eva!.rows.find((r) => r.kind === 'clear')).toMatchObject({ pictures: 0, filled: 0, places: 1 });
+    expect(eva!.rows.map((r) => r.kind)).toEqual(['base', 'outfit', 'memorial', 'training', 'collab']);
+    expect(eva!.rows.find((r) => r.kind === 'training')).toMatchObject({ pictures: 2, filled: 1, places: 2, gaps: [{ kind: 'clear', id: '6' }] });
   });
 });
 
@@ -105,7 +111,7 @@ describe('the album\'s 図鑑 tab (T21-01)', () => {
     expect(within(sheet).getByText('こんな絵：エヴァの親密度Lv5')).toBeTruthy();
     expect(within(sheet).getByText('こんな絵：エヴァのプール')).toBeTruthy();
     // T24-01: the two kinds of the training, by their own lines.
-    expect(within(sheet).getByText('トレーニングの写真')).toBeTruthy();
+    expect(within(sheet).getByText('トレーニングの写真・クリア画像')).toBeTruthy();
     expect(within(sheet).getByText('トレーニングの写真がほしい')).toBeTruthy();
     expect(within(sheet).getByText('クリア画像がほしい')).toBeTruthy();
     // No decimals anywhere (rule 2).

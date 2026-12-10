@@ -61,10 +61,22 @@ function Row({ row, name, onStudy }: { row: BookRow; name: string; onStudy: (tie
         <b className="book-num">{row.places === null ? t('book.pictures', { n: row.pictures }) : t('book.count', { filled: row.filled, places: row.places })}</b>
       </div>
       {row.places !== null && row.places > 0 && <span className="book-bar" style={{ ['--fill' as string]: `${Math.round((100 * row.filled) / row.places)}%` }} aria-hidden="true" />}
-      {row.gaps.slice(0, GAPS_SHOWN).map((g) =>
-        g.kind === 'study' || g.kind === 'training' || g.kind === 'clear' ? (
+      {row.kind === 'training' && row.gaps.length > 0 ? (
+        // The training's two wishes side by side (T24-01): the sheet stays one screen on a small phone.
+        <div className="book-plus-pair">
+          {row.gaps.map((g) => (
+            <div key={g.id} className="book-wish book-plus-row">
+              <span>{t(`book.want.${g.kind as 'training' | 'clear'}`)}</span>
+              <PlusFile label={t('studyPhoto.bookAdd', { name, tier: gapName(g) })} onFiles={(f) => onStudy(Number(g.id), f)} />
+            </div>
+          ))}
+        </div>
+      ) : null}
+      {row.kind !== 'training' &&
+        row.gaps.slice(0, GAPS_SHOWN).map((g) =>
+        g.kind === 'study' ? (
           <div key={g.id} className="book-wish book-plus-row">
-            <span>{g.kind === 'study' ? t('book.wish', { name, what: gapName(g) }) : t(`book.want.${g.kind}`)}</span>
+            <span>{t('book.wish', { name, what: gapName(g) })}</span>
             <PlusFile label={t('studyPhoto.bookAdd', { name, tier: gapName(g) })} onFiles={(f) => onStudy(Number(g.id), f)} />
           </div>
         ) : (
@@ -73,7 +85,7 @@ function Row({ row, name, onStudy }: { row: BookRow; name: string; onStudy: (tie
           </p>
         ),
       )}
-      {rest > 0 && <p className="book-wish muted">{t('book.more', { n: rest })}</p>}
+      {row.kind !== 'training' && rest > 0 && <p className="book-wish muted">{t('book.more', { n: rest })}</p>}
     </li>
   );
 }

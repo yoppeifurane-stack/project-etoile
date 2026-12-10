@@ -3070,6 +3070,20 @@
   flex: 1;
   min-width: 0;
 }
+/* The training's two wishes side by side in the book (T24-01). */
+.book-plus-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+.book-plus-pair .book-wish {
+  padding: 4px 4px 4px 8px;
+  gap: 4px;
+  line-height: 1.3;
+}
+.book-plus-pair .book-wish > span {
+  text-wrap: balance;
+}
 .study-nocards-actions {
   display: grid;
   gap: 8px;
