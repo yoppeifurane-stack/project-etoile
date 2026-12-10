@@ -33,6 +33,7 @@ import {
   type TailwindConfig,
   type CourseConfig,
   type PaceConfig,
+  dayLimit,
   paceYears,
   todaysQueue,
   wordsNow,
@@ -63,6 +64,17 @@ export interface LearningNumbers {
   readonly courses: CourseConfig;
   /** The new words' pace (T23-02, ADR-026). */
   readonly pace: PaceConfig;
+  /** The forms asked by default and their version (T23-09, ADR-028). */
+  readonly forms: FormsConfig;
+}
+
+/**
+ * `content/learning.json` `forms` (T23-09, ADR-028): the forms asked by default, and their version.
+ * A learner's settings from an older version are switched once to the default (`switchForms`).
+ */
+export interface FormsConfig {
+  readonly default: readonly Mode[];
+  readonly version: number;
 }
 
 /** Brings learning.db up to date. */
@@ -213,19 +225,55 @@ export interface LearningSettings {
   readonly modes: readonly Mode[];
 }
 
-/** The forms asked by default (T9-09): recognition, recall, listening and the sentence. */
-export const DEFAULT_MODES: readonly Mode[] = ['RECOG', 'RECALL', 'LISTEN', 'CONTEXT'];
-
-/** The forms asked, in the order of MODES (unknown names dropped; none → the defaults). */
-export function askedModes(raw: unknown): Mode[] {
+/** The forms asked, in the order of MODES (unknown names dropped; none → the defaults, `forms.default`). */
+export function askedModes(raw: unknown, defaults: readonly Mode[]): Mode[] {
   const list = Array.isArray(raw) ? MODES.filter((m) => raw.includes(m)) : [];
-  return list.length > 0 ? list : [...DEFAULT_MODES];
+  return list.length > 0 ? list : MODES.filter((m) => defaults.includes(m));
 }
 
 export async function learningSettings(db: SqlExecutor, cfg: LearningNumbers): Promise<LearningSettings> {
   const [row] = await db.query('SELECT settings_json FROM learning_profile WHERE id = 1');
   const raw = JSON.parse(String(row?.['settings_json'] ?? '{}')) as Partial<LearningSettings>;
-  return { bonusStrength: raw.bonusStrength ?? 'STANDARD', paceYears: paceYears(raw.paceYears, cfg.pace), modes: askedModes(raw.modes) };
+  return { bonusStrength: raw.bonusStrength ?? 'STANDARD', paceYears: paceYears(raw.paceYears, cfg.pace), modes: askedModes(raw.modes, cfg.forms.default) };
+}
+
+/**
+ * The forms' switch (T23-09, ADR-028), once a version of `forms`: a learner who has studied or
+ * chosen the forms before gets the new default (the cards of the others are kept as they are, and
+ * come back when switched on), with a one-time notice; a new learner just takes the version.
+ * @see docs/02_gdd.md §10.2
+ */
+export async function switchForms(db: SqlExecutor, cfg: LearningNumbers): Promise<void> {
+  const [row] = await db.query('SELECT settings_json, forms_version FROM learning_profile WHERE id = 1');
+  if (!row || n(row['forms_version']) >= cfg.forms.version) return;
+  const raw = JSON.parse(String(row['settings_json'] ?? '{}')) as Record<string, unknown>;
+  const [logs] = await db.query('SELECT EXISTS (SELECT 1 FROM review_logs) AS any');
+  const modes = MODES.filter((m) => cfg.forms.default.includes(m));
+  // Already asking exactly these forms: nothing to switch or tell.
+  const same = Array.isArray(raw['modes']) && raw['modes'].length === modes.length && modes.every((m) => (raw['modes'] as unknown[]).includes(m));
+  const before = !same && ('modes' in raw || n(logs?.['any']) > 0);
+  await db.execBatch([
+    before
+      ? {
+          sql: 'UPDATE learning_profile SET settings_json = ?, forms_version = ?, forms_notice = ? WHERE id = 1',
+          params: [JSON.stringify({ ...raw, modes }), cfg.forms.version, JSON.stringify(modes)],
+        }
+      : { sql: 'UPDATE learning_profile SET forms_version = ? WHERE id = 1', params: [cfg.forms.version] },
+  ]);
+}
+
+/** The forms the switch set, to tell once (T23-09); null when there is nothing to tell. */
+export async function formsNotice(db: SqlExecutor): Promise<Mode[] | null> {
+  const [row] = await db.query('SELECT forms_notice FROM learning_profile WHERE id = 1');
+  const v = row?.['forms_notice'];
+  if (v === null || v === undefined) return null;
+  const list = JSON.parse(String(v)) as unknown;
+  return Array.isArray(list) ? MODES.filter((m) => list.includes(m)) : null;
+}
+
+/** The forms' notice told (T23-09): not again. */
+export async function seeFormsNotice(db: SqlExecutor): Promise<void> {
+  await db.execBatch([{ sql: 'UPDATE learning_profile SET forms_notice = NULL WHERE id = 1' }]);
 }
 
 export async function saveLearningSettings(db: SqlExecutor, v: LearningSettings): Promise<void> {
@@ -284,10 +332,30 @@ export async function practiceCards(db: SqlExecutor, limit: number, prefer: read
   }));
 }
 
-export async function todaysCards(db: SqlExecutor, now: string, localDate: string, cfg: LearningNumbers): Promise<{ due: QueueCard[]; fresh: QueueCard[] }> {
+/**
+ * Today's cards (docs/02 §10.14) of the forms asked: every due card and the new words waiting, at
+ * most `pace.perDayMax` a study day less those graded today (T23-09, ADR-028; `todaysQueue`). The
+ * forms of `without` (the audio ones without a voice) wait outside the day's count.
+ * @see docs/02_gdd.md §10.14
+ */
+export async function todaysCards(
+  db: SqlExecutor,
+  now: string,
+  localDate: string,
+  cfg: LearningNumbers,
+  o: { readonly without?: readonly Mode[] } = {},
+): Promise<{ due: QueueCard[]; fresh: QueueCard[] }> {
   const day = localDate;
-  const settings = await learningSettings(db, cfg);
-  const newWords = (await wordPace(db, day, cfg)).now;
+  const asked0 = await learningSettings(db, cfg);
+  // The forms that cannot be asked now (the audio ones without a voice) wait, outside the day's 100 (T23-09).
+  const settings = { ...asked0, modes: asked0.modes.filter((m) => !(o.without ?? []).includes(m)) };
+  if (settings.modes.length === 0) return { due: [], fresh: [] };
+  const pace = await wordPace(db, day, cfg);
+  const newWords = pace.now;
+  // A study day's limit (T23-09, ADR-028): the cards graded today count (a miss due again comes free).
+  const answered = new Set(
+    (await db.query('SELECT DISTINCT card_id FROM review_logs WHERE local_date = ? AND (was_due = 1 OR was_new = 1)', [day])).map((r) => n(r['card_id'])),
+  );
   // Only the cards the queue can take (T7-10: 6,000 words are ~39,000 cards): those already seen, the
   // new forms of words already met, and the first new words by rank — as many as are waiting (T23-02).
   // The same queue as from every card (todaysQueue sorts and cuts the same way).
@@ -314,7 +382,7 @@ export async function todaysCards(db: SqlExecutor, now: string, localDate: strin
     memory: memoryOf(r),
     rank: r['freq_rank'] === null ? 1e9 : n(r['freq_rank']),
   }));
-  return todaysQueue(cards, now, newWords);
+  return todaysQueue(cards, now, newWords, dayLimit(pace.perDay, settings.modes, cfg.pace, answered));
 }
 
 /** The new words' pace on a learning-calendar day (T23-02). */

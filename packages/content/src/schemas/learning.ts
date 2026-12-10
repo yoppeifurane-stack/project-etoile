@@ -83,14 +83,25 @@ export const LearningSchema = z.strictObject({
   }),
   /**
    * The new words' pace (T23-02, ADR-026, docs/02 §10.14): one round of the built-in words in the
-   * chosen years (the setting's choices; the default), and the days' worth of new words that wait. 【仮決定】
+   * chosen years (the setting's choices; the default), and the days' worth of new words that wait;
+   * a study day's questions at most (T23-09). 【仮決定】
    */
   pace: z
     .strictObject({
       years: z.strictObject({ choices: z.array(z.number().int().positive()).min(1), default: z.number().int().positive() }),
       bankDays: z.number().int().positive(),
+      /** The questions of a study day at most (T23-09, ADR-028). */
+      perDayMax: z.number().int().positive(),
     })
     .refine((p) => p.years.choices.includes(p.years.default), { message: 'the default years must be one of the choices' }),
+  /**
+   * The forms asked by default (T23-09, ADR-028, docs/02 §10.2) and their version: a learner's
+   * settings from an older version are switched once to the default, with a notice. 【仮決定】
+   */
+  forms: z.strictObject({
+    default: z.array(z.enum(['RECOG', 'RECALL', 'LISTEN', 'DICTATION', 'SOUND', 'GENDER', 'CONTEXT'])).min(1),
+    version: z.number().int().min(0),
+  }),
   /**
    * The courses of the start (T18-02, docs/06 §4.15): minutes and cards each; the longer one is
    * recommended from `recommendLongAt` cards of today left.

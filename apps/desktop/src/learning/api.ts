@@ -17,6 +17,7 @@ import {
   type FrenchRank,
   type ModeOffer,
   type CsvIssue,
+  type Mode,
   type QueueCard,
   type Verdict,
   type VocabItem,
@@ -37,6 +38,8 @@ import {
   setPartnerKey,
   setRankSeen,
   installDeck,
+  formsNotice,
+  seeFormsNotice,
   learningSettings,
   learningStats,
   listDecks,
@@ -154,6 +157,9 @@ export interface LearningApi {
   importCsv(name: string, text: string): Promise<{ added: number; issues: CsvIssue[] }>;
   settings(): Promise<LearningSettings>;
   saveSettings(s: LearningSettings): Promise<void>;
+  /** The forms the one-time switch set (T23-09), to tell once; `seeFormsNotice` marks it told. */
+  formsNotice(): Promise<Mode[] | null>;
+  seeFormsNotice(): Promise<void>;
   /** The French rank (T12-07) and the step last shown; `markRank` records one as shown. */
   rank(): Promise<RankView>;
   markRank(cefr: Cefr): Promise<void>;
@@ -246,8 +252,8 @@ export function learningApi(db: SqlExecutor, clock: () => Date = () => new Date(
     moment,
     today: async (audio) => {
       const { now, day } = await moment();
-      const q = await todaysCards(db, now, day, cfg);
-      // Without any voice, audio cards are not asked (they wait, docs/02 §10.9).
+      // Without any voice, audio cards are not asked (they wait, docs/02 §10.9), nor counted in the day's 100 (T23-09).
+      const q = await todaysCards(db, now, day, cfg, { without: audio ? [] : [...AUDIO_MODES] });
       const keep = (c: QueueCard) => audio || !AUDIO_MODES.has(c.mode);
       const p = await dayPoints(db, day);
       const due = q.due.filter(keep);
@@ -294,6 +300,8 @@ export function learningApi(db: SqlExecutor, clock: () => Date = () => new Date(
     },
     settings: async () => (await ready(), learningSettings(db, cfg)),
     saveSettings: (s) => saveLearningSettings(db, s),
+    formsNotice: async () => (await ready(), formsNotice(db)),
+    seeFormsNotice: () => seeFormsNotice(db),
     rank: async () => {
       await ready();
       const rank = frenchRank(await learnedWords(db, cfg.rank), cfg.rank);
