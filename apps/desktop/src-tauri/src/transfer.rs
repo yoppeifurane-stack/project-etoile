@@ -583,8 +583,12 @@ pub struct ArtImportReport {
     pub collab: u32,
     /// Scene photos new to this library's ledger (T13-03).
     pub scenes: u32,
-    /// Study photos new to this library's ledger (T17-01).
+    /// Study photos (tiers 1–4) new to this library's ledger (T17-01).
     pub study: u32,
+    /// Training photos (tier 5) new to this library's ledger (T24-01).
+    pub training: u32,
+    /// Clear images (tier 6) new to this library's ledger (T24-01).
+    pub clear: u32,
     /// Imported assets new to this library's ledger (AS-13).
     pub assets: u32,
     /// Files left out, with the reason.
@@ -810,7 +814,19 @@ pub fn import_art(lib: &Library, src: &Path, now: &str) -> Result<ArtImportRepor
                 report.skipped.push(format!("study.json: {e}"));
                 Vec::new()
             });
-        let before = crate::study::list(lib)?.len();
+        // The new rows by kind: the study's tiers, the training's photos, the clear images.
+        let count = |lib: &Library| -> Result<[u32; 3], String> {
+            let mut n = [0u32; 3];
+            for p in crate::study::list(lib)? {
+                n[match p.tier {
+                    crate::study::TRAINING_TIER => 1,
+                    crate::study::CLEAR_TIER => 2,
+                    _ => 0,
+                }] += 1;
+            }
+            Ok(n)
+        };
+        let before = count(lib)?;
         for r in rows {
             if !study_files.contains(&r.hash) {
                 report.skipped.push(format!("study/{}.{}: missing from the zip", r.hash, r.ext));
@@ -820,7 +836,10 @@ pub fn import_art(lib: &Library, src: &Path, now: &str) -> Result<ArtImportRepor
                 report.skipped.push(format!("study.json {}: {e}", r.hash));
             }
         }
-        report.study = (crate::study::list(lib)?.len() - before) as u32;
+        let after = count(lib)?;
+        report.study = after[0] - before[0];
+        report.training = after[1] - before[1];
+        report.clear = after[2] - before[2];
     }
 
     // The imported assets (AS-13): the files back into `art/assets/` as they are (already
@@ -1168,6 +1187,9 @@ mod tests {
         // A study photo (T17-01): in art/study and its ledger, seen.
         let studied = crate::study::import(&mine, &picture(600, 800, 71), "eva", 3, Some(2), "2026-12-01").unwrap();
         crate::study::mark_seen(&mine, "eva", 3, &studied.hash, false).unwrap();
+        // A training photo and a clear image (T24-01): the same ledger, counted apart.
+        let trained = crate::study::import(&mine, &picture(600, 800, 72), "nico", crate::study::TRAINING_TIER, None, "2026-12-01").unwrap();
+        let cleared = crate::study::import(&mine, &picture(600, 800, 73), "nico", crate::study::CLEAR_TIER, None, "2026-12-01").unwrap();
         // Imported assets (AS-13): a background (converted, with its thumbnail) and a sound.
         let bg = crate::user_assets::import(&mine, &picture(600, 900, 40), "bg", "cafe_day", Some(2), None, "2026-12-07").unwrap();
         let mut sound = b"ID3\x03\0\0\0\0\0\0".to_vec();
@@ -1200,8 +1222,9 @@ mod tests {
         assert_eq!(r.scenes, 1);
         assert_eq!(crate::scenes::list(&theirs).unwrap(), vec![crate::scenes::ScenePhoto { seen: true, ..scene.clone() }]);
         assert!(crate::collab::serve_in(&theirs.dir, "scenes", &scene.hash).is_ok());
-        assert_eq!(r.study, 1);
-        assert_eq!(crate::study::list(&theirs).unwrap(), vec![crate::study::StudyPhoto { seen: true, ..studied.clone() }]);
+        assert_eq!((r.study, r.training, r.clear), (1, 1, 1));
+        assert_eq!(crate::study::list(&theirs).unwrap(), vec![crate::study::StudyPhoto { seen: true, ..studied.clone() }, trained.clone(), cleared.clone()]);
+        assert!(crate::collab::serve_in(&theirs.dir, "study", &trained.hash).is_ok());
         assert!(crate::collab::serve_in(&theirs.dir, "study", &studied.hash).is_ok());
         assert_eq!(r.assets, 3);
         assert_eq!(crate::user_assets::list(&theirs).unwrap(), vec![bg.clone(), bgm.clone(), voice.clone()]);

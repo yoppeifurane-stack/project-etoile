@@ -2,20 +2,22 @@
  * The character book (T21-01, docs/02 §17.5): for each main, how many pictures of each kind there
  * are and which places are still empty — base art (the four slots), outfits (one MAIN picture each),
  * memorials (one each), scene photos (one place a spot the save shows), study photos (one place a
- * tier the save shows), collab pictures (no places: counted only). Pure: the save's part comes from
+ * tier the save shows), the training's photos and its clear images (one place each, at any setting,
+ * T24-01), collab pictures (no places: counted only). Pure: the save's part comes from
  * the worker (`AlbumData.book`), the photos from art.db and learning.db.
  * @see docs/02_gdd.md §17.5
  */
 import type { BookSaveEntry, SceneCatalog } from '../ipc/protocol.ts';
+import { CLEAR_TIER, TRAINING_TIER } from '@etoile/core';
 import { studyTiersShown } from './StudyPhotos.tsx';
 
-export const BOOK_KINDS = ['base', 'outfit', 'memorial', 'scene', 'study', 'collab'] as const;
+export const BOOK_KINDS = ['base', 'outfit', 'memorial', 'scene', 'study', 'training', 'clear', 'collab'] as const;
 export type BookKind = (typeof BOOK_KINDS)[number];
 
 /** An empty place: what goes there (a slot, an outfit, a memorial's kind, a spot, a tier). */
 export interface BookGap {
   readonly kind: BookKind;
-  /** The slot, outfit id, memorial kind, spot id or tier. */
+  /** The slot, outfit id, memorial kind, spot id or tier (the training's 5, the clear image's 6). */
   readonly id: string;
   /** Its name to show (the outfit's or the spot's; the others by key in ja.json). */
   readonly name?: string;
@@ -59,6 +61,11 @@ export function bookOf(save: readonly BookSaveEntry[], catalog: SceneCatalog | u
   return save.map((c) => {
     const scenes = photos.scenes.filter((p) => p.contentKey === c.key && venues.some((v) => v.id === p.venue));
     const study = photos.study.filter((p) => p.contentKey === c.key && tiers.includes(p.tier));
+    // The training's photos and its clear images (T24-01): one place each, whatever the setting.
+    const openRow = (kind: 'training' | 'clear', tier: number): BookRow => {
+      const n = photos.study.filter((p) => p.contentKey === c.key && p.tier === tier).length;
+      return { kind, pictures: n, filled: n > 0 ? 1 : 0, places: 1, gaps: n > 0 ? [] : [{ kind, id: String(tier) }] };
+    };
     const rows: BookRow[] = [
       {
         kind: 'base',
@@ -95,6 +102,8 @@ export function bookOf(save: readonly BookSaveEntry[], catalog: SceneCatalog | u
         places: tiers.length,
         gaps: tiers.filter((x) => !study.some((p) => p.tier === x)).map((x) => ({ kind: 'study', id: String(x) })),
       },
+      openRow('training', TRAINING_TIER),
+      openRow('clear', CLEAR_TIER),
       {
         kind: 'collab',
         pictures: photos.collab.filter((r) => r.partner === c.key || r.guest === c.key).length,

@@ -18,6 +18,23 @@ describe('study photo names', () => {
     assert.equal(studyFilename(chars[0]!, 3, 1), 'eva_carlisle_study3_01.png');
     assert.equal(studyFilename(chars[2]!, 4, 12, 'jpeg'), 'seraphina_dubois_study4_12.jpg');
   });
+  it('reads the training photos and the clear images (T24-01): full name or key, any case', () => {
+    assert.deepEqual(parseStudyFilename('eva_carlisle_training_03.png', chars), { key: 'eva', tier: 5, number: 3 });
+    assert.deepEqual(parseStudyFilename('Mio_Tachibana_CLEAR_01.JPG', chars), { key: 'mio', tier: 6, number: 1 });
+    assert.deepEqual(parseStudyFilename('mio_training_12.webp', chars), { key: 'mio', tier: 5, number: 12 });
+    assert.deepEqual(parseStudyFilename('Eva_Clear.png', chars), { key: 'eva', tier: 6 });
+    assert.equal(studyFilename(chars[0]!, 5, 3), 'eva_carlisle_training_03.png');
+    assert.equal(studyFilename(chars[1]!, 6, 1, 'jpeg'), 'mio_tachibana_clear_01.jpg');
+    // Read back as written.
+    assert.deepEqual(parseStudyFilename(studyFilename(chars[2]!, 5, 7), chars), { key: 'seraphina', tier: 5, number: 7 });
+    assert.equal(parseStudyFilename('eva_carlisle_training_x.png', chars), undefined);
+    assert.equal(parseStudyFilename('training_01.png', chars), undefined);
+    assert.equal(parseStudyFilename('eva_carlisle_cleared_01.png', chars), undefined);
+  });
+  it('a study together never picks the training or the clear tiers (T24-01)', () => {
+    const open = [photo(5, 1), photo(6, 1)];
+    assert.deepEqual(pickStudyPhoto(open, { tier: 4, fanService: 3, seed: 's' }), { kind: 'BASE' });
+  });
   it('leaves other names alone', () => {
     assert.equal(parseStudyFilename('eva_carlisle_main.png', chars), undefined);
     assert.equal(parseStudyFilename('eva_carlisle_sauna_01.png', chars), undefined);

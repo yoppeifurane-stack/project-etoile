@@ -14,6 +14,19 @@ import type { SceneCharacter } from './scenePhoto.ts';
 export const STUDY_TIERS = [1, 2, 3, 4] as const;
 export type StudyTier = (typeof STUDY_TIERS)[number];
 
+/**
+ * The training's photos (T24-01, docs/11 §14): a plain everyday photo, tier 5 of the same ledger
+ * (NEW, seen, numbers, one file once). Never hidden by the fan-service setting or the display.
+ */
+export const TRAINING_TIER = 5;
+/** The image at a training's end (T24-01): tier 6, as open as the training's photos. */
+export const CLEAR_TIER = 6;
+/** Every tier of the ledger: the study's four, then the training's photo and its clear image. */
+export const PHOTO_TIERS = [...STUDY_TIERS, TRAINING_TIER, CLEAR_TIER] as const;
+export type PhotoTier = (typeof PHOTO_TIERS)[number];
+/** The tiers any setting shows (T24-01): the training's and the clear image. */
+export const OPEN_TIERS: readonly PhotoTier[] = [TRAINING_TIER, CLEAR_TIER];
+
 /** The tier a place's scene photos count in (docs/11 §13). */
 export const SCENE_VENUE_TIER: Readonly<Record<string, StudyTier>> = { sauna: 2, pool: 2, jacuzzi: 2, nightpool: 2, massage: 3, spa: 3 };
 
@@ -24,16 +37,20 @@ export function studyTierCap(fanService: number): number {
 
 export interface ParsedStudyName {
   readonly key: string;
-  readonly tier: StudyTier;
+  readonly tier: PhotoTier;
   /** The number in the name (1 or more), or undefined (the next free one). */
   readonly number?: number;
 }
 
+/** The word of a tier in a file name: `study1`…`study4`, `training` (5), `clear` (6). */
+const tierWord = (tier: PhotoTier): string => (tier === TRAINING_TIER ? 'training' : tier === CLEAR_TIER ? 'clear' : `study${tier}`);
+
 /**
  * `eva_carlisle_study3_01.png` → Eva, tier 3, 1 (the full name, or the first name alone when it is
- * the content key; any case; png, jpeg or webp; `study3` or `study_3`). Undefined when it is not a
- * study photo's name. Read as `parseSceneFilename`.
- * @see docs/11 §13
+ * the content key; any case; png, jpeg or webp; `study3` or `study_3`). `nico_training_03.png` →
+ * tier 5 and `nico_clear_01.png` → tier 6 (T24-01). Undefined when it is not a study photo's name.
+ * Read as `parseSceneFilename`.
+ * @see docs/11 §13, §14
  */
 export function parseStudyFilename(file: string, characters: readonly SceneCharacter[]): ParsedStudyName | undefined {
   const m = /^(.+)\.(png|jpe?g|webp)$/i.exec(file.replace(/^.*[\\/]/, '').trim());
@@ -43,7 +60,7 @@ export function parseStudyFilename(file: string, characters: readonly SceneChara
     .replace(/study[_\s-]+(\d)/g, 'study$1')
     .split(/[_\s-]+/)
     .filter((x) => x !== '');
-  const at = parts.findIndex((x, i) => i > 0 && /^study[1-4]$/.test(x));
+  const at = parts.findIndex((x, i) => i > 0 && /^(study[1-4]|training|clear)$/.test(x));
   if (at < 1) return undefined;
   const rest = parts.slice(at + 1);
   if (rest.length > 1 || (rest.length === 1 && !/^\d{1,4}$/.test(rest[0]!))) return undefined;
@@ -52,13 +69,15 @@ export function parseStudyFilename(file: string, characters: readonly SceneChara
   const found = who.length === 1 ? who[0] : characters.find((c) => c.key === head);
   if (!found) return undefined;
   const number = rest.length === 1 ? Number(rest[0]) : 0;
-  return { key: found.key, tier: Number(parts[at]!.slice(5)) as StudyTier, ...(number > 0 ? { number } : {}) };
+  const word = parts[at]!;
+  const tier: PhotoTier = word === 'training' ? TRAINING_TIER : word === 'clear' ? CLEAR_TIER : (Number(word.slice(5)) as StudyTier);
+  return { key: found.key, tier, ...(number > 0 ? { number } : {}) };
 }
 
-/** The file name a study photo is written as (`eva_carlisle_study3_01.png`). */
-export function studyFilename(c: SceneCharacter, tier: StudyTier, number: number, ext = 'png'): string {
+/** The file name a ledger photo is written as (`eva_carlisle_study3_01.png`, `eva_carlisle_training_01.png`). @see docs/11 §13, §14 */
+export function studyFilename(c: SceneCharacter, tier: PhotoTier, number: number, ext = 'png'): string {
   const word = (s: string) => normalizeName(s);
-  return `${word(c.firstName)}_${word(c.lastName)}_study${tier}_${String(number).padStart(2, '0')}.${ext === 'jpeg' ? 'jpg' : ext}`;
+  return `${word(c.firstName)}_${word(c.lastName)}_${tierWord(tier)}_${String(number).padStart(2, '0')}.${ext === 'jpeg' ? 'jpg' : ext}`;
 }
 
 /** A photo a study together can show: a study photo, or a scene photo counted in its place's tier. */

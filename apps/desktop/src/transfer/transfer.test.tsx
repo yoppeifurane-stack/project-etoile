@@ -38,7 +38,7 @@ function fakeApi(files: TransferFile[]) {
     },
     importArt: async (name) => {
       calls.push(`import art ${name}`);
-      return { added: 2, known: 1, presets: 1, templates: 0, skipped: ['faces/tiny.png: too small'] };
+      return { added: 2, known: 1, presets: 1, templates: 0, study: 1, training: 3, clear: 2, skipped: ['faces/tiny.png: too small'] };
     },
     importSave: async (name, slot) => void calls.push(`import save ${name} ${slot}`),
     importLearning: async (name) => void calls.push(`import learning ${name}`),
@@ -88,6 +88,8 @@ describe('DataTransfer (T8-02)', () => {
     fireEvent.click(button('etoile-art-1.zip', '読み込む'));
     expect((await screen.findByRole('status')).textContent).toContain('新しく 2 枚、もうあった 1 枚');
     expect(screen.getByRole('status').textContent).toContain('faces/tiny.png');
+    // T24-01: the training photos and the clear images are counted apart from the study photos.
+    expect(screen.getByRole('status').textContent).toContain('勉強会の写真 1 枚。 トレーニングの写真 3 枚。 クリア画像 2 枚。');
 
     // The first empty slot is offered; choosing a used one asks first.
     // T12-16: the files are row cards; the slot from a picker's sheet.

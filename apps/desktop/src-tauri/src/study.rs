@@ -1,5 +1,6 @@
 //! Study photos (ADR-023, docs/11 §13, T17-01): the user's photos of a main character for the study
-//! together, by tier (1–4) and numbered without a limit. The file is kept whole under
+//! together, by tier (1–4) and numbered without a limit; the training's photos (5) and its clear
+//! images (6) share the ledger (T24-01, docs/11 §14). The file is kept whole under
 //! `<user data>/art/study/<SHA-256>.<ext>`; the ledger is art.db's `study_photos` (shared by every
 //! save, the seen flag too). Served as `etoile-art://<hash>/study`.
 
@@ -9,8 +10,12 @@ use serde::{Deserialize, Serialize};
 use crate::art::Library;
 use crate::collab;
 
-/// The highest tier (4: the last photo of a study together).
-pub const MAX_TIER: u32 = 4;
+/// The training's photos (T24-01): tier 5 of the ledger.
+pub const TRAINING_TIER: u32 = 5;
+/// The training's clear images (T24-01): tier 6.
+pub const CLEAR_TIER: u32 = 6;
+/// The highest tier (6: the clear image; 1–4 are the study together's).
+pub const MAX_TIER: u32 = CLEAR_TIER;
 
 /// A study photo, as the TypeScript `StudyPhoto`.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -216,7 +221,7 @@ mod tests {
         assert_eq!(list(&lib).unwrap().len(), 4);
         assert!(import(&lib, &picture(600, 800, 40, ImageFormat::Png), "Eva", 1, None, now).is_err());
         assert!(import(&lib, &picture(600, 800, 40, ImageFormat::Png), "eva", 0, None, now).is_err());
-        assert!(import(&lib, &picture(600, 800, 40, ImageFormat::Png), "eva", 5, None, now).is_err());
+        assert!(import(&lib, &picture(600, 800, 40, ImageFormat::Png), "eva", 7, None, now).is_err());
         assert!(import(&lib, b"not a picture", "eva", 1, None, now).is_err());
         let (bytes, mime) = collab::serve_in(&dir, "study", &a.hash).unwrap();
         assert_eq!((bytes, mime), (picture(600, 800, 10, ImageFormat::Png), "image/png"));
@@ -245,5 +250,28 @@ mod tests {
         let again = import(&lib, &picture(600, 800, 1, ImageFormat::Png), "mio", 4, None, now).unwrap();
         remove(&lib, "mio", 4, again.number).unwrap();
         assert!(collab::find_in(&dir, "study", &a.hash).is_some());
+    }
+
+    #[test]
+    fn training_and_clear_photos_are_tiers_of_their_own() {
+        let dir = temp_dir("training");
+        let lib = Library::open(&dir).unwrap();
+        let now = "2027-01-01T00:00:00Z";
+        let a = import(&lib, &picture(600, 800, 50, ImageFormat::Png), "nico", TRAINING_TIER, None, now).unwrap();
+        let b = import(&lib, &picture(600, 800, 51, ImageFormat::Png), "nico", TRAINING_TIER, None, now).unwrap();
+        assert_eq!((a.tier, a.number, b.number, a.seen), (5, 1, 2, false));
+        // The same picture again: the stored row; as a clear image it starts at 1.
+        assert_eq!(import(&lib, &picture(600, 800, 50, ImageFormat::Png), "nico", TRAINING_TIER, None, now).unwrap(), a);
+        let c = import(&lib, &picture(600, 800, 50, ImageFormat::Png), "nico", CLEAR_TIER, Some(3), now).unwrap();
+        assert_eq!((c.tier, c.number), (6, 3));
+        // Seen and its reset stay within the tier.
+        mark_seen(&lib, "nico", CLEAR_TIER, &c.hash, false).unwrap();
+        mark_seen(&lib, "nico", TRAINING_TIER, &a.hash, true).unwrap();
+        let seen: Vec<(u32, u32, bool)> = list(&lib).unwrap().iter().map(|p| (p.tier, p.number, p.seen)).collect();
+        assert_eq!(seen, vec![(5, 1, true), (5, 2, false), (6, 3, true)]);
+        // Taking off the training photo keeps the file the clear image uses.
+        remove(&lib, "nico", TRAINING_TIER, 1).unwrap();
+        assert!(collab::find_in(&dir, "study", &a.hash).is_some());
+        assert_eq!(list(&lib).unwrap().len(), 2);
     }
 }
