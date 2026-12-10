@@ -47,6 +47,7 @@ function png(w: number, h: number): Uint8Array {
 const who = (name: string) => ({ playerId: '', name, portrait: { seed: 1, appearance: {} as never } });
 const data = (cap: number, her = true): StudyData => ({
   cap,
+  minimal: false,
   fanService: cap >= 4 ? 3 : cap,
   romance: 1,
   seed: '42',

@@ -20,6 +20,8 @@ export const FEEL_EVENTS = [
   'decide',
   'answer_correct',
   'answer_wrong',
+  'training_right',
+  'training_wrong',
   'points_gain',
   'topic_gain',
   'bond_gain',
@@ -58,6 +60,11 @@ export const FeelSchema = z.strictObject({
   cutInMs: z.number().int().positive(),
   /** The home's recent pictures (T21-03, docs/02 §17.5): taken in within `days`, shown on `shows` game days at most. */
   homeRecent: z.strictObject({ days: z.number().int().positive(), shows: z.number().int().positive() }),
+  /**
+   * The training (T24-03, docs/02 §10.15): her next photo after every `photoEvery` right answers, a
+   * crossfade of `crossfadeMs` (no flash, no shake).
+   */
+  training: z.strictObject({ photoEvery: z.number().int().positive(), crossfadeMs: z.number().int().positive() }),
   events: z.strictObject(Object.fromEntries(FEEL_EVENTS.map((e) => [e, FeelEntrySchema])) as Record<FeelEvent, typeof FeelEntrySchema>),
 });
 export type Feel = z.infer<typeof FeelSchema>;

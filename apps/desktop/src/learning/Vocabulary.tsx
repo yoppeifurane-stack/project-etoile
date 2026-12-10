@@ -11,6 +11,8 @@ import { MessageCard, messageDue, shareOf, voiced, type MessagesApi } from './Me
 import type { MessageView } from '../ipc/protocol.ts';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { StudyTogether, type StudyApi } from './StudyTogether.tsx';
+import { TrainingPartner, TrainingSession, trainingHer, useStudyPlace, type TrainingHer, type TrainingSettings } from './Training.tsx';
+import { PartnerPick } from './PartnerPick.tsx';
 import type { StudyData } from '../ipc/protocol.ts';
 import {
   BONUS_STRENGTHS,
@@ -50,8 +52,6 @@ import { Icon, posIcon } from '../ui/icons/index.ts';
 import { feel, tapProps } from '../ui/feel.ts';
 import { Ceremony } from '../ui/Ceremony.tsx';
 import { Sheet } from '../ui/Sheet.tsx';
-import { useSceneSnapshot } from '../scene/useScene.ts';
-import { sceneBackground } from '../stage/background.ts';
 import type { PartnerLine, PartnerMoment } from '@etoile/content';
 import type { PartnerFace } from '../ipc/protocol.ts';
 import type { SceneContext } from '@etoile/assets';
@@ -245,10 +245,8 @@ function OneScreen() {
  * @see docs/06_ui_ux.md §4.15
  */
 function StudyBackdrop({ time, picture }: { time: StudyTime | undefined; picture?: string | undefined }) {
-  const snap = useSceneSnapshot();
-  const at = time ?? 'night';
   // Today's collab picture (T12-10) is the day's background once the goal is met.
-  const css = sceneBackground({ location: at === 'day' ? 'locker' : 'cafe', time: at, weather: 'clear' }, picture ?? (snap.scene === 'learning' ? snap.background?.url : undefined));
+  const css = useStudyPlace(time, picture);
   return <div className="learn-backdrop" aria-hidden="true" style={{ background: css }} />;
 }
 
@@ -369,8 +367,18 @@ function Study({
   const [streakBand, setStreakBand] = useState<number | null>(null);
   const [topicBand, setTopicBand] = useState<{ from: number; to: number } | null>(null);
   const topicsBefore = useRef<number | null>(null);
-  // The two modes of the start screen (T17-03): today's study, or studying together.
-  const [together, setTogether] = useState(false);
+  // The modes of the start screen (T17-03; the training T24-03): today's study, studying together, the training.
+  const [mode, setMode] = useState<'NORMAL' | 'TOGETHER' | 'TRAINING'>('NORMAL');
+  const together = mode === 'TOGETHER';
+  // The training's run (T24-03): its cards, her, the save's settings; `n` a new session each time.
+  const [trainingRun, setTrainingRun] = useState<{ n: number; queue: readonly QueueCard[]; her: TrainingHer | null; settings: TrainingSettings } | null>(null);
+  const [picking, setPicking] = useState(false);
+  const training = trainingRun !== null;
+  useEffect(() => {
+    if (!training) return undefined;
+    onStudy(true);
+    return () => onStudy(false);
+  }, [training, onStudy]);
   const [studyCap, setStudyCap] = useState<number | null>(null);
   useEffect(() => {
     if (!study) return;
@@ -467,6 +475,57 @@ function Study({
     void api.pairLines().then(setSaidBy, () => undefined);
     setSession({ queue, index: 0, until: typeof minutes === 'number' && cards === undefined ? Date.now() + minutes * 60_000 : null, earned: noPoints, answered: 0, started: Date.now(), log: [], streak: 0 });
   };
+  /**
+   * The training (T24-03, docs/02 §10.15): a course's first cards of today's queue (all of them
+   * without `cards`), with the partner; her casual picture and the save's settings from the study's data.
+   */
+  const startTraining = async (cards?: number, view: TodayView = today) => {
+    if (!partner || !study) return;
+    const all = [...view.due, ...view.fresh];
+    const queue = cards !== undefined ? all.slice(0, cards) : all;
+    if (queue.length === 0) return;
+    const d = await study.load(partner.data.key);
+    void api.pairLines().then(setSaidBy, () => undefined);
+    setTrainingRun((r) => ({ n: (r?.n ?? 0) + 1, queue, her: trainingHer(partner.data, d.her), settings: { fanService: d.fanService, minimal: d.minimal, seed: d.seed, date: d.date } }));
+  };
+  /** The training over (its clear): today's affinity, the rank and the tickets, as after today's study. */
+  const afterTraining = async (answered: number) => {
+    if (answered === 0) return;
+    void checkRank().catch(() => undefined);
+    loadTickets();
+    if (partner) await partner.session().catch(() => undefined);
+  };
+  /** 「もう少し続ける」 after a training: the shortest course of what is left of today. */
+  const moreTraining = async () => {
+    const view = await api.today(audioRef.current);
+    setToday(view);
+    setTrainingRun(null);
+    const next = view.courses.filter((c) => !c.all && c.cards > 0).sort((a, b) => a.cards - b.cards)[0];
+    if (next) await startTraining(next.cards, view);
+  };
+  if (trainingRun && study)
+    return (
+      <TrainingSession
+        key={trainingRun.n}
+        api={api}
+        voice={audio ? voice : null}
+        her={trainingRun.her}
+        settings={trainingRun.settings}
+        club={partner?.club ?? study.club}
+        time={time}
+        queue={trainingRun.queue}
+        items={items}
+        capped={today.capped}
+        said={saidBy}
+        day={dayEnd}
+        onClear={(n) => void afterTraining(n)}
+        onMore={() => void moreTraining()}
+        onBack={() => {
+          setTrainingRun(null);
+          void refresh();
+        }}
+      />
+    );
   if (session) {
     const card = session.queue[session.index];
     const item = card ? items.get(card.itemId) : undefined;
@@ -598,15 +657,21 @@ function Study({
     if (rankUp) void api.markRank(rankUp.cefr);
     setRankUp(null);
   };
-  // The two big buttons (T17-03): 「ふつうの学習」 and 「ふたりきりの勉強会」 (closed with a line at fan
-  // service 0 or the 「最小」 display).
+  // The big buttons (T17-03): 「トレーニング」 (T24-03, with a partner api), 「ふつうの学習」 and
+  // 「ふたりきりの勉強会」 (closed with a line at fan service 0 or the 「最小」 display).
+  const canTrain = Boolean(partner && study);
   const modes = study && studyCap !== null && (
-    <div className="learn-twomodes">
-      <button type="button" className={`learn-mode-big${together ? '' : ' on'}`} aria-pressed={!together} onClick={() => setTogether(false)}>
+    <div className={`learn-twomodes${canTrain ? ' three' : ''}`}>
+      {canTrain && (
+        <button type="button" className={`learn-mode-big training${mode === 'TRAINING' ? ' on' : ''}`} aria-pressed={mode === 'TRAINING'} onClick={() => setMode('TRAINING')}>
+          {t('study.mode.training')}
+        </button>
+      )}
+      <button type="button" className={`learn-mode-big${mode === 'NORMAL' ? ' on' : ''}`} aria-pressed={mode === 'NORMAL'} onClick={() => setMode('NORMAL')}>
         {t('study.mode.normal')}
       </button>
       {studyCap > 0 ? (
-        <button type="button" className={`learn-mode-big study${together ? ' on' : ''}`} aria-pressed={together} onClick={() => setTogether(true)}>
+        <button type="button" className={`learn-mode-big study${together ? ' on' : ''}`} aria-pressed={together} onClick={() => setMode('TOGETHER')}>
           {t('study.mode.together')}
         </button>
       ) : (
@@ -614,6 +679,38 @@ function Study({
       )}
     </div>
   );
+  if (mode === 'TRAINING' && partner && study)
+    return (
+      <div className="learn-start training-start">
+        {modes}
+        <TrainingPartner partner={partner.data} club={partner.club} onPick={() => setPicking(true)} />
+        {partner.data.partner &&
+          (today.due.length + today.fresh.length === 0 ? (
+            <p className="learn-courses-none">{t('learn.course.none')}</p>
+          ) : (
+            <Courses courses={firstStudy ? firstCourses(today.courses) : today.courses} onStart={(c) => void startTraining(c.all ? undefined : c.cards)} />
+          ))}
+        {picking && (
+          <PartnerPick
+            data={partner.data}
+            club={partner.club}
+            onMain={(k) => {
+              setPicking(false);
+              void partner.choose(k);
+            }}
+            onPlayer={(id) => {
+              setPicking(false);
+              void partner.choosePlayer?.(id);
+            }}
+            onNone={() => {
+              setPicking(false);
+              void partner.choose(null);
+            }}
+            onClose={() => setPicking(false)}
+          />
+        )}
+      </div>
+    );
   if (together && study && studyCap)
     return (
       <div className="learn-start study-start">

@@ -10,8 +10,8 @@
  * nothing over the photo after an answer (a right one goes on by itself; a wrong one is one line).
  * @see docs/02_gdd.md §10.13, docs/06_ui_ux.md §4.15, docs/11_art_pipeline.md §13
  */
-import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { pickStudyPhoto, studyCandidates, type StudyCandidate } from '@etoile/core';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { pickStudyPhoto, type StudyCandidate } from '@etoile/core';
 import type { QueueCard, VocabItem } from '@etoile/learning';
 import type { ClubRef, StudyData } from '../ipc/protocol.ts';
 import { useArt, type ArtLibrary } from '../art/library.ts';
@@ -22,17 +22,16 @@ import { Sheet } from '../ui/Sheet.tsx';
 import { StudyPhotoSheet } from '../album/StudyPhotos.tsx';
 import { Loading } from '../ui/Loading.tsx';
 import { usePortrait } from '../ui/media.ts';
-import { useOneScreen } from '../ui/PagedFlow.tsx';
-import { QuestionView, type Voice } from './Vocabulary.tsx';
+import type { Voice } from './Vocabulary.tsx';
 import type { LearningApi } from './api.ts';
 import type { Said } from './Card.tsx';
 import { FLOW_START, afterStudyAnswer, type StudyFlow } from './studyFlow.ts';
 import { playSe } from '../stage/audio.ts';
 import { Confetti, Flash, SHAKES, shake as shakeEl, type ShakeKind } from '../ui/motion/index.tsx';
 import { haptic } from '../haptics.ts';
-import { isStudyVoiceScene, type StudyVoiceScene } from '@etoile/assets';
-import { playVoice } from '../audio/voice.ts';
+import type { StudyVoiceScene } from '@etoile/assets';
 import { audio } from '../audio/index.ts';
+import { PhotoBackdrop, StudyCard, StudyOneScreen as OneScreen, StudyPhoto, StudyTop, photoCandidates as candidatesOf, playStudyVoice, useCardSpace, type Shown } from './studyStage.tsx';
 
 /** What the learning screen asks of the open save for studying together. */
 export interface StudyApi {
@@ -45,61 +44,6 @@ export interface StudyApi {
 const NO_PHOTO = '0'.repeat(64);
 /** The development server's short session (`__etoileDev.studyShort`, T23-08): 0 is the whole queue. */
 export const devStudy = { cards: 0 };
-/** The gap between her photo's frame and the card under it (T23-07), in px. */
-const CARD_GAP = 6;
-
-/**
- * Her photo whole in its frame (T23-08): never cut (contain), at the frame's foot and in the middle
- * across, never zoomed (the slow zoom is the blurred copy's alone).
- * @see docs/06_ui_ux.md §4.15
- */
-export const PHOTO_FIT = { objectFit: 'contain', objectPosition: '50% 100%' } as const;
-
-/**
- * The blurred, darkened copy of her photo over the whole screen behind the frame and the card
- * (T23-08): what the photo leaves of its frame, and under the card's word, is her photo, not black.
- * @see docs/06_ui_ux.md §4.15
- */
-export function PhotoBackdrop({ url }: { url: string }) {
-  return (
-    <div className="study-backdrop" aria-hidden="true">
-      <img key={url} className="study-photo-blur" src={url} alt="" draggable={false} />
-    </div>
-  );
-}
-
-/**
- * Her photo's frame above the card on a portrait screen (T23-07): the session's `--study-card-space`
- * is the height the card takes at the bottom (and a small gap), so the card and its choices cover
- * nothing of her. It follows the card's own height (a written answer is taller than four choices);
- * a miss folding the card to its one line keeps the frame where it was (the photo does not jump).
- * T23-08: with no card (the toast, the last photo) the last question's frame stays, so her photo
- * does not move at the end.
- * @see docs/06_ui_ux.md §4.15
- */
-export function useCardSpace(session: HTMLElement | null, glass: HTMLElement | null, on: boolean): void {
-  useLayoutEffect(() => {
-    if (!session) return undefined;
-    if (!on) {
-      session.style.removeProperty('--study-card-space');
-      return undefined;
-    }
-    if (!glass) return undefined;
-    const measure = () => {
-      // An answered card is not measured (T23-09): a right answer drops the 「わからない」 row and a miss
-      // folds to one line, so her photo keeps the question's frame until the next card.
-      if (glass.querySelector('.learn-question.answered')) return;
-      const space = Math.round(session.getBoundingClientRect().bottom - glass.getBoundingClientRect().top + CARD_GAP);
-      if (space > CARD_GAP) session.style.setProperty('--study-card-space', `${space}px`);
-    };
-    measure();
-    const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(measure) : null;
-    ro?.observe(glass);
-    ro?.observe(session);
-    return () => ro?.disconnect();
-  }, [session, glass, on]);
-}
-
 /** How many study sessions began today (the photos' display stream, docs/11 §13). */
 function nextRound(date: string): number {
   const key = 'etoile.study.round';
@@ -113,33 +57,9 @@ function nextRound(date: string): number {
   }
 }
 
-/** Her photos as candidates (her study photos and her scene photos counted in their places' tiers). */
-async function candidatesOf(lib: ArtLibrary, key: string): Promise<StudyCandidate[]> {
-  const [study, scenes] = await Promise.all([lib.studyPhotos().catch(() => []), lib.scenes().catch(() => [])]);
-  return studyCandidates(
-    study.filter((p) => p.contentKey === key),
-    scenes.filter((p) => p.contentKey === key),
-  );
-}
-
 /** How many of her photos the setting shows (the entrance's cards). */
 export function shownCount(c: readonly StudyCandidate[], cap: number): number {
   return c.filter((x) => x.tier <= cap).length;
-}
-
-/** The photo on screen. */
-interface Shown {
-  readonly kind: 'PHOTO' | 'COSTUME' | 'BASE';
-  readonly hash?: string;
-  readonly url?: string;
-  /** Not seen before (the last photo's NEW). */
-  readonly fresh?: boolean;
-}
-
-/** The section is one screen while this is shown (no pages). */
-function OneScreen() {
-  useOneScreen();
-  return null;
 }
 
 /**
@@ -225,14 +145,6 @@ type Phase = 'QUIZ' | 'TOAST' | 'FINAL' | 'FADE';
  */
 export type StudyShake = ShakeKind;
 export const STUDY_SHAKES = SHAKES;
-
-/**
- * Her voice for a scene's line (T17-06, docs/12 §10.4): only the study's slots here.
- * @see docs/12 §10.4
- */
-export function playStudyVoice(lib: ArtLibrary, character: string, scene: string): boolean {
-  return isStudyVoiceScene(scene) && playVoice(lib, character, scene);
-}
 
 /**
  * The thin champagne glass (T17-05): it fills with the right answers (full at the toast), bubbles
@@ -413,14 +325,7 @@ export function StudySession({
   // The last photo once the toast has gone; until then the session's.
   const shown = phase === 'QUIZ' || phase === 'TOAST' ? current : (last ?? current);
   const photoUrl = shown?.kind === 'PHOTO' && shown.url ? shown.url : null;
-  const photo =
-    shown?.kind === 'PHOTO' && photoUrl ? (
-      <img key={shown.hash} className="study-photo" src={photoUrl} alt={t('study.photoAlt', { name: her.name })} draggable={false} style={PHOTO_FIT} />
-    ) : shown ? (
-      <div key={shown.kind} className="study-photo study-photo-art">
-        <StagePicture who={{ ...her.who, ...(shown.kind === 'COSTUME' && her.costume ? { art: her.costume } : {}) }} club={club} />
-      </div>
-    ) : null;
+  const photo = shown ? <StudyPhoto shown={shown} her={her} club={club} /> : null;
   const ending = phase !== 'QUIZ';
   return (
     <div ref={setSessionEl} className={`study-session${ending ? ' ending' : ''}`} data-phase={phase} data-tier={flow.act}>
@@ -435,28 +340,18 @@ export function StudySession({
       </div>
       {!ending && (
         <div className="study-side">
-          <div className="study-top">
-            <Button className="study-quit" onClick={() => onEnd(answered.current)}>
-              {t('learn.quitShort')}
-            </Button>
-            <span className="study-left">{t('study.left', { n: left })}</span>
-          </div>
+          <StudyTop left={left} onQuit={() => onEnd(answered.current)} />
           {card && item && (
-            <div ref={setGlassEl} className="study-glass">
-              <QuestionView
-                key={`${card.cardId}:${index}`}
-                bare
-                compact
-                card={card}
+            <StudyCard
+              glassRef={setGlassEl}
+              key={`${card.cardId}:${index}`}
+              card={card}
                 item={item}
                 pool={pool}
                 progress={{ at: index + 1, of: queue.length }}
                 dayPoints={points}
                 voice={voice}
-                time={undefined}
-                autoNext={false}
                 said={said.get(card.itemId)}
-                onPaused={() => undefined}
                 onAnswer={(verdict, ms, text) => {
                   answered.current++;
                   const step = afterStudyAnswer(flowRef.current, verdict !== 'WRONG', total);
@@ -492,7 +387,6 @@ export function StudySession({
                 }}
                 onQuit={() => onEnd(answered.current)}
               />
-            </div>
           )}
         </div>
       )}

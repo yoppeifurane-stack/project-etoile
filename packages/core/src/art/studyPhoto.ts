@@ -141,3 +141,40 @@ export function pickStudyPhoto(
   }
   return a.hasCostume ? { kind: 'COSTUME' } : { kind: 'BASE' };
 }
+
+/** The order of a tier's photos (their place in the ledger). */
+const byOrder = (x: StudyCandidate, y: StudyCandidate) => (x.order < y.order ? -1 : x.order > y.order ? 1 : 0);
+
+/**
+ * The training's photo, or its clear image (docs/11 §14, docs/02 §10.15, T24-03): open tiers, whatever
+ * the fan-service setting. Of `tier`, one not seen yet by `hash64('training-photo', seed)`; when all
+ * are seen, any but `last` (`reset`). No training photo: her costume picture, else the base. No clear
+ * image: a training photo not `shown` this time (not seen first), else the base.
+ * @see docs/11_art_pipeline.md §14, docs/02_gdd.md §10.15
+ */
+export function pickTrainingPhoto(
+  candidates: readonly StudyCandidate[],
+  a: {
+    readonly tier: typeof TRAINING_TIER | typeof CLEAR_TIER;
+    readonly seed: string;
+    readonly last?: string | undefined;
+    readonly hasCostume?: boolean;
+    /** The photos shown this time (the clear's stand-in is another one). */
+    readonly shown?: ReadonlySet<string>;
+  },
+): StudyPick {
+  const of = (tier: number) => candidates.filter((c) => c.tier === tier).sort(byOrder);
+  const at = (pool: readonly StudyCandidate[]) => pool[Number(hash64('training-photo', a.seed) % BigInt(pool.length))]!;
+  const own = of(a.tier);
+  if (own.length > 0) {
+    const unseen = own.filter((c) => !c.seen);
+    const reset = unseen.length === 0;
+    const pool = reset ? (own.length > 1 ? own.filter((c) => c.hash !== a.last) : own) : unseen;
+    return { kind: 'PHOTO', photo: at(pool), tier: a.tier, reset };
+  }
+  if (a.tier === TRAINING_TIER) return a.hasCostume ? { kind: 'COSTUME' } : { kind: 'BASE' };
+  const rest = of(TRAINING_TIER).filter((c) => !a.shown?.has(c.hash));
+  if (rest.length === 0) return { kind: 'BASE' };
+  const unseen = rest.filter((c) => !c.seen);
+  return { kind: 'PHOTO', photo: at(unseen.length > 0 ? unseen : rest), tier: TRAINING_TIER, reset: false };
+}

@@ -2887,6 +2887,68 @@
 .learn-mode-big.study.on {
   background: linear-gradient(135deg, #6a2470, #c2477f);
 }
+/* T24-03: the training's button first (three in a row; T24-04 orders the screen). */
+.learn-twomodes.three {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.learn-twomodes.three .learn-mode-big {
+  padding: 6px 4px;
+  font-size: 0.92rem;
+}
+.learn-mode-big.training.on {
+  background: linear-gradient(135deg, #3a4f8f, #3f8f9a);
+}
+/* The training's entrance (T24-03): her face and name, 「相手を変える」; no partner, one line and the pick. */
+.training-who {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 12px;
+}
+.training-who.none {
+  flex-direction: column;
+  align-items: stretch;
+}
+.training-who.none > p {
+  margin: 0;
+}
+.training-face {
+  flex: none;
+  width: 64px;
+  height: 64px;
+  overflow: hidden;
+  border-radius: 50%;
+  border: 2px solid var(--ds-rim);
+  background: var(--ds-surface);
+}
+.training-face .stage-art,
+.training-face > * {
+  width: 100%;
+  height: 100%;
+  max-height: none;
+  object-fit: cover;
+  object-position: 50% 15%;
+  animation: none;
+}
+.training-name {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+}
+.training-label {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--ds-ink-2, #6b5a7d);
+}
+.training-name > b {
+  font-size: 1.2rem;
+}
+.training-change {
+  flex: none;
+  min-height: 44px;
+}
 .learn-twomodes .study-closed {
   align-self: center;
   margin: 0;
@@ -3579,6 +3641,92 @@
   to {
     opacity: 1;
   }
+}
+
+/* ===== The training (ADR-027, docs/06 §4.15, T24-03): the study's stage (above), calmer. Her photo's
+   layers crossfade (the next one fades in over the one before, feel.json training.crossfadeMs; no flash,
+   no shake); a thin bar of the cards done under 「やめる」 and 「残り n」; no glass gauge, no toast, no
+   fade to black. At the end her clear image in the same frame and the panel where the card was. ===== */
+.training-layer {
+  position: absolute;
+  inset: 0;
+  animation: study-fade-in 0.8s ease both;
+}
+.training-place {
+  background-size: cover;
+  background-position: center;
+}
+.training-head {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.training-bar {
+  height: 4px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.28);
+}
+.training-bar > i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: #f2c95a;
+  transition: width 0.4s ease;
+}
+:root[data-motion='reduce'] .training-bar > i {
+  transition: none;
+}
+.training-clear {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 18px;
+  background: rgba(20, 8, 30, 0.58);
+  text-align: center;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
+}
+/* On one row (the panel fits in the card's place, under her clear image). */
+.training-clear-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: center;
+  gap: 4px 14px;
+  margin: 0;
+}
+.training-clear-word {
+  font-size: 1.8rem;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+}
+.training-clear-result {
+  font-weight: 800;
+}
+.training-clear .learn-end-noday {
+  margin: 0;
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 0.8rem;
+}
+/* The two steps side by side: the main one first. */
+.training-clear-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.training-clear-actions > * {
+  min-width: 0;
+  min-height: 48px;
+  padding-inline: 8px;
+  font-size: 1rem;
+  white-space: nowrap;
+}
+.training-clear .study-new {
+  position: absolute;
+  top: max(14px, env(safe-area-inset-top));
+  left: 14px;
 }
 
 /* ===== The feel (ADR-024, docs/06 §3.3, T18-01): the still pictures' motion and the four tiers of

@@ -15,14 +15,16 @@ export const reducedMotion = (): boolean =>
 export const MOTION_CLASS = { zoom: 'fx-zoom', breathe: 'fx-breathe', shine: 'fx-shine' } as const;
 
 /**
- * The shakes (T17-05): small (2px, 0.15s), big (6px, 0.3s), a soft sway sideways (0.4s).
- * Web Animations: never blocks a tap.
+ * The shakes (T17-05): small (2px, 0.15s), big (6px, 0.3s), a soft sway sideways (0.4s); the
+ * training's miss a smaller sway (3px, 0.3s, T24-03). Web Animations: never blocks a tap.
  */
-export type ShakeKind = 'RIGHT' | 'BIG' | 'WRONG';
+export type ShakeKind = 'RIGHT' | 'BIG' | 'WRONG' | 'SOFT';
 export const SHAKES: Readonly<Record<ShakeKind, { readonly frames: readonly string[]; readonly ms: number }>> = {
   RIGHT: { frames: ['0,0', '0,-2px', '0,2px', '0,0'], ms: 150 },
   BIG: { frames: ['0,0', '-6px,3px', '6px,-3px', '-4px,2px', '3px,-1px', '0,0'], ms: 300 },
   WRONG: { frames: ['0,0', '-8px,0', '6px,0', '-3px,0', '0,0'], ms: 400 },
+  // The training's miss (T24-03): a small sway sideways.
+  SOFT: { frames: ['0,0', '-3px,0', '2px,0', '0,0'], ms: 300 },
 };
 
 /** Shakes an element (nothing under 「動きを減らす」). @see docs/06 §3.3 */

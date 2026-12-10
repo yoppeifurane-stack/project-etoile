@@ -65,3 +65,33 @@ export function afterStudyAnswer(f: StudyFlow, right: boolean, total: number): F
     actLine: 0,
   };
 }
+
+/** The training's flow (ADR-027, docs/02 §10.15, T24-03): one tier, no acts. */
+export interface TrainingFlow {
+  /** Right answers since the last photo. */
+  readonly rights: number;
+  /** Right answers in a row. */
+  readonly streak: number;
+  /** The photo's switch number (0 the first). */
+  readonly switchNo: number;
+}
+
+export const TRAINING_START: TrainingFlow = { rights: 0, streak: 0, switchNo: 0 };
+
+/**
+ * After an answer in the training (docs/02 §10.15): every `every` right answers bring her next photo
+ * (`content/ui/feel.json` training.photoEvery); a wrong answer changes nothing on screen (the run
+ * starts again, the rights toward the next photo stay).
+ * @see docs/02_gdd.md §10.15
+ */
+export function afterTrainingAnswer(f: TrainingFlow, right: boolean, every: number): { readonly flow: TrainingFlow; readonly change: boolean; readonly streak: 0 | 5 | 10 } {
+  if (!right) return { flow: { ...f, streak: 0 }, change: false, streak: 0 };
+  const streak = f.streak + 1;
+  const rights = f.rights + 1;
+  const change = rights >= Math.max(1, every);
+  return {
+    flow: { rights: change ? 0 : rights, streak, switchNo: change ? f.switchNo + 1 : f.switchNo },
+    change,
+    streak: streak === 5 || streak === 10 ? streak : 0,
+  };
+}

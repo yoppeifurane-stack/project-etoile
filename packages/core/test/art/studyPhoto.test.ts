@@ -1,7 +1,7 @@
 /** Study photos (ADR-023, docs/11 §13, T17-01): file names, and the photo a study together shows. */
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { parseStudyFilename, pickStudyPhoto, studyCandidates, studyFilename, studyTierCap, type StudyCandidate } from '../../src/art/studyPhoto.ts';
+import { CLEAR_TIER, TRAINING_TIER, parseStudyFilename, pickStudyPhoto, pickTrainingPhoto, studyCandidates, studyFilename, studyTierCap, type StudyCandidate } from '../../src/art/studyPhoto.ts';
 
 const chars = [
   { key: 'eva', firstName: 'Eva', lastName: 'Carlisle' },
@@ -111,5 +111,44 @@ describe('pickStudyPhoto', () => {
     assert.ok(two.kind === 'PHOTO' && two.photo.hash === 'sauna1');
     const three = pickStudyPhoto(c, { tier: 3, fanService: 3, seed: 'q' });
     assert.ok(three.kind === 'PHOTO' && three.photo.hash === 'spa2' && three.photo.source === 'scene');
+  });
+});
+
+describe('pickTrainingPhoto (T24-03, docs/11 §14)', () => {
+  it('a training photo not seen yet, whatever the fan service; the same seed, the same photo', () => {
+    const pool = [photo(5, 1, true), photo(5, 2), photo(5, 3), photo(1, 1), photo(6, 1)];
+    const got = new Set<string>();
+    for (let k = 0; k < 30; k++) {
+      const p = pickTrainingPhoto(pool, { tier: TRAINING_TIER, seed: `t|${k}` });
+      assert.ok(p.kind === 'PHOTO' && !p.photo.seen && !p.reset && p.tier === TRAINING_TIER);
+      got.add(p.photo.hash);
+      assert.deepEqual(pickTrainingPhoto(pool, { tier: TRAINING_TIER, seed: `t|${k}` }), p);
+    }
+    assert.deepEqual([...got].sort(), ['t5-2', 't5-3']);
+  });
+
+  it('all seen: start over, leaving out the last one shown', () => {
+    const pool = [photo(5, 1, true), photo(5, 2, true)];
+    for (let k = 0; k < 10; k++) {
+      const p = pickTrainingPhoto(pool, { tier: TRAINING_TIER, seed: `r|${k}`, last: 't5-1' });
+      assert.ok(p.kind === 'PHOTO' && p.reset && p.photo.hash === 't5-2');
+    }
+  });
+
+  it('no training photo: the costume picture, else the base (never a study photo)', () => {
+    assert.deepEqual(pickTrainingPhoto([photo(1, 1), photo(6, 1)], { tier: TRAINING_TIER, seed: 's', hasCostume: true }), { kind: 'COSTUME' });
+    assert.deepEqual(pickTrainingPhoto([photo(4, 1)], { tier: TRAINING_TIER, seed: 's' }), { kind: 'BASE' });
+  });
+
+  it('the clear image: one not seen yet; none, a training photo not shown this time, else the base', () => {
+    const clear = pickTrainingPhoto([photo(6, 1, true), photo(6, 2), photo(5, 1)], { tier: CLEAR_TIER, seed: 'c' });
+    assert.ok(clear.kind === 'PHOTO' && clear.photo.hash === 't6-2' && clear.tier === CLEAR_TIER);
+    const trainings = [photo(5, 1), photo(5, 2, true), photo(5, 3)];
+    for (let k = 0; k < 10; k++) {
+      const p = pickTrainingPhoto(trainings, { tier: CLEAR_TIER, seed: `c|${k}`, shown: new Set(['t5-1', 't5-3']) });
+      assert.ok(p.kind === 'PHOTO' && p.photo.hash === 't5-2' && p.tier === TRAINING_TIER && !p.reset);
+    }
+    assert.deepEqual(pickTrainingPhoto(trainings, { tier: CLEAR_TIER, seed: 'c', shown: new Set(['t5-1', 't5-2', 't5-3']), hasCostume: true }), { kind: 'BASE' });
+    assert.deepEqual(pickTrainingPhoto([photo(3, 1)], { tier: CLEAR_TIER, seed: 'c' }), { kind: 'BASE' });
   });
 });
