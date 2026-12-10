@@ -337,5 +337,20 @@ export async function firstHourFacts(db: SqlExecutor, userId: number): Promise<S
             (SELECT COUNT(*) FROM story_flags WHERE scope = 'GLOBAL' AND flag = 'first_talk') AS talked,
             (SELECT COUNT(*) FROM outings) AS outing`,
   );
-  return { opening: Number(r?.['opening'] ?? 0) > 0, talked: Number(r?.['talked'] ?? 0) > 0, outing: Number(r?.['outing'] ?? 0) > 0 };
+  const met = await prologueMain(db);
+  return { opening: Number(r?.['opening'] ?? 0) > 0, talked: Number(r?.['talked'] ?? 0) > 0, outing: Number(r?.['outing'] ?? 0) > 0, ...(met ? { met } : {}) };
+}
+
+/**
+ * The main met in the prologue (T24-04): the content id of the opening's lead (`A` of
+ * `eva_opening` in the event log); none if it was not read or she is not a main of this save.
+ * @see docs/02_gdd.md §10.15, §17.7
+ */
+async function prologueMain(db: SqlExecutor): Promise<string | undefined> {
+  const [log] = await db.query("SELECT cast_json FROM event_log WHERE event_id = 'eva_opening' ORDER BY log_id LIMIT 1");
+  if (!log) return undefined;
+  const lead = (JSON.parse(String(log['cast_json'])) as Record<string, string>)['A'];
+  if (!lead || !/^P\d+$/.test(lead)) return undefined;
+  const [c] = await db.query('SELECT content_key FROM characters WHERE player_id = ?', [Number(lead.slice(1))]);
+  return c?.['content_key'] ? String(c['content_key']) : undefined;
 }

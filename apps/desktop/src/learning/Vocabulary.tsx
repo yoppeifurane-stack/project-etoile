@@ -110,6 +110,7 @@ export function Vocabulary({
   messages = null,
   study = null,
   firstStudy = false,
+  firstPartner,
   day = null,
 }: {
   api: LearningApi;
@@ -123,6 +124,11 @@ export function Vocabulary({
   time?: StudyTime | undefined;
   /** The first hour's study (T22-05, docs/02 §17.7): the shortest course is the recommended one. */
   firstStudy?: boolean;
+  /**
+   * The first hour's partner (T24-04, docs/02 §10.15): the main met in the prologue (else Eva),
+   * made the learning partner when there is none, so that the first course is a training.
+   */
+  firstPartner?: string | undefined;
   /** The letters of the open save (T15-03): read with the same answers as a locked scene. */
   letters?: { readonly items: readonly SceneLetterView[]; readonly onOpen: (id: number) => void } | null;
   /** Messages from the open save's mains during a session (T15-04). */
@@ -188,7 +194,7 @@ export function Vocabulary({
           ))}
         </div>
       )}
-      {tab === 'STUDY' && <Study api={learnApi} voice={voice} prefs={prefs} cue={cue} time={time} onSession={setInSession} onStudy={setInStudy} study={study} firstStudy={firstStudy} dayEnd={dayEnd} {...(uses ? { onUse: () => setTab('USE') } : {})} {...(partner ? { partner } : {})} {...(collab ? { collab } : {})} {...(messages ? { messages } : {})} />}
+      {tab === 'STUDY' && <Study api={learnApi} voice={voice} prefs={prefs} cue={cue} time={time} onSession={setInSession} onStudy={setInStudy} study={study} firstStudy={firstStudy} firstPartner={firstStudy ? firstPartner : undefined} dayEnd={dayEnd} {...(uses ? { onUse: () => setTab('USE') } : {})} {...(partner ? { partner } : {})} {...(collab ? { collab } : {})} {...(messages ? { messages } : {})} />}
       {tab === 'USE' && uses && <Uses api={uses} wallet={async () => (await api.today(false)).wallet} />}
       {tab === 'MAP' && <ParisMap load={api.parisMap} />}
       {tab === 'STATS' && <Stats api={api} />}
@@ -263,6 +269,7 @@ function Study({
   messages,
   study,
   firstStudy,
+  firstPartner,
   onStudy,
   dayEnd,
 }: {
@@ -275,6 +282,7 @@ function Study({
   /** Studying together (T17-03): null without an open save. */
   study: StudyApi | null;
   firstStudy: boolean;
+  firstPartner: string | undefined;
   onStudy: (on: boolean) => void;
   /** The study day's end (T23-03): present once a card of today was graded. */
   dayEnd: { readonly can: boolean; readonly onEnd: () => void } | undefined;
@@ -367,9 +375,24 @@ function Study({
   const [streakBand, setStreakBand] = useState<number | null>(null);
   const [topicBand, setTopicBand] = useState<{ from: number; to: number } | null>(null);
   const topicsBefore = useRef<number | null>(null);
-  // The modes of the start screen (T17-03; the training T24-03): today's study, studying together, the training.
-  const [mode, setMode] = useState<'NORMAL' | 'TOGETHER' | 'TRAINING'>('NORMAL');
+  // The modes of the start screen (T17-03; the training T24-03): the training first and chosen when
+  // the screen opens (T24-04), studying together, and today's study behind a text link at the bottom.
+  const canTrain = Boolean(partner && study);
+  const [chosenMode, setMode] = useState<'NORMAL' | 'TOGETHER' | 'TRAINING'>('TRAINING');
+  const mode = chosenMode === 'TRAINING' && !canTrain ? 'NORMAL' : chosenMode;
   const together = mode === 'TOGETHER';
+  // The first hour (T24-04): no partner yet, the main met in the prologue becomes hers, said in a line.
+  const [firstMet, setFirstMet] = useState<string | null>(null);
+  const firstAsked = useRef(false);
+  const noPartner = Boolean(partner && !partner.data.partner);
+  useEffect(() => {
+    if (!firstPartner || !partner || !noPartner || firstAsked.current) return;
+    firstAsked.current = true;
+    void partner
+      .choose(firstPartner)
+      .then(() => setFirstMet(firstPartner))
+      .catch(() => undefined);
+  }, [firstPartner, partner, noPartner]);
   // The training's run (T24-03): its cards, her, the save's settings; `n` a new session each time.
   const [trainingRun, setTrainingRun] = useState<{ n: number; queue: readonly QueueCard[]; her: TrainingHer | null; settings: TrainingSettings } | null>(null);
   const [picking, setPicking] = useState(false);
@@ -657,19 +680,20 @@ function Study({
     if (rankUp) void api.markRank(rankUp.cefr);
     setRankUp(null);
   };
-  // The big buttons (T17-03): 「トレーニング」 (T24-03, with a partner api), 「ふつうの学習」 and
-  // 「ふたりきりの勉強会」 (closed with a line at fan service 0 or the 「最小」 display).
-  const canTrain = Boolean(partner && study);
+  // The big buttons (T17-03): 「トレーニング」 and 「ふたりきりの勉強会」 (closed with a line at fan
+  // service 0 or the 「最小」 display); today's study is the text link at the bottom (T24-04). Without
+  // a partner api (no training), 「ふつうの学習」 stays the first big button as before.
   const modes = study && studyCap !== null && (
-    <div className={`learn-twomodes${canTrain ? ' three' : ''}`}>
-      {canTrain && (
+    <div className="learn-twomodes">
+      {canTrain ? (
         <button type="button" className={`learn-mode-big training${mode === 'TRAINING' ? ' on' : ''}`} aria-pressed={mode === 'TRAINING'} onClick={() => setMode('TRAINING')}>
           {t('study.mode.training')}
         </button>
+      ) : (
+        <button type="button" className={`learn-mode-big${mode === 'NORMAL' ? ' on' : ''}`} aria-pressed={mode === 'NORMAL'} onClick={() => setMode('NORMAL')}>
+          {t('study.mode.normal')}
+        </button>
       )}
-      <button type="button" className={`learn-mode-big${mode === 'NORMAL' ? ' on' : ''}`} aria-pressed={mode === 'NORMAL'} onClick={() => setMode('NORMAL')}>
-        {t('study.mode.normal')}
-      </button>
       {studyCap > 0 ? (
         <button type="button" className={`learn-mode-big study${together ? ' on' : ''}`} aria-pressed={together} onClick={() => setMode('TOGETHER')}>
           {t('study.mode.together')}
@@ -679,11 +703,23 @@ function Study({
       )}
     </div>
   );
+  const pace = (
+    <p className="learn-pace">
+      {t('learn.pace.met', { n: today.pace.met, total: today.pace.total })}
+      {today.pace.met < today.pace.total && <> · {t(today.pace.left.years === 0 ? 'learn.pace.leftMonths' : today.pace.left.months === 0 ? 'learn.pace.leftYears' : 'learn.pace.left', { y: today.pace.left.years, m: today.pace.left.months })}</>}
+    </p>
+  );
   if (mode === 'TRAINING' && partner && study)
     return (
       <div className="learn-start training-start">
         {modes}
         <TrainingPartner partner={partner.data} club={partner.club} onPick={() => setPicking(true)} />
+        {firstMet && partner.data.key === firstMet && partner.data.partner && (
+          <p className="training-first" role="status">
+            {t('training.firstPartner', { name: partner.data.partner.name })}
+          </p>
+        )}
+        {pace}
         {partner.data.partner &&
           (today.due.length + today.fresh.length === 0 ? (
             <p className="learn-courses-none">{t('learn.course.none')}</p>
@@ -709,6 +745,9 @@ function Study({
             onClose={() => setPicking(false)}
           />
         )}
+        <button type="button" className="learn-normal-link" onClick={() => setMode('NORMAL')}>
+          {t('learn.normalLink')}
+        </button>
       </div>
     );
   if (together && study && studyCap)
@@ -731,10 +770,7 @@ function Study({
           {formsNoticeLine(formsNote)}
         </p>
       )}
-      <p className="learn-pace">
-        {t('learn.pace.met', { n: today.pace.met, total: today.pace.total })}
-        {today.pace.met < today.pace.total && <> · {t(today.pace.left.years === 0 ? 'learn.pace.leftMonths' : today.pace.left.months === 0 ? 'learn.pace.leftYears' : 'learn.pace.left', { y: today.pace.left.years, m: today.pace.left.months })}</>}
-      </p>
+      {pace}
       {todayUrl && (
         <button type="button" className="learn-today-open" onClick={() => setShowToday(true)}>
           <Icon name="star" size={16} /> {t('collab.today.open')}

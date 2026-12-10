@@ -2137,7 +2137,7 @@ export interface StageData {
    * The first hour's facts (T22-05, docs/02 §17.7) while its guide runs: the prologue seen, the first
    * talk, the first outing. Absent once the user's first game is played, or with 「案内を飛ばす」.
    */
-  readonly firstHour?: { readonly opening: boolean; readonly talked: boolean; readonly outing: boolean };
+  readonly firstHour?: { readonly opening: boolean; readonly talked: boolean; readonly outing: boolean; readonly met?: string };
   /** An action slot: whom the GM can take out, and where (docs/02 §11.9, T6-10). */
   readonly outing?: {
     readonly partners: readonly OutingPartner[];
