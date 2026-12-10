@@ -321,12 +321,14 @@ describe('the session (docs/02 §10.13)', () => {
     expect(document.querySelector('.study-wrong')).toBeNull();
   });
 
-  it('portrait: her photo frame ends above the card (T23-07); a miss keeps it; the toast and the end keep it too (T23-08)', async () => {
+  it('portrait: her photo frame ends above the answers (T23-07, T24-05); a miss keeps it; the toast and the end keep it too (T23-08)', async () => {
     vi.stubGlobal('matchMedia', (q: string) => ({ matches: q.includes('max-width'), media: q, addEventListener() {}, removeEventListener() {} }));
-    // The card's top on a 375×667 screen: 440 with four choices, 611 once a miss folds it to one line.
+    // On a 375×667 screen: the card's top at 440 and its choices' top at 520 with four choices; 611 once
+    // a miss folds it to one line (no choices then).
     let glassTop = 440;
+    let answersTop = 520;
     const rect = vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
-      const top = this.classList.contains('study-glass') ? glassTop : 0;
+      const top = this.classList.contains('study-glass') ? glassTop : this.classList.contains('learn-answers') ? answersTop : 0;
       return { top, bottom: 667, left: 0, right: 375, width: 375, height: 667 - top, x: 0, y: top, toJSON: () => ({}) } as DOMRect;
     });
     try {
@@ -335,9 +337,13 @@ describe('the session (docs/02 §10.13)', () => {
       const { lib } = await photos();
       const { queue, items } = await session(api, lib, 2);
       const space = () => (document.querySelector('.study-session') as HTMLElement).style.getPropertyValue('--study-card-space');
-      await waitFor(() => expect(space()).toBe('233px'));
+      await waitFor(() => expect(space()).toBe('153px'));
+      // T24-05: from the choices' top (520), not the card's (440, that was 233px); the word's part 80px.
+      expect((document.querySelector('.study-session') as HTMLElement).style.getPropertyValue('--study-word-space')).toBe('80px');
+      expect(document.querySelector('.study-shade')?.getAttribute('aria-hidden')).toBe('true');
       const { correct, choices } = await choicesOf(items, queue[0]!);
       glassTop = 611;
+      answersTop = 667;
       await act(async () => {
         fireEvent.click(choices[(correct + 1) % choices.length]!);
       });
@@ -345,21 +351,24 @@ describe('the session (docs/02 §10.13)', () => {
         await spy.mock.results[0]!.value;
       });
       expect(document.querySelector('.learn-question.missed')).not.toBeNull();
-      expect(space()).toBe('233px');
+      expect(space()).toBe('153px');
       fireEvent.click(screen.getByRole('button', { name: /^正解：/ }));
       // The last cards (the second, then the missed one again) right: the toast, whole screen again.
       glassTop = 440;
+      answersTop = 520;
       await answer(items, queue[1]!, true);
       await answer(items, queue[0]!, true);
       await waitFor(() => expect(document.querySelector('.study-session')!.getAttribute('data-phase')).not.toBe('QUIZ'));
       // T23-08: no card at the toast, her photo where it was, whole (contained at the frame's foot).
       expect(document.querySelector('.study-glass')).toBeNull();
-      expect(space()).toBe('233px');
+      expect(space()).toBe('153px');
+      // No card, no word on her photo: no shade over her toast and last photo.
+      expect(document.querySelector('.study-shade')).toBeNull();
       const img = document.querySelector<HTMLImageElement>('img.study-photo')!;
       expect([img.style.objectFit, img.style.objectPosition]).toEqual(['contain', '50% 100%']);
       fireEvent.click(document.querySelector('.study-toast')!);
       await waitFor(() => expect(document.querySelector('.study-final')).not.toBeNull());
-      expect(space()).toBe('233px');
+      expect(space()).toBe('153px');
       expect(document.querySelector<HTMLImageElement>('img.study-photo')!.style.objectFit).toBe('contain');
     } finally {
       rect.mockRestore();
@@ -380,10 +389,12 @@ describe('the session (docs/02 §10.13)', () => {
         disconnect() {}
       },
     );
-    // Four choices: the card's top at 440; a right answer drops the 「わからない」 row (497).
+    // Four choices: the card's top at 440, the choices' at 520; a right answer drops the 「わからない」 row
+    // (the card's top 497, the choices' 560).
     let glassTop = 440;
+    let answersTop = 520;
     const rect = vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
-      const top = this.classList.contains('study-glass') ? glassTop : 0;
+      const top = this.classList.contains('study-glass') ? glassTop : this.classList.contains('learn-answers') ? answersTop : 0;
       return { top, bottom: 667, left: 0, right: 375, width: 375, height: 667 - top, x: 0, y: top, toJSON: () => ({}) } as DOMRect;
     });
     try {
@@ -392,9 +403,10 @@ describe('the session (docs/02 §10.13)', () => {
       const { lib } = await photos();
       const { queue, items } = await session(api, lib, 2);
       const space = () => (document.querySelector('.study-session') as HTMLElement).style.getPropertyValue('--study-card-space');
-      await waitFor(() => expect(space()).toBe('233px'));
+      await waitFor(() => expect(space()).toBe('153px'));
       const { correct, choices } = await choicesOf(items, queue[0]!);
       glassTop = 497;
+      answersTop = 560;
       await act(async () => {
         fireEvent.click(choices[correct]!);
       });
@@ -403,7 +415,7 @@ describe('the session (docs/02 §10.13)', () => {
       });
       expect(document.querySelector('.learn-question.answered')).not.toBeNull();
       act(() => observers.forEach((f) => f()));
-      expect(space()).toBe('233px');
+      expect(space()).toBe('153px');
     } finally {
       rect.mockRestore();
       vi.unstubAllGlobals();

@@ -31,7 +31,7 @@ import { Confetti, Flash, SHAKES, shake as shakeEl, type ShakeKind } from '../ui
 import { haptic } from '../haptics.ts';
 import type { StudyVoiceScene } from '@etoile/assets';
 import { audio } from '../audio/index.ts';
-import { PhotoBackdrop, StudyCard, StudyOneScreen as OneScreen, StudyPhoto, StudyTop, photoCandidates as candidatesOf, playStudyVoice, useCardSpace, type Shown } from './studyStage.tsx';
+import { PhotoBackdrop, StudyCard, StudyOneScreen as OneScreen, StudyPhoto, StudyShade, StudyTop, photoCandidates as candidatesOf, playStudyVoice, useCardSpace, type Shown } from './studyStage.tsx';
 
 /** What the learning screen asks of the open save for studying together. */
 export interface StudyApi {
@@ -338,6 +338,8 @@ export function StudySession({
         {flash > 0 && <Flash key={flash} className="study-flash" />}
         <StudyGlass fill={fill} label={t('study.gauge')} now={phase === 'QUIZ' ? rights : total} max={total} />
       </div>
+      {/* T24-05: the word lies on her photo's foot; the shade under it while a card is up. */}
+      {portrait && !ending && <StudyShade />}
       {!ending && (
         <div className="study-side">
           <StudyTop left={left} onQuit={() => onEnd(answered.current)} />

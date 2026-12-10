@@ -23,7 +23,7 @@ import {
   type TrainingHer,
   type TrainingSettings,
 } from './Training.tsx';
-import { Vocabulary, type Voice } from './Vocabulary.tsx';
+import { QuestionView, Vocabulary, type Voice } from './Vocabulary.tsx';
 import type { PartnerApi } from './Partner.tsx';
 import type { StudyApi } from './StudyTogether.tsx';
 import { audio } from '../audio/index.ts';
@@ -258,6 +258,82 @@ describe('her photos (docs/02 §10.15)', () => {
     expect(document.querySelector('.training-place')).not.toBeNull();
     expect(document.querySelector('.study-shot .training-layer')).toBeNull();
     expect(document.querySelector('img.study-photo, .study-photo-art, .study-backdrop')).toBeNull();
+  });
+});
+
+describe('her photo down to the choices (T24-05, docs/06 §4.15)', () => {
+  it('portrait: the frame ends above the answers (as the study), not re-measured once answered; the shade under the word and the clear', async () => {
+    vi.stubGlobal('matchMedia', (q: string) => ({ matches: q.includes('max-width'), media: q, addEventListener() {}, removeEventListener() {} }));
+    const observers: (() => void)[] = [];
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        constructor(cb: () => void) {
+          observers.push(cb);
+        }
+        observe() {}
+        disconnect() {}
+      },
+    );
+    // A 375×667 screen: the card's top at 440, its choices' top at 520 (as in the study's test).
+    let glassTop = 440;
+    let answersTop = 520;
+    const rect = vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
+      const top = this.classList.contains('study-glass') ? glassTop : this.classList.contains('learn-answers') ? answersTop : 0;
+      return { top, bottom: 667, left: 0, right: 375, width: 375, height: 667 - top, x: 0, y: top, toJSON: () => ({}) } as DOMRect;
+    });
+    try {
+      const api = await learning();
+      const spy = vi.spyOn(api, 'answer');
+      const { lib } = await photos(2);
+      const { queue, items } = await session(api, lib, 3);
+      const style = () => (document.querySelector('.study-session') as HTMLElement).style;
+      // From the choices' top (667 − 520 + 6), not the card's (that would be 233px); the word's part 80px.
+      await waitFor(() => expect(style().getPropertyValue('--study-card-space')).toBe('153px'));
+      expect(style().getPropertyValue('--study-word-space')).toBe('80px');
+      expect(document.querySelector('.study-shade')?.getAttribute('aria-hidden')).toBe('true');
+      // A right answer drops the 「わからない」 row: not measured again, her photo stays.
+      const { correct, choices } = await choicesOf(items, queue[0]!);
+      glassTop = 497;
+      answersTop = 560;
+      await act(async () => {
+        fireEvent.click(choices[correct]!);
+      });
+      await act(async () => {
+        await spy.mock.results[0]!.value;
+      });
+      expect(document.querySelector('.learn-question.answered')).not.toBeNull();
+      act(() => observers.forEach((f) => f()));
+      expect(style().getPropertyValue('--study-card-space')).toBe('153px');
+      // The clear: the same frame, its panel on the photo's foot over the shade.
+      await waitFor(() => expect(screen.getByRole('button', { name: 'やめる' })).toBeTruthy());
+      fireEvent.click(screen.getByRole('button', { name: 'やめる' }));
+      await screen.findByText('クリア');
+      expect(style().getPropertyValue('--study-card-space')).toBe('153px');
+      expect(style().getPropertyValue('--study-word-space')).toBe('80px');
+      expect(document.querySelector('.study-shade')).not.toBeNull();
+    } finally {
+      rect.mockRestore();
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it('every form’s answers are marked as the answers’ part (choices, sounds, le/la, writing, dictation)', async () => {
+    const api = await learning();
+    const today = await api.today(false);
+    const items = await api.items();
+    const base = [...today.due, ...today.fresh][0]!;
+    const forms = ['RECOG', 'RECALL', 'LISTEN', 'DICTATION', 'SOUND', 'GENDER', 'CONTEXT'] as const;
+    for (const mode of forms) {
+      const item = items.find((x) => (mode === 'GENDER' ? x.gender : mode === 'CONTEXT' ? x.exampleFr : true))!;
+      const card: QueueCard = { ...base, itemId: item.id, mode };
+      const { unmount } = render(
+        <QuestionView card={card} item={item} pool={items} progress={{ at: 0, of: 1 }} dayPoints={0} voice={voice} time={undefined} autoNext={false} bare compact onPaused={() => undefined} onAnswer={async () => { throw new Error('not answered'); }} onNext={() => undefined} onQuit={() => undefined} />,
+      );
+      expect(document.querySelectorAll('.learn-answers').length, mode).toBe(1);
+      expect(document.querySelector('.learn-answers')!.matches('.learn-choices, .learn-typed'), mode).toBe(true);
+      unmount();
+    }
   });
 });
 

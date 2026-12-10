@@ -601,8 +601,18 @@ async function main() {
             if (left < stage.left - 0.5 || top < stage.top - 0.5 || left + w > stage.right + 0.5 || top + h > stage.bottom + 0.5) out.push('cut (outside its frame)');
             if (py < 0.999) out.push(`not at the frame's foot (${cs.objectPosition})`);
             const glass = document.querySelector('.study-glass');
-            const wordTop = glass ? glass.getBoundingClientRect().top : window.innerHeight;
-            if (window.innerWidth <= 700 && glass && top + h > wordTop + 0.5) out.push(`over the word (${Math.round(top + h)} > ${Math.round(wordTop)})`);
+            // T24-05: down to just above the answers' part (the white choices, the written answer); the
+            // word above them lies on the photo's foot, over the shade.
+            const answersEl = glass?.querySelector('.learn-answers') ?? null;
+            const answersTop = answersEl ? answersEl.getBoundingClientRect().top : window.innerHeight;
+            if (window.innerWidth <= 700 && answersEl && top + h > answersTop + 0.5) out.push(`over the answers (${Math.round(top + h)} > ${Math.round(answersTop)})`);
+            if (window.innerWidth <= 700 && glass) {
+              const shade = document.querySelector('.study-session .study-shade');
+              const sh = shade?.getBoundingClientRect();
+              const wordH = answersEl ? answersTop - glass.getBoundingClientRect().top : 0;
+              if (!sh || getComputedStyle(shade!).display === 'none') out.push('no shade under the word');
+              else if (Math.abs(sh.bottom - stage.bottom) > 1.5 || sh.height < wordH - 0.5) out.push(`the shade not under the word (${Math.round(sh.top)}–${Math.round(sh.bottom)}, the word ${Math.round(wordH)}px)`);
+            }
             // The last photo's tap over it keeps no colour (with a mouse on it too).
             const fin = document.querySelector('.study-final');
             if (fin && (getComputedStyle(fin).backgroundColor !== 'rgba(0, 0, 0, 0)' || getComputedStyle(fin).backgroundImage !== 'none')) out.push('covered by the tap to finish');
@@ -623,14 +633,16 @@ async function main() {
                 photo: `${Math.round(w)}x${Math.round(h)}`,
                 top: Math.round(top - stage.top),
                 side: Math.round(left - stage.left),
-                // To the word (portrait, while it is there); none on the wide screen (the card is at the side).
-                under: window.innerWidth <= 700 && glass ? Math.round(wordTop - (top + h)) : null,
+                // To the answers (portrait, while they are there; T24-05); none on the wide screen (the card is at the side).
+                under: window.innerWidth <= 700 && answersEl ? Math.round(answersTop - (top + h)) : null,
               },
             };
           });
           if (r.out.length) failures.push(`${v.name} ${at}: her photo ${r.out.join(', ')}`);
           if (r.info) {
-            const shape = STUDY_SHAPES.find(([w, h]) => r.info!.shape === `${w}x${h}`)?.[2] ?? r.info.shape;
+            // The shape by its ratio (the training's photos are a few px wider than the study's, T24-03).
+            const [nw, nh] = r.info.shape.split('x').map(Number) as [number, number];
+            const shape = STUDY_SHAPES.find(([w, h]) => Math.abs(w / h - nw / nh) < 0.02)?.[2] ?? r.info.shape;
             studyPhotos.push({ view: v.name, at, shape, frame: r.info.frame, photo: r.info.photo, top: r.info.top, side: r.info.side, under: r.info.under });
           }
           return r.info;
@@ -656,7 +668,11 @@ async function main() {
           if (window.innerWidth <= 700) {
             const stage = document.querySelector('.study-stage')!.getBoundingClientRect();
             const glass = document.querySelector('.study-glass')!.getBoundingClientRect();
-            if (stage.bottom > glass.top + 0.5) out.push(`the photo under the card (${Math.round(stage.bottom)} > ${Math.round(glass.top)})`);
+            // T24-05: the frame's foot just above the answers' part (the word lies on the photo).
+            const answers = document.querySelector('.study-glass .learn-answers')?.getBoundingClientRect();
+            if (!answers) out.push('no answers part (.learn-answers)');
+            else if (stage.bottom > answers.top + 0.5) out.push(`the photo under the answers (${Math.round(stage.bottom)} > ${Math.round(answers.top)})`);
+            else if (answers.top - stage.bottom > 12) out.push(`the photo short of the answers (${Math.round(answers.top - stage.bottom)}px)`);
             if (glass.right < window.innerWidth - 16) out.push(`the card short of the right side (${Math.round(glass.right)} of ${window.innerWidth})`);
           }
           return out;
@@ -741,8 +757,10 @@ async function main() {
           await page.locator('.study-entrance').waitFor({ timeout: 30_000 });
         };
         await backToStudy();
-        // T23-08: each of the four shapes in a session of its own (a session starts on a photo not seen yet).
-        for (let i = 0; i < 5 && new Set(studyPhotos.filter((x) => x.view === v.name).map((x) => x.shape)).size < STUDY_SHAPES.length; i++) {
+        // T23-08: each of the four shapes in a session of its own (a session starts on a photo not seen yet);
+        // T24-05: each one under a question (the frame down to the answers), not only at the toast or the end.
+        const asked = () => new Set(studyPhotos.filter((x) => x.view === v.name && /session|shape/.test(x.at)).map((x) => x.shape)).size;
+        for (let i = 0; i < 8 && asked() < STUDY_SHAPES.length; i++) {
           await page.locator('.study-card-pick').first().click();
           await page.locator('.study-session .learn-question').waitFor({ timeout: 60_000 });
           await page.waitForTimeout(500);
@@ -750,8 +768,7 @@ async function main() {
           await page.locator('.study-quit').click();
           await backToStudy();
         }
-        const shapes = new Set(studyPhotos.filter((x) => x.view === v.name).map((x) => x.shape));
-        if (shapes.size < STUDY_SHAPES.length) failures.push(`${v.name} study: her photo seen in ${shapes.size} of ${STUDY_SHAPES.length} shapes`);
+        if (asked() < STUDY_SHAPES.length) failures.push(`${v.name} study: her photo seen under a question in ${asked()} of ${STUDY_SHAPES.length} shapes`);
         await page.evaluate(() => (globalThis as unknown as Record<string, Record<string, (n: number) => Promise<unknown>>>)['__etoileDev']?.['studyShort']?.(0));
         // The training (T24-03, docs/06 §4.15): the study's stage, calmer. Her training photo whole above the
         // word, the thin bar under 「やめる」; the clear image in the same frame, 「今日はここまで」 the one main step.
@@ -795,8 +812,11 @@ async function main() {
               for (const sel of ['.study-gauge', '.study-flash', '.study-toast']) if (document.querySelector(`.study-session.training ${sel}`)) out.push(`${sel} shows`);
               if (window.innerWidth <= 700) {
                 const stage = document.querySelector('.study-session.training .study-stage')!.getBoundingClientRect();
-                const glass = document.querySelector('.study-session.training .study-glass')!.getBoundingClientRect();
-                if (stage.bottom > glass.top + 0.5) out.push(`the photo under the card (${Math.round(stage.bottom)} > ${Math.round(glass.top)})`);
+                // T24-05: the frame's foot just above the answers' part, as in the study.
+                const answers = document.querySelector('.study-session.training .study-glass .learn-answers')?.getBoundingClientRect();
+                if (!answers) out.push('no answers part (.learn-answers)');
+                else if (stage.bottom > answers.top + 0.5) out.push(`the photo under the answers (${Math.round(stage.bottom)} > ${Math.round(answers.top)})`);
+                else if (answers.top - stage.bottom > 12) out.push(`the photo short of the answers (${Math.round(answers.top - stage.bottom)}px)`);
               }
               return out;
             });
@@ -1240,8 +1260,15 @@ async function main() {
     console.log(`${verdict.failures.length ? '✗' : '✓'} the screen rules: ${verdict.failures.length} on the reworked screens, ${left} on the others (reports/screen-rules.md)`);
     failures.push(...verdict.failures);
   }
+  // T24-05: on the 16 Pro Max a 9:16 photo of a question is as wide as the screen (±2px), the rest a band on top.
+  for (const x of studyPhotos.filter((p) => p.view === 'iphone-16-pro-max' && p.shape === '9:16' && /session|shape/.test(p.at))) {
+    const fw = Number(x.frame.split('x')[0]);
+    const pw = Number(x.photo.split('x')[0]);
+    if (Math.abs(fw - pw) > 2 || x.side > 2) failures.push(`${x.view} ${x.at}: the 9:16 photo not the screen's width (${x.photo} in ${x.frame})`);
+    if (x.top <= 0) failures.push(`${x.view} ${x.at}: no band on top of the 9:16 photo (${x.photo} in ${x.frame})`);
+  }
   if (studyPhotos.length) {
-    console.log(`✓ the study photos (T23-08): ${studyPhotos.length} measured — screen · at · shape: frame, photo, band on top, band at each side, gap to the word`);
+    console.log(`✓ the study photos (T23-08, T24-05): ${studyPhotos.length} measured — screen · at · shape: frame, photo, band on top, band at each side, gap to the answers`);
     const seen = new Set<string>();
     for (const x of studyPhotos) {
       const key = `${x.view}|${x.shape}|${x.at === 'study-shape' || x.at === 'study-session' ? 'q' : x.at}`;
