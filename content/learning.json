@@ -107,7 +107,7 @@
   "collab": {
     "pointsPerTicket": 300
   },
-  "topics": { "perTopic": 8, "cap": 12, "words": 3 },
+  "topics": { "perTopic": 6, "cap": 12, "words": 3 },
   "tailwind": { "perWeek": 150, "cap": 300, "maxPct": 60, "strength": { "STANDARD": 1, "MODEST": 0.5, "DISPLAY_ONLY": 0 } },
   "pace": { "years": { "choices": [3, 4, 6], "default": 4 }, "bankDays": 14, "perDayMax": 100 },
   "forms": { "default": ["RECOG"], "version": 1 },

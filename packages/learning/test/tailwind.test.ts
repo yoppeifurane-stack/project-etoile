@@ -40,7 +40,7 @@ describe('the tailwind numbers of T23-04 (content/learning.json)', () => {
     for (let i = 0; i < 400; i++) s = tailwindCredit(s, true, real);
     assert.equal(s, 300);
   });
-  it('topics: still 8 answers each, up to 12 (T23-04)', () => {
-    assert.deepEqual({ perTopic: learningJson.topics.perTopic, cap: learningJson.topics.cap }, { perTopic: 8, cap: 12 });
+  it('topics: 6 answers each (T23-09, from 8), up to 12 (T23-04)', () => {
+    assert.deepEqual({ perTopic: learningJson.topics.perTopic, cap: learningJson.topics.cap }, { perTopic: 6, cap: 12 });
   });
 });

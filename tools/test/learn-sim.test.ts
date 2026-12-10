@@ -3,7 +3,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { builtinItems, runLearner, STUDY_WEEKDAYS } from '../learn-sim.ts';
-import { createLearner, type LearnerConfig } from '../lib/learner.ts';
+import { createLearner, FOUR_FORMS, type LearnerConfig } from '../lib/learner.ts';
 
 const cfg = JSON.parse(readFileSync(new URL('../../content/learning.json', import.meta.url), 'utf8')) as LearnerConfig;
 const items = builtinItems().slice(0, 600);
@@ -25,7 +25,8 @@ describe('learn-sim (T23-04)', () => {
     assert.deepEqual(STUDY_WEEKDAYS[2], [2, 5]);
   });
   it('a session takes every card of the day (or the course) and earns every point: no daily cap', () => {
-    const l = createLearner(items, cfg, { years: 4, right: 1, seed: 1, start: '2027-03-01' });
+    // The four forms of Phase 23, to see the met words' other forms come (recognition only by default since T23-09).
+    const l = createLearner(items, cfg, { years: 4, right: 1, seed: 1, start: '2027-03-01', forms: FOUR_FORMS });
     const first = l.study('2027-03-02');
     // 14 days' worth of new words (600 / 1460 a day), each its recognition card, right: 3 points each.
     assert.equal(first.newWords, 5);

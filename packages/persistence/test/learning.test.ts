@@ -53,6 +53,8 @@ const raw = JSON.parse(readFileSync(new URL('vocab/core_a1.json', root), 'utf8')
 const deck: DeckInput = { id: raw.id, name: raw.name, source: 'BUILTIN', cefr: raw.cefr, dataSource: raw.source, license: raw.license, items: raw.items };
 const NOW = '2027-01-05T09:00:00.000Z';
 const later = (min: number) => new Date(Date.parse(NOW) + min * 60_000).toISOString();
+/** The four forms of Phase 23 (recognition only by default since T23-09): to see the other forms open. */
+const FOUR_FORMS: Mode[] = ['RECOG', 'RECALL', 'LISTEN', 'CONTEXT'];
 
 async function learningDb() {
   const db = nodeSqliteExecutor();
@@ -110,6 +112,7 @@ describe('learning.db', () => {
   it('a word met takes one of the words waiting; the days bring more, up to 14 days\' worth (T23-02)', async () => {
     const db = await learningDb();
     await installDeck(db, deck, NOW);
+    await saveLearningSettings(db, { ...(await learningSettings(db, cfg)), modes: FOUR_FORMS });
     const first = (await todaysCards(db, NOW, '2027-01-05', cfg)).fresh[0]!;
     await recordReview(db, { cardId: first.cardId, verdict: 'CORRECT', responseMs: 2000, now: NOW, localDate: '2027-01-05' }, cfg);
     const p = await wordPace(db, '2027-01-05', cfg);
@@ -126,6 +129,7 @@ describe('learning.db', () => {
   it('a review moves the card, earns points into the wallet and counts against the new cards', async () => {
     const db = await learningDb();
     await installDeck(db, deck, NOW);
+    await saveLearningSettings(db, { ...(await learningSettings(db, cfg)), modes: FOUR_FORMS });
     const first = (await todaysCards(db, NOW, '2027-01-05', cfg)).fresh[0]!;
     const r = await recordReview(db, { cardId: first.cardId, verdict: 'CORRECT', responseMs: 2000, now: NOW, localDate: '2027-01-05' }, cfg);
     assert.equal(r.rating, 'GOOD');
@@ -224,7 +228,7 @@ describe('learning.db', () => {
     // A learner of the four forms who has studied.
     const db = await learningDb();
     await installDeck(db, deck, NOW);
-    await saveLearningSettings(db, { bonusStrength: 'MODEST', paceYears: 6, modes: ['RECOG', 'RECALL', 'LISTEN', 'CONTEXT'] });
+    await saveLearningSettings(db, { bonusStrength: 'MODEST', paceYears: 6, modes: FOUR_FORMS });
     const [c] = (await todaysCards(db, NOW, '2027-01-05', cfg)).fresh;
     await recordReview(db, { cardId: c!.cardId, verdict: 'CORRECT', responseMs: 2000, now: NOW, localDate: '2027-01-05' }, cfg);
     const [before] = await db.query('SELECT COUNT(*) AS n FROM vocab_cards');
