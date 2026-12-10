@@ -127,7 +127,7 @@ describe('learning partner (T6-14, T12-07)', () => {
     // Named again, then she leaves the club: no partner, and the setting is gone.
     await runJob({ kind: 'setLearningPartner', character: null, player: id }, db);
     const [other] = await db.query('SELECT team_id FROM teams WHERE is_user = 0 LIMIT 1');
-    await db.execBatch([{ sql: 'UPDATE players SET team_id = ? WHERE player_id = ?', params: [other!['team_id'], Number(id.slice(1))] }]);
+    await db.execBatch([{ sql: 'UPDATE players SET team_id = ? WHERE player_id = ?', params: [other!['team_id'] ?? null, Number(id.slice(1))] }]);
     p = ((await runJob({ kind: 'partner', character: null }, db)) as { data: PartnerData }).data;
     expect(p.player).toBeUndefined();
     expect(p.partner).toBeUndefined();
