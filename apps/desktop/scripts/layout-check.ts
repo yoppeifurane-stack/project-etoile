@@ -388,6 +388,12 @@ async function main() {
         else await page.getByRole('button', { name: section }).first().click();
         await page.getByRole('region', { name: region }).first().waitFor({ timeout: 60_000 });
       };
+      /** Today's study (T24-04): the learning screen opens on the training; its link at the bottom. */
+      const normalStudy = async () => {
+        await page.locator('.training-start, .learn-other').first().waitFor({ timeout: 60_000 });
+        if ((await page.locator('.learn-normal-link').count()) > 0) await page.locator('.learn-normal-link').click();
+        await page.locator('.learn-other').waitFor({ timeout: 60_000 });
+      };
       await open('チーム', /^ROSTER/, /^ロースター/);
       await check('roster', false);
       if (!doc) {
@@ -437,12 +443,48 @@ async function main() {
         await page.waitForTimeout(300);
       }
       await open('学習', /^VOCABULARY/, /学習|語彙/);
-      await page.locator('.learn-other').waitFor({ timeout: 60_000 });
+      // T24-04: the screen opens on the training (with an open save); today's study is the link at the bottom.
+      await page.locator('.training-start, .learn-other').first().waitFor({ timeout: 60_000 });
       // The assistant GM's note on the first visit, then a partner chosen (the first French speaker) so she stands beside the card.
       if ((await page.getByRole('button', { name: 'わかった' }).count()) > 0) await page.getByRole('button', { name: 'わかった' }).first().click();
-      // The partner from the picker's sheet (T24-02): the first of the mains' face cards.
+      // The partner from the picker's sheet (T24-02): the first of the mains' face cards. On the training's
+      // entrance (T24-04) the sheet opens from 「学習パートナーを選ぶ」 (none yet) or 「相手を変える」.
+      const trainingPick = page.locator('.training-who.none button, .training-change');
+      const pickedInTraining = (await page.locator('.training-start').count()) > 0 && (await trainingPick.count()) > 0;
+      if (pickedInTraining) {
+        await trainingPick.first().click();
+        const first = page.locator('.partner-pick-sheet .partner-card');
+        if (await first.first().waitFor({ timeout: 10_000 }).then(() => true, () => false)) {
+          await page.waitForTimeout(400);
+          await check('training-pick', false, v.name, v.layout);
+          const pickRules = await page.evaluate(() => {
+            const out: string[] = [];
+            const sheet = document.querySelector('.partner-pick-sheet')!.getBoundingClientRect();
+            if (sheet.top < -0.5 || sheet.bottom > window.innerHeight + 0.5) out.push(`the sheet off the screen (${Math.round(sheet.top)}–${Math.round(sheet.bottom)})`);
+            const small = [...document.querySelectorAll('.partner-pick-sheet button')].filter((b) => b.getBoundingClientRect().height > 0 && b.getBoundingClientRect().height < 43.5).length;
+            if (small) out.push(`${small} buttons under 44px`);
+            return out;
+          });
+          if (pickRules.length && v.phone) failures.push(`${v.name} training-pick: ${pickRules.join(', ')}`);
+          await first.first().click();
+        } else {
+          failures.push(`${v.name} training-pick: no face cards`);
+          await page.keyboard.press('Escape');
+        }
+        await page.waitForTimeout(500);
+      }
+      if ((await page.locator('.learn-normal-link').count()) > 0) {
+        const linkLast = await page.evaluate(() => {
+          const start = document.querySelector('.training-start');
+          const kids = start ? [...start.children].filter((e) => !e.matches('.sheet-backdrop, [role=dialog]')) : [];
+          return kids[kids.length - 1]?.classList.contains('learn-normal-link') ?? false;
+        });
+        if (!linkLast) failures.push(`${v.name} training-entrance: 「ふつうの学習（カードだけ）」 not at the bottom`);
+        await page.locator('.learn-normal-link').click();
+        await page.locator('.learn-other').waitFor({ timeout: 60_000 });
+      }
       const partnerPick = page.locator('.partner .partner-pick');
-      if ((await partnerPick.count()) > 0) {
+      if (!pickedInTraining && (await partnerPick.count()) > 0) {
         await partnerPick.first().click();
         const first = page.locator('.partner-pick-sheet .partner-card');
         if (await first.first().waitFor({ timeout: 10_000 }).then(() => true, () => false)) await first.first().click();
@@ -701,15 +743,29 @@ async function main() {
         const shapes = new Set(studyPhotos.filter((x) => x.view === v.name).map((x) => x.shape));
         if (shapes.size < STUDY_SHAPES.length) failures.push(`${v.name} study: her photo seen in ${shapes.size} of ${STUDY_SHAPES.length} shapes`);
         await page.evaluate(() => (globalThis as unknown as Record<string, Record<string, (n: number) => Promise<unknown>>>)['__etoileDev']?.['studyShort']?.(0));
-        await page.locator('.learn-twomodes .learn-mode-big:not(.study):not(.training)').click();
-        await page.locator('.learn-other').waitFor({ timeout: 60_000 });
         // The training (T24-03, docs/06 §4.15): the study's stage, calmer. Her training photo whole above the
         // word, the thin bar under 「やめる」; the clear image in the same frame, 「今日はここまで」 the one main step.
         const trainingBtn = page.locator('.learn-twomodes .learn-mode-big.training');
         if (await trainingBtn.waitFor({ timeout: 30_000 }).then(() => true, () => false)) {
           await trainingBtn.click();
           await page.locator('.training-start').waitFor({ timeout: 60_000 });
-          await check('training-entrance', false, v.name, v.layout);
+          await check('training-entrance', false, v.name, v.layout, true);
+          // T24-04: one main step (the recommended course), the two big buttons, today's study a link at the bottom.
+          const entrance = await page.evaluate(() => {
+            const out: string[] = [];
+            const start = document.querySelector('.training-start')!;
+            const primaries = [...start.querySelectorAll('.primary')].filter((b) => !b.closest('[role=dialog]')).length;
+            if (primaries !== 1) out.push(`${primaries} primary buttons`);
+            const big = [...start.querySelectorAll('.learn-mode-big')].map((b) => b.textContent);
+            if (big[0] !== 'トレーニング' || big.length > 2) out.push(`big buttons ${big.join('/')}`);
+            if (start.querySelector('.learn-mode-big.training')?.getAttribute('aria-pressed') !== 'true') out.push('the training not chosen');
+            if (!start.querySelector('.learn-pace')) out.push('no pace line');
+            const link = start.querySelector('.learn-normal-link')?.getBoundingClientRect();
+            if (!link) out.push('no 「ふつうの学習（カードだけ）」');
+            else if (link.height < 43.5) out.push(`the link under 44px (${Math.round(link.height)})`);
+            return out;
+          });
+          if (entrance.length) failures.push(`${v.name} training-entrance: ${entrance.join(', ')}`);
           const course = page.locator('.training-start .learn-course');
           if (await course.first().waitFor({ timeout: 30_000 }).then(() => true, () => false)) {
             await course.first().click();
@@ -764,7 +820,7 @@ async function main() {
             await page.locator('.study-session.training .study-quit').click();
             await page.locator('.training-start').waitFor({ timeout: 30_000 });
           } else failures.push(`${v.name} training-entrance: no course`);
-          await page.locator('.learn-twomodes .learn-mode-big:not(.study):not(.training)').click();
+          await page.locator('.learn-normal-link').click();
           await page.locator('.learn-other').waitFor({ timeout: 60_000 });
         } else failures.push(`${v.name} training: no 「トレーニング」 button`);
       } else failures.push(`${v.name} study: no 「ふたりきりの勉強会」 button`);
@@ -785,6 +841,7 @@ async function main() {
         await dev('grantCollabTickets');
         await open('試合', /^MATCHES/, '日程と結果');
         await open('学習', /^VOCABULARY/, /学習|語彙/);
+        await normalStudy();
         await page.getByRole('button', { name: '依頼券を使う' }).click({ timeout: 60_000 });
         await page.getByRole('button', { name: 'めくる' }).click({ timeout: 60_000 });
         await page.waitForTimeout(900);
@@ -805,6 +862,7 @@ async function main() {
         await dev('pickCollabToday');
         await open('試合', /^MATCHES/, '日程と結果');
         await open('学習', /^VOCABULARY/, /学習|語彙/);
+        await normalStudy();
         await page.locator('.learn-today-open').click({ timeout: 60_000 });
         await page.locator('.collab-today').waitFor({ timeout: 60_000 });
         await check('collab-today', false, v.name, v.layout, true);
