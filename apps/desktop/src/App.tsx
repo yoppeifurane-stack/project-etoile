@@ -1408,6 +1408,11 @@ export function App({
                         await learning.setPartner(character);
                         setPartner((await jobs.run({ kind: 'setLearningPartner', character })).data);
                       },
+                      // One of the club's French speakers, for this save alone: the others have none (T24-02).
+                      choosePlayer: async (player) => {
+                        await learning.setPartner(null);
+                        setPartner((await jobs.run({ kind: 'setLearningPartner', character: null, player })).data);
+                      },
                       session: async () => {
                         const r = (await jobs.run({ kind: 'partnerSession' })).data;
                         setPartner(r.data);

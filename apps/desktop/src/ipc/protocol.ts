@@ -66,7 +66,7 @@ export type WorkerJob =
   | { readonly kind: 'wardrobe'; readonly player: string }
   | { readonly kind: 'setDress'; readonly player: string; readonly outfit: string | null }
   | { readonly kind: 'buyCostume'; readonly ref: string; readonly player: string; readonly outfit: string; readonly amount: number }
-  | { readonly kind: 'setLearningPartner'; readonly character: string | null }
+  | { readonly kind: 'setLearningPartner'; readonly character: string | null; readonly player?: string }
   /** The three cards of a collab ticket (T12-08): the recent requests come from learning.db. */
   /** A collab request's prompt (T12-09), from its stored keys. */
   | ({ readonly kind: 'collabSheet' } & CollabRequestKeys)
@@ -1885,8 +1885,24 @@ export interface PartnerData {
   readonly key?: string;
   /** A partner named in this save before T12-07 (a content id), to move into learning.db. */
   readonly legacy?: string;
-  /** The main characters (ADR-017: 16), whether she plays in this save, and on the club. */
-  readonly choices: readonly { readonly key: string; readonly name: string; readonly position: string; readonly level: number; readonly onClub: boolean; readonly here: boolean }[];
+  /**
+   * The main characters (ADR-017: 16), whether she plays in this save, and on the club; her face
+   * for the card (her player here, else her portrait) and whether she speaks French (T24-02).
+   */
+  readonly choices: readonly {
+    readonly key: string;
+    readonly name: string;
+    readonly position: string;
+    readonly level: number;
+    readonly onClub: boolean;
+    readonly here: boolean;
+    readonly french: boolean;
+    readonly who: EventView['cast'][string];
+  }[];
+  /** The club's French speakers who are not mains (T24-02): this save's own partner, if named. */
+  readonly speakers: readonly { readonly playerId: string; readonly name: string; readonly position: string; readonly level: number }[];
+  /** This save's own partner (one of `speakers`, T24-02); `key` is then absent. */
+  readonly player?: string;
   /** A session gives affinity in this save (she plays in it). */
   readonly bonusHere: boolean;
   /** Today's affinity given already. */

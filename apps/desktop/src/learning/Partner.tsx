@@ -1,16 +1,19 @@
 /**
  * The learning partner on the learning screen (docs/02 §10.8, T6-14): her picture and a word, the
- * choice of the partner among the main characters (T12-07: any of the 16, on the club or not), and
- * after a session her reading of an example and the affinity of the day.
+ * choice of the partner among the main characters (T12-07: any of the 16, on the club or not; T24-02:
+ * their face cards, and the club's French speakers for this save), and after a session her reading
+ * of an example and the affinity of the day.
  * @see docs/02_gdd.md §10.8, §10.10
  */
+import { useState } from 'react';
 import type { VocabItem } from '@etoile/learning';
 import type { ClubRef, EventOutcome, PartnerData } from '../ipc/protocol.ts';
 import { t } from '../i18n/index.ts';
 import { StagePicture } from '../stage/Stage.tsx';
 import { partnerLine, pickBy } from './partnerLines.ts';
-import { Picker } from '../ui/controls.tsx';
+import { Button } from '../ui/controls.tsx';
 import { Icon } from '../ui/icons/index.ts';
+import { PartnerPick } from './PartnerPick.tsx';
 
 /** What the learning screen asks of the save about the partner. */
 export interface PartnerApi {
@@ -18,6 +21,8 @@ export interface PartnerApi {
   readonly club: Pick<ClubRef, 'colors'>;
   /** Names the partner (a main character's content id; null: none). */
   choose(character: string | null): Promise<void>;
+  /** Names one of the club's French speakers, for this save alone (T24-02). */
+  choosePlayer?(player: string): Promise<void>;
   /** A session ended: today's affinity (once a day). */
   session(): Promise<EventOutcome | undefined>;
 }
@@ -40,6 +45,7 @@ export function PartnerBox({
 }) {
   const { data } = api;
   const p = data.partner;
+  const [picking, setPicking] = useState(false);
   const key = `${p?.playerId ?? ''}:${moment}:${word?.id ?? ''}`;
   const said = pickBy(data.lines[moment], key);
   const example = moment === 'DONE' && word ? partnerLine(pickBy(data.lines.EXAMPLE, key) ?? '', word) : undefined;
@@ -77,19 +83,28 @@ export function PartnerBox({
         <p className="muted">{t('partner.none')}</p>
       )}
       {data.choices.length > 0 && (
-        // T12-16: the partner from a sheet of choices instead of a pull-down.
-        <Picker
-          label={t('partner.choose')}
-          className="partner-pick"
-          value={data.key ?? ''}
-          options={[
-            { id: '', label: t('partner.nobody') },
-            ...data.choices.map((c) => ({
-              id: c.key,
-              label: c.onClub ? t('partner.option', { name: c.name, pos: c.position, n: c.level }) : t('partner.optionAway', { name: c.name, pos: c.position }),
-            })),
-          ]}
-          onChange={(k) => void api.choose(k || null)}
+        // T24-02: the mains' face cards and the club's French speakers, in a sheet.
+        <Button variant="secondary" className="partner-pick" onClick={() => setPicking(true)}>
+          {t(p ? 'partner.change' : 'partner.pick')}
+        </Button>
+      )}
+      {picking && (
+        <PartnerPick
+          data={data}
+          club={api.club}
+          onMain={(k) => {
+            setPicking(false);
+            void api.choose(k);
+          }}
+          onPlayer={(id) => {
+            setPicking(false);
+            void api.choosePlayer?.(id);
+          }}
+          onNone={() => {
+            setPicking(false);
+            void api.choose(null);
+          }}
+          onClose={() => setPicking(false)}
         />
       )}
     </section>

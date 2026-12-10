@@ -904,7 +904,7 @@ export async function runJob(job: WorkerJob, db: SqlExecutor): Promise<JobResult
     case 'studyData':
       return { kind: 'studyData', data: await studyData(db, job.character) };
     case 'setLearningPartner':
-      return { kind: 'setLearningPartner', data: await setLearningPartner(db, job.character) };
+      return { kind: 'setLearningPartner', data: await setLearningPartner(db, job.character, job.player) };
     case 'collabSheet':
       return { kind: 'collabSheet', data: collabSheet(job) };
     case 'collabLabels':

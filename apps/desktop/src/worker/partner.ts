@@ -3,6 +3,10 @@
  * in learning.db for every save (this save keeps a copy, `learningPartnerKey`). She appears on the
  * learning screen; when she plays in this save, a session with her gives affinity once a game day
  * (with the character layer shown) and her own events bring back a word the user learned.
+ * T24-02 (ADR-027): a French speaker of the user's club (a unique character whose language is
+ * French, or a player of a French-speaking region; not a main — those are the cards) can be named
+ * too, for this save alone (`learningPartnerPlayer`; learning.db then keeps 「なし」 for the others).
+ * She leaves the role when she leaves the club.
  * @see docs/02_gdd.md §10.8, §10.10
  */
 import type { SqlExecutor } from '@etoile/persistence';
@@ -49,6 +53,37 @@ function seedOf(id: string): number {
   return h;
 }
 
+/** The regions whose language is French (`generation.json`: FR, BE, QC). */
+const frenchRegions = () => content().generation.profile.regions.filter((r) => r.lang === 'fr').map((r) => r.id);
+
+/**
+ * The user's French speakers who are not mains (T24-02, as T6-14): unique characters whose
+ * language is French, then players of a French-speaking region, active on the user's club.
+ * @see docs/02 §10.8
+ */
+async function speakers(db: SqlExecutor): Promise<{ playerId: string; name: string; position: string; level: number }[]> {
+  const defs = new Map(content().characters.map((c) => [c.id, c]));
+  const regions = frenchRegions();
+  const rows = await db.query(
+    `SELECT p.player_id, p.first_name, p.last_name, p.position, p.region, c.content_key, COALESCE(r.level, 1) AS level
+       FROM players p JOIN teams t ON t.team_id = p.team_id AND t.is_user = 1
+       LEFT JOIN characters c ON c.player_id = p.player_id LEFT JOIN relationships r ON r.player_id = p.player_id
+      WHERE p.status = 'ACTIVE' ORDER BY (c.content_key IS NULL), p.player_id`,
+  );
+  return rows.flatMap((r) => {
+    const def = r['content_key'] === null ? undefined : defs.get(String(r['content_key']));
+    if (def ? def.role === 'MAIN' || def.nativeLang !== 'fr' : !regions.includes(String(r['region']))) return [];
+    return [{ playerId: `P${String(r['player_id'])}`, name: def?.nicknameJa ?? `${String(r['first_name'])} ${String(r['last_name'])}`, position: String(r['position']), level: Number(r['level']) }];
+  });
+}
+
+/** This save's own partner (a French speaker of the club, T24-02), while she still is one. */
+async function localPartner(db: SqlExecutor): Promise<string | undefined> {
+  const id = await setting(db, 'learningPartnerPlayer');
+  if (!id) return undefined;
+  return (await speakers(db)).some((x) => x.playerId === id) ? id : undefined;
+}
+
 /** The main characters (ADR-017: 16), each with her player in this save, if any. */
 async function mains(db: SqlExecutor): Promise<{ key: string; name: string; position: string; playerId?: string; active: boolean; onClub: boolean; level: number }[]> {
   const rows = await db.query(
@@ -78,6 +113,8 @@ async function mains(db: SqlExecutor): Promise<{ key: string; name: string; posi
  * sessions give affinity and whose own events bring back a word (docs/02 §10.10).
  */
 export async function learningPartner(db: SqlExecutor): Promise<string | undefined> {
+  const local = await localPartner(db);
+  if (local) return local;
   const key = await setting(db, 'learningPartnerKey');
   if (!key) return undefined;
   return (await mains(db)).find((m) => m.key === key && m.active)?.playerId;
@@ -98,17 +135,21 @@ async function legacyKey(db: SqlExecutor): Promise<string | undefined> {
  * her player's in this save, else the portrait of her looks — whether a session gives affinity
  * (she plays in this save, the character layer shown, once a game day), and her lines.
  * `key` is learning.db's choice; undefined: not known yet (a partner named in this save before
- * T12-07 is offered back as `legacy`).
+ * T12-07 is offered back as `legacy`). This save's own French speaker (T24-02) comes before it
+ * while learning.db keeps 「なし」; a main chosen since (in any save) takes her place.
  * @see docs/02 §10.8, §10.10
  */
 export async function partnerData(db: SqlExecutor, key?: string | null): Promise<PartnerData> {
   const legacy = key === undefined || key === null ? await legacyKey(db) : undefined;
   if (key !== undefined) await syncPartner(db, key);
   const all = await mains(db);
-  const chosen = (await setting(db, 'learningPartnerKey')) ?? null;
+  const local = await localPartner(db);
+  // She left the club: no longer the partner (T6-14).
+  if (!local && (await setting(db, 'learningPartnerPlayer'))) await db.execBatch([{ sql: "DELETE FROM game_settings WHERE key = 'learningPartnerPlayer'" }]);
+  const chosen = local ? null : ((await setting(db, 'learningPartnerKey')) ?? null);
   const me = chosen ? all.find((m) => m.key === chosen) : undefined;
   const def = chosen ? content().characters.find((c) => c.id === chosen) : undefined;
-  const id = me?.active ? me.playerId : undefined;
+  const id = local ?? (me?.active ? me.playerId : undefined);
   const [cal] = await db.query('SELECT date FROM calendar_state WHERE id = 1');
   const today = String(cal?.['date'] ?? '');
   const cast = id ? (await castView(db, { A: id }))['A'] : undefined;
@@ -119,9 +160,17 @@ export async function partnerData(db: SqlExecutor, key?: string | null): Promise
   const sets = content().partnerLines.sets;
   const talk = sets[chosen ?? ''] ?? sets['default']!;
   const shown = cast ?? absent;
+  const defs = new Map(content().characters.map((c) => [c.id, c]));
+  const faces = await castView(db, Object.fromEntries(all.flatMap((m) => (m.playerId ? [[m.key, m.playerId]] : []))));
   return {
-    choices: all.map((m) => ({ key: m.key, name: m.name, position: m.position, level: m.level, onClub: m.onClub, here: m.active })),
+    choices: all.map((m) => {
+      const c = defs.get(m.key)!;
+      const who = faces[m.key] ?? { playerId: '', name: c.nicknameJa, portrait: { seed: seedOf(c.id), appearance: c.appearance as Appearance }, ...(c.jersey !== undefined ? { jersey: c.jersey } : {}) };
+      return { key: m.key, name: m.name, position: m.position, level: m.level, onClub: m.onClub, here: m.active, french: c.nativeLang === 'fr', who };
+    }),
+    speakers: await speakers(db),
     ...(chosen ? { key: chosen } : {}),
+    ...(local ? { player: local } : {}),
     ...(legacy ? { legacy } : {}),
     ...(shown ? { partner: shown } : {}),
     bonusHere: id !== undefined,
@@ -133,7 +182,10 @@ export async function partnerData(db: SqlExecutor, key?: string | null): Promise
   };
 }
 
-/** Keeps this save's copy of learning.db's choice (a content id; null: none). */
+/**
+ * Keeps this save's copy of learning.db's choice (a content id; null: none). A main named takes the
+ * place of this save's own French speaker (T24-02); 「なし」 keeps her.
+ */
 async function syncPartner(db: SqlExecutor, key: string | null): Promise<void> {
   if (key !== null && !content().characters.some((c) => c.id === key && c.role === 'MAIN')) throw new Error(`${key} cannot be the learning partner`);
   if ((await setting(db, 'learningPartnerKey')) === (key ?? undefined)) return;
@@ -142,14 +194,26 @@ async function syncPartner(db: SqlExecutor, key: string | null): Promise<void> {
       ? [{ sql: "DELETE FROM game_settings WHERE key IN ('learningPartnerKey', 'learningPartner')" }]
       : [
           { sql: "INSERT OR REPLACE INTO game_settings (key, value) VALUES ('learningPartnerKey', ?)", params: [key] },
-          { sql: "DELETE FROM game_settings WHERE key = 'learningPartner'" },
+          { sql: "DELETE FROM game_settings WHERE key IN ('learningPartner', 'learningPartnerPlayer')" },
         ];
   await db.execBatch(st);
 }
 
-/** Names the partner (a main character's content id; null: none), as learning.db now has it. */
-export async function setLearningPartner(db: SqlExecutor, key: string | null): Promise<PartnerData> {
-  return partnerData(db, key);
+/**
+ * Names the partner (a main character's content id; null: none), as learning.db now has it; or,
+ * with `player`, one of the club's French speakers for this save alone (T24-02; learning.db is
+ * given 「なし」 by the app).
+ * @see docs/02 §10.8
+ */
+export async function setLearningPartner(db: SqlExecutor, key: string | null, player?: string): Promise<PartnerData> {
+  if (player === undefined) {
+    // A main or 「なし」 chosen: this save's own French speaker is no longer the partner.
+    await db.execBatch([{ sql: "DELETE FROM game_settings WHERE key = 'learningPartnerPlayer'" }]);
+    return partnerData(db, key);
+  }
+  if (!(await speakers(db)).some((x) => x.playerId === player)) throw new Error(`${player} cannot be the learning partner`);
+  await db.execBatch([{ sql: "INSERT OR REPLACE INTO game_settings (key, value) VALUES ('learningPartnerPlayer', ?)", params: [player] }]);
+  return partnerData(db, null);
 }
 
 /**

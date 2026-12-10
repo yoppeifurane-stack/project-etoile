@@ -244,6 +244,42 @@
 .partner .partner-pick {
   margin-top: 8px;
 }
+/* T24-02: the partner's sheet — the mains' face cards (the study's cards), then the French speakers. */
+.partner-pick-sheet .partner-card.chosen {
+  border-color: var(--ds-gold, #c9a227);
+  box-shadow: 0 0 0 2px var(--ds-gold, #c9a227) inset;
+}
+.partner-pick-sheet .partner-speakers-heading {
+  margin: 16px 0 2px;
+  font-size: 1rem;
+}
+.partner-pick-sheet .partner-speakers-note {
+  margin: 0 0 8px;
+  font-size: 0.85rem;
+}
+.partner-pick-sheet .partner-speakers {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.partner-pick-sheet .partner-speaker {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 44px;
+  text-align: left;
+}
+.partner-pick-sheet .partner-speaker.chosen {
+  border-color: var(--ds-gold, #c9a227);
+}
+.partner-pick-sheet .partner-none {
+  margin-top: 12px;
+  min-height: 44px;
+}
 .partner .partner-speak,
 .learn-end-example .learn-speak {
   display: inline-flex;
