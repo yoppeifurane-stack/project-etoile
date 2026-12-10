@@ -52,6 +52,8 @@ describe('learning screen (T5-07)', () => {
 
   it('typing: the accent buttons insert at the cursor; accents only is a partial answer', async () => {
     const api = await setup();
+    // Recognition only by default since T23-09: switch the typed form on.
+    await api.saveSettings({ ...(await api.settings()), modes: ['RECOG', 'RECALL'] });
     // Open the recall card of « être » by answering its recognition card.
     const today = await api.today(false);
     await api.answer(today.fresh[0]!.cardId, 'CORRECT', 2000);
@@ -97,18 +99,18 @@ describe('learning screen (T5-07)', () => {
 });
 
 describe('the question forms (T9-09)', () => {
-  it('seven forms, four on by default; a form switched off is saved; the last one cannot go; the statistics show the forms asked', async () => {
+  it('seven forms, recognition only by default (T23-09); a form switched on or off is saved; the statistics show the forms asked', async () => {
     const api = await setup();
     render(<Vocabulary api={api} voice={silent} />);
     fireEvent.click(screen.getByRole('tab', { name: '設定' }));
     const box = (name: string) => screen.getByRole('switch', { name });
     await screen.findByText('出題する形式');
-    expect(['意味を選ぶ', 'フランス語で書く', '聞いて意味を選ぶ', '空所に入る語を選ぶ'].map((n) => isOn(n))).toEqual([true, true, true, true]);
+    expect(['意味を選ぶ', 'フランス語で書く', '聞いて意味を選ぶ', '空所に入る語を選ぶ'].map((n) => isOn(n))).toEqual([true, false, false, false]);
     expect(['聞いて書く', '正しい発音を選ぶ', 'le か la か'].map((n) => isOn(n))).toEqual([false, false, false]);
-    fireEvent.click(box('聞いて意味を選ぶ'));
-    await waitFor(async () => expect((await api.settings()).modes).toEqual(['RECOG', 'RECALL', 'CONTEXT']));
+    fireEvent.click(box('空所に入る語を選ぶ'));
+    await waitFor(async () => expect((await api.settings()).modes).toEqual(['RECOG', 'CONTEXT']));
     fireEvent.click(box('le か la か'));
-    await waitFor(async () => expect((await api.settings()).modes).toEqual(['RECOG', 'RECALL', 'GENDER', 'CONTEXT']));
+    await waitFor(async () => expect((await api.settings()).modes).toEqual(['RECOG', 'GENDER', 'CONTEXT']));
     fireEvent.click(screen.getByRole('tab', { name: '統計' }));
     await screen.findByText('le か la か');
     expect(screen.queryByText('聞いて意味を選ぶ')).toBeNull();
@@ -142,7 +144,9 @@ describe('the entrance (T12-07)', () => {
     expect(recog.textContent).toMatch(/今日 \d+枚/);
     expect(recog.textContent).toMatch(/\+\d+ポイント/);
     // One kind of points (T12-19): no kind on the button, only the points.
-    expect(screen.getByRole('button', { name: /空所に入る語を選ぶ/ }).textContent).not.toMatch(/IT|TD|MP/);
+    expect(recog.textContent).not.toMatch(/IT|TD|MP/);
+    // Only the forms asked have a button: recognition only by default (T23-09).
+    expect(screen.queryByRole('button', { name: /^空所に入る語を選ぶ/ })).toBeNull();
     fireEvent.click(recog);
     await screen.findByText('être');
   });

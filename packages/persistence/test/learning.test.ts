@@ -249,6 +249,11 @@ describe('learning.db', () => {
     await switchForms(fresh, v1);
     assert.deepEqual((await learningSettings(fresh, v1)).modes, ['RECOG', 'LISTEN']);
     assert.equal(await formsNotice(fresh), null);
+    // Already asking exactly the new forms: nothing to tell.
+    const same = await learningDb();
+    await saveLearningSettings(same, { ...(await learningSettings(same, v1)), modes: ['LISTEN', 'RECOG'] });
+    await switchForms(same, v1);
+    assert.equal(await formsNotice(same), null);
   });
 
   it('no daily cap (T23-04)', async () => {

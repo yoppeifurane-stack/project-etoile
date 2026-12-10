@@ -1,5 +1,5 @@
 {
-  "version": "1.5.0",
+  "version": "1.6.0",
   "srs": {
     "retention": 0.9,
     "maxIntervalDays": 365,
@@ -110,7 +110,7 @@
   "topics": { "perTopic": 8, "cap": 12, "words": 3 },
   "tailwind": { "perWeek": 150, "cap": 300, "maxPct": 60, "strength": { "STANDARD": 1, "MODEST": 0.5, "DISPLAY_ONLY": 0 } },
   "pace": { "years": { "choices": [3, 4, 6], "default": 4 }, "bankDays": 14, "perDayMax": 100 },
-  "forms": { "default": ["RECOG", "RECALL", "LISTEN", "CONTEXT"], "version": 0 },
+  "forms": { "default": ["RECOG"], "version": 1 },
   "courses": { "courses": [{ "id": "short", "minutes": 3, "cards": 10 }, { "id": "long", "minutes": 10, "cards": 30 }], "recommendLongAt": 20, "allCardSeconds": 6 },
   "messages": { "every": 20, "chance": 0.4, "perSession": 2, "voiceShare": 0.3 },
   "paris": { "share": 0.5, "initialOpen": ["cafe", "gym", "food_stall", "shopping"] }

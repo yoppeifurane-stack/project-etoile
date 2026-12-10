@@ -263,7 +263,7 @@ const pay = (action: keyof typeof costs): boolean => {
   return true;
 };
 const watched = new Set<string>();
-/** A study date of the model: its weekdays (Tue・Fri for two days, Wed for one). */
+/** A study date of the model: its weekdays (Tue・Fri for two days, Wed for one, Mon to Sat for six). */
 const studyDate = (date: string) => studyWeekdays.includes(new Date(`${date}T00:00:00Z`).getUTCDay());
 const studied = new Set<string>();
 const decided = new Set<string>();
@@ -554,7 +554,7 @@ const text = [
   '',
   mdTable(['year', 'events', '/day in season', '/day off-season', 'seen (cumulative)', 'not seen', ...kinds, 'p95 ms a slot'], rows),
   '',
-  '## Learning model (T15-10, T23-04)',
+  '## Learning model (T15-10, T23-04, T23-09)',
   '',
   rightPerWeek < 0
     ? 'No model (`--learn`): actions need no topics.'

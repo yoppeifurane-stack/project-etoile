@@ -248,8 +248,10 @@ export async function switchForms(db: SqlExecutor, cfg: LearningNumbers): Promis
   if (!row || n(row['forms_version']) >= cfg.forms.version) return;
   const raw = JSON.parse(String(row['settings_json'] ?? '{}')) as Record<string, unknown>;
   const [logs] = await db.query('SELECT EXISTS (SELECT 1 FROM review_logs) AS any');
-  const before = 'modes' in raw || n(logs?.['any']) > 0;
   const modes = MODES.filter((m) => cfg.forms.default.includes(m));
+  // Already asking exactly these forms: nothing to switch or tell.
+  const same = Array.isArray(raw['modes']) && raw['modes'].length === modes.length && modes.every((m) => (raw['modes'] as unknown[]).includes(m));
+  const before = !same && ('modes' in raw || n(logs?.['any']) > 0);
   await db.execBatch([
     before
       ? {
