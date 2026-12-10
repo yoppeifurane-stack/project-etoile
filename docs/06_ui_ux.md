@@ -280,7 +280,7 @@
     - おすすめのコースのチップの文字色が無い変数（`--ds-violet` はグラデーション）だったので、見えなかった。これを直した。
 
 - **実装（T18-01）**：
-  - `content/ui/feel.json`：出来事ごとの格・音・振動。スキーマ `packages/content/src/schemas/feel.ts`、lint は音が合成音（`FEEL_SYNTH`＝`synth.ts` の `SE_NAMES`。UI テストで一致を確かめる）かジングルの出来事かを見る。出来事：tap・decide（主・金のボタン）・answer_correct・answer_wrong・points_gain・topic_gain・bond_gain・bond_level・rank_up・ability_gain・session_complete・streak・goal_complete・chapter・win・playoff_berth・champion・art_unlock。ジングルの出来事に topic_gain・streak・goal_complete・chapter を足した（素材が無いときの合成音は `JINGLE_SE`）。
+  - `content/ui/feel.json`：出来事ごとの格・音・振動。スキーマ `packages/content/src/schemas/feel.ts`、lint は音が合成音（`FEEL_SYNTH`＝`synth.ts` の `SE_NAMES`。UI テストで一致を確かめる）かジングルの出来事かを見る。出来事：tap・decide（主・金のボタン）・answer_correct・answer_wrong・training_right・training_wrong（トレーニング、T24-03）・points_gain・topic_gain・bond_gain・bond_level・rank_up・ability_gain・session_complete・streak・goal_complete・chapter・win・playoff_berth・champion・art_unlock。ジングルの出来事に topic_gain・streak・goal_complete・chapter を足した（素材が無いときの合成音は `JINGLE_SE`）。
   - `ui/feel.ts` の `feel(event)`：音（合成音は `playSe`、ジングルの出来事は `director.soundEvent`＝取り込んだ素材か合成音）と振動（`haptics.ts`。強さ LIGHT・MEDIUM・STRONG・SUCCESS を足し、勉強会の RIGHT・TOAST はそのまま）。消音なら音なし（振動は「振動」の設定だけに従う）、「タップの音」オフならタップ（tap・decide）だけ音なし。設定「タップの音」は音量の設定に（既定オン）。
   - 共通部品（`Button`・`CommandTile`・`ChoiceButton`・`Tabs`・`Segmented`）は `tapProps` で pointerdown に1回、キーボードの click（detail 0）に1回。使えない部品は鳴らない。`data-feel` を付け、画面全体のタップの音（T12-02、`audio/index.ts`）はそれを避ける（共通部品でないボタンは今までどおり）。主ボタンには `data-primary`（T18-04 の数え方）。
   - `ui/CountUp.tsx`（T11-05 の数え上げに from と格を足した）、`ui/Ceremony.tsx`（小・中・大・開放。小と中は自分で閉じ、大と開放はタップで閉じる）、`ui/motion/`（`reducedMotion`・揺れ `shake`・紙吹雪 `Confetti`・光 `Flash`・ゆっくり寄る `fx-zoom`・呼吸 `fx-breathe`・光が走る `fx-shine`）。勉強会の揺れ・光・紙吹雪はここから使う（見た目は同じ）。
@@ -681,6 +681,7 @@
 > - **トレーニングの終わり**：クリア画像を同じ枠に出す。その下に「クリア」（大きめ、金色）と結果1行（正解 n／m · ＋p）。主ボタン「今日はここまで」、副ボタン「もう少し続ける」。勉強の日の扱いは T23-03 のとおり。
 > - **ふつうの学習**：開始画面のいちばん下に、テキストのリンク「ふつうの学習（カードだけ）」。押すと今の開始画面（目標の帯・コース・コラボのチケット・「ほかのやり方」など）。中身は変えない。
 > - layout-check に `training-entrance`・`training-session`・`training-clear` を足す（縦3機種・横、44px・横のはみ出しなし・出題中は1画面・きまりの確認）。
+> - **実装（T24-03）**：出題と終わりは `learning/Training.tsx`。勉強会と同じ部品（`learning/studyStage.tsx`）と CSS（`.study-*`）で、トレーニングだけのものは `.training-*`。写真は層を重ねて、新しい層が `feel.json` の `training.crossfadeMs`（0.8秒）で上に浮かぶ（下の層はそのあと外す）。表示「最小」では写真の枠に学習の場所の背景（`12` のアセット、ふつうの学習の縦画面の背景と同じ `useStudyPlace`）。クリアの欄は出題のカードの場所に置き（写真の枠は動かさない）、「クリア」と結果1行を1列に、2つのボタンを横に並べる。layout-check は `training-entrance`・`training-session`（写真が切れず枠の中・単語の上、細いバーが「やめる」のすぐ下、ゲージ・光・乾杯がない）・`training-clear`（写真の枠が出題中と同じ、欄が画面の中、主ボタン1つ、44px）を見る。入口はいま大きなボタンの3つ目（T24-04 で並びを変える）。
 
 > **T23-02（ADR-026）**：コースは「3分」「10分」のあとに「今日の分を全部」（約◯分 · ◯枚、予告は同じ `courseOffers`）。目標のバーの下に「n／6160語 · あと約◯年◯か月」（出した語と1周までの目安）。設定の「新しいカード（1日）」は「1周の目安：3年／4年・おすすめ／6年」に替えた（`02` §10.14）。
 
@@ -695,6 +696,7 @@
   - 正解：音（ジングル `answer_correct`）・振動（`feel.json`）・その場の「＋n」（小の儀式）。その回の連続正解を「連続 n」（2から）で出し、5・10で中の帯。**日をまたいだ連続は出さない**（ルールどおり）。
   - 終わり：獲得の「＋n」が残高のタイルへ飛び、残高が数え上がる（中）。語のテーマが増えたら「テーマ＋n」の帯。
   - **判断**：勉強会（T17）は自分の演出を持つので、出題の正解の手触り（`answer_*`）を重ねない（二重にしない）。途中でやめても終わりの画面を出す（答えた枚数で）。
+  - **T24-03**：トレーニングの正解・不正解は `feel.json` の `training_right`・`training_wrong`（「小」）。写真の入れ替えの間隔とクロスフェードは同じファイルの `training`。
 - **ADR-023（Phase 17）ふたりきりの勉強会**（`02` §10.13）：
   - 開始画面に「ふつうの学習」と「ふたりきりの勉強会」の2つの大きなボタン。勉強会は相手のカード（主要16人、顔と名前）を選ぶと始まる。
   - 縦：写真を画面いっぱい（上下は切り抜かずに覆う）。単語と選択肢は下の半透明のガラスのカード（暗い写真の上でも読める文字の影）。画面の右端に細いシャンパングラスのゲージ。~~彼女のひと言は顔の近くの吹き出し。~~（T17-09 で外した）
