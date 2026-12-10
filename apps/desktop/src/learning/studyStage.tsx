@@ -42,10 +42,30 @@ export function PhotoBackdrop({ url }: { url: string }) {
 }
 
 /**
- * Her photo's frame above the card on a portrait screen (T23-07): the session's `--study-card-space`
- * is the height the card takes at the bottom (and a small gap), so the card and its choices cover
- * nothing of her. It follows the card's own height (a written answer is taller than four choices);
- * a miss folding the card to its one line keeps the frame where it was (the photo does not jump).
+ * The shade under the foot of her photo's frame on a portrait screen (T24-05): the card's word lies
+ * on the photo's foot, so a gradient from about `rgba(0,0,0,0.55)` at the frame's foot fades upward
+ * over the word's height and about 40px more (`--study-word-space`, measured by `useCardSpace`). The
+ * text keeps its shadow; the answers stay glass.
+ * @see docs/06_ui_ux.md §4.15
+ */
+export function StudyShade() {
+  return <div className="study-shade" aria-hidden="true" />;
+}
+
+/**
+ * The answers' part of a question (T24-05): the 2×2 choices, the sound choices, the written answer
+ * (`QuestionView` marks each with this class). Her photo's frame ends just above it.
+ */
+export const ANSWERS = '.learn-answers';
+
+/**
+ * Her photo's frame on a portrait screen (T23-07; T24-05): the session's `--study-card-space` is the
+ * height from the top of the answers' part (the white choices, the written answer) to the bottom
+ * (and a small gap), so her photo goes down to just above the choices and the word above them lies
+ * on its foot; `--study-word-space` is the height of the card's top part (the mode's chip, 「わからない」,
+ * the word), for the shade under it (`StudyShade`). It follows the answers' own place (a written
+ * answer is taller than four choices); an answered card is not measured, so a right answer or a miss
+ * folding the card to its one line keeps the frame where it was (the photo does not jump).
  * T23-08: with no card (the toast, the last photo, the training's clear) the last question's frame
  * stays, so her photo does not move at the end.
  * @see docs/06_ui_ux.md §4.15
@@ -59,6 +79,7 @@ export function useCardSpace(
     if (!session) return undefined;
     if (!on) {
       session.style.removeProperty('--study-card-space');
+      session.style.removeProperty('--study-word-space');
       return undefined;
     }
     if (!glass) return undefined;
@@ -66,10 +87,12 @@ export function useCardSpace(
       // An answered card is not measured (T23-09): a right answer drops the 「わからない」 row and a miss
       // folds to one line, so her photo keeps the question's frame until the next card.
       if (glass.querySelector('.learn-question.answered')) return;
-      const space = Math.round(
-        session.getBoundingClientRect().bottom - glass.getBoundingClientRect().top + CARD_GAP,
-      );
-      if (space > CARD_GAP) session.style.setProperty('--study-card-space', `${space}px`);
+      const card = glass.getBoundingClientRect().top;
+      const answers = glass.querySelector(ANSWERS)?.getBoundingClientRect().top ?? card;
+      const space = Math.round(session.getBoundingClientRect().bottom - answers + CARD_GAP);
+      if (space <= CARD_GAP) return;
+      session.style.setProperty('--study-card-space', `${space}px`);
+      session.style.setProperty('--study-word-space', `${Math.max(0, Math.round(answers - card))}px`);
     };
     measure();
     const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(measure) : null;

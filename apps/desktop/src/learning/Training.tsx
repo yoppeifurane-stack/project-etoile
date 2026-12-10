@@ -29,6 +29,7 @@ import type { StudyTime, Voice } from './Vocabulary.tsx';
 import { TRAINING_START, afterTrainingAnswer, type TrainingFlow } from './studyFlow.ts';
 import {
   PhotoBackdrop,
+  StudyShade,
   StudyCard,
   StudyOneScreen,
   StudyPhoto,
@@ -283,6 +284,8 @@ export function TrainingSession({
           )}
         </div>
       </div>
+      {/* T24-05: the word (and the clear's panel) lies on her photo's foot, the shade under it. */}
+      {portrait && <StudyShade />}
       {phase === 'QUIZ' ? (
         <div className="study-side">
           <div className="training-head">

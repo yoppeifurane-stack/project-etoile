@@ -1106,7 +1106,7 @@ export function QuestionView({
           </span>
         </button>
       ) : q.answer.kind === 'CHOICE' && card.mode === 'SOUND' ? (
-        <div className="learn-choices learn-sounds">
+        <div className="learn-choices learn-sounds learn-answers">
           {q.answer.choices.map((c, i) => (
             <span key={i} className={`learn-sound${result ? (i === (q.answer as { correct: number }).correct ? ' right' : picked === i ? ' wrong' : '') : ''}`}>
               <button type="button" className="learn-sound-play" onClick={() => say(c.speak ?? c.label)} aria-label={t('learn.playChoice', { n: i + 1 })}>
@@ -1120,7 +1120,7 @@ export function QuestionView({
           ))}
         </div>
       ) : q.answer.kind === 'CHOICE' ? (
-        <div className="learn-choices grid">
+        <div className="learn-choices grid learn-answers">
           {q.answer.choices.map((c, i) => {
             const right = result !== null && i === (q.answer as { correct: number }).correct;
             return (
@@ -1147,7 +1147,7 @@ export function QuestionView({
         </div>
       ) : (
         <form
-          className="learn-typed"
+          className="learn-typed learn-answers"
           onSubmit={(e) => {
             e.preventDefault();
             if (result || q.answer.kind !== 'TYPED') return;

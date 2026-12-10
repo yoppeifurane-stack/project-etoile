@@ -3188,8 +3188,9 @@
   inset: 0;
   overflow: hidden;
 }
-/* T23-07 (portrait): her photo's frame ends above the card (the card's height and a gap, measured by
-   `useCardSpace`), so the card and its choices cover nothing of her. */
+/* T23-07 (portrait): her photo's frame ends above the card's answers (T24-05: just above the white
+   choices, the written answer; measured by `useCardSpace`), so the choices cover nothing of her and the
+   word lies on her photo's foot over a shade (`.study-shade`). */
 @media (max-width: 700px) {
   /* T23-08: the toast and the last photo keep the last question's frame (her photo does not move). */
   .study-session .study-stage {
@@ -3198,6 +3199,27 @@
   }
   :root[data-motion='reduce'] .study-session .study-stage {
     transition: none;
+  }
+  /* T24-05: the shade at the frame's foot, under the word: the word's height and about 40px more,
+     from rgba(0,0,0,0.55) at the foot fading upward. Over her photo, under the card. */
+  .study-session .study-shade {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: var(--study-card-space, 0px);
+    z-index: 3;
+    height: calc(var(--study-word-space, 0px) + 40px);
+    background: linear-gradient(to top, rgba(0, 0, 0, 0.55), rgba(0, 0, 0, 0.32) 45%, rgba(0, 0, 0, 0));
+    pointer-events: none;
+    transition: bottom 0.25s ease, height 0.25s ease;
+  }
+  :root[data-motion='reduce'] .study-session .study-shade {
+    transition: none;
+  }
+}
+@media (min-width: 701px) {
+  .study-shade {
+    display: none;
   }
 }
 /* T23-08: her photo whole in its frame (contain, at the frame's foot, never zoomed; the fit is also on
@@ -3700,7 +3722,7 @@
   text-align: center;
   text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
 }
-/* On one row (the panel fits in the card's place, under her clear image). */
+/* On one row (T24-05: the panel may lie on her clear image's foot, over the shade, as the word did). */
 .training-clear-head {
   display: flex;
   flex-wrap: wrap;

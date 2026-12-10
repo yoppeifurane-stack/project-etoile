@@ -9,6 +9,7 @@
  *   pnpm ui-shots --round 0 [--only se,desktop] [--out <dir>]
  *   pnpm ui-shots --out docs/reports/ui-review/T23-08/2x3 --only pro-max,16,se,desktop --steps study --study-shape 2:3
  *   pnpm ui-shots --out docs/reports/ui-review/T24-04/9x16 --only pro-max,16,se,desktop --steps training --study-shape 9:16
+ *   pnpm ui-shots --out docs/reports/ui-review/T24-05/9x16 --only pro-max,16,se,desktop --steps study,training --study-shape 9:16
  *
  * `--steps a,b` shoots only those steps after the new game (the title and the stage are shot all the
  * same); `--study-shape W:H` takes the study photos in at that shape and keeps the session short
@@ -770,6 +771,18 @@ async function tour(browser: Browser, url: string, d: (typeof DEVICES)[number]) 
     await page.locator('.study-session.training .learn-question').waitFor({ timeout: 60_000 });
     await page.waitForTimeout(1200); // the first photo's fade
     await shot('training-session');
+    // A miss (T24-05): the card folds to one line; her photo stays where it was.
+    const wrong = page.locator('.study-session.training .learn-choices button:not([data-dev-right])');
+    if ((await wrong.count()) > 0) {
+      await wrong.first().click();
+      const line = page.locator('.study-session.training .study-wrong');
+      if (await line.waitFor({ timeout: 5_000 }).then(() => true, () => false)) {
+        await page.waitForTimeout(400); // the sway is over
+        await shot('training-wrong');
+        await line.click();
+        await page.waitForTimeout(300);
+      }
+    }
     // Five right answers (the development server marks the right choice): her next photo, slowly.
     let changed = false;
     for (let i = 0; i < 12 && !changed; i++) {
