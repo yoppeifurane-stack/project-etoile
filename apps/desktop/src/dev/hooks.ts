@@ -6,13 +6,14 @@
  * the intimate spots opened (T13-05: fan service 3, every main at level 4, the recovery facility at
  * level 4) so their invitations, scene and photos can be shot; a scene locked on the stage and a
  * letter (T15-03); a message after every answer and a promise on the home (T15-04); topics held
- * (T15-02: the talks and the spots cost them, T15-10).
+ * (T15-02: the talks and the spots cost them, T15-10); a short study session (T23-08).
  * @see docs/06_ui_ux.md §9, docs/02_gdd.md §10.11
  */
 import { collabCredit, learningCalendar, type SqlExecutor } from '@etoile/persistence';
 import { localDateOf } from '../learning/api.ts';
 import { learningNumbers } from '../learning/setup.ts';
 import { devMessagesNow } from '../learning/Messages.tsx';
+import { devStudy } from '../learning/StudyTogether.tsx';
 
 export interface DevHooks {
   /** Credits `n` tickets' worth of points to the learning partner; resolves to true when done. */
@@ -30,6 +31,8 @@ export interface DevHooks {
   /** A message after every answer of a session (T15-04), until `messagesOff`. */
   messagesNow(): Promise<boolean>;
   messagesOff(): Promise<boolean>;
+  /** The study sessions started from now take `n` cards at most (0: all), so their end can be reached (T23-08). */
+  studyShort(n: number): Promise<boolean>;
   /** A promise on the home (T15-04): a main's outing to the cafe; `clearPromises` takes them away. */
   addPromise(): Promise<boolean>;
   clearPromises(): Promise<boolean>;
@@ -96,6 +99,10 @@ export function installDevHooks(learning: SqlExecutor | null | undefined, game?:
     },
     async messagesOff() {
       devMessagesNow(false);
+      return true;
+    },
+    async studyShort(n) {
+      devStudy.cards = Math.max(0, Math.floor(n));
       return true;
     },
     async addPromise() {

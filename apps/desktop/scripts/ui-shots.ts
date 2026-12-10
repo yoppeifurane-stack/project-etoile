@@ -7,6 +7,11 @@
  * the desktop (1280×800). JPEG (quality 70) in `docs/reports/ui-review/round-<N>/<device>/`.
  *
  *   pnpm ui-shots --round 0 [--only se,desktop] [--out <dir>]
+ *   pnpm ui-shots --out docs/reports/ui-review/T23-08/2x3 --only pro-max,16,se,desktop --steps study --study-shape 2:3
+ *
+ * `--steps a,b` shoots only those steps after the new game (the title and the stage are shot all the
+ * same); `--study-shape W:H` takes the study photos in at that shape and keeps the session short
+ * (T23-08); `16` (the iPhone 16, 393×852) is shot only when `--only` names it.
  *
  * The players keep their generated portraits (no picture is imported). A step that fails is
  * reported and the tour goes on.
@@ -60,11 +65,16 @@ const outDir = arg('--out') ?? join(root, '..', '..', 'docs', 'reports', 'ui-rev
 const only = arg('--only')?.split(',');
 /** Stop after this shot (to look at one screen quickly while working; one device with --only). */
 const until = arg('--until');
+/** Only these steps after the new game (T23-08). */
+const steps = arg('--steps')?.split(',');
+/** The study photos' shape, as `W:H` (T23-08): taken in at that shape, the session kept short. */
+const studyShape = arg('--study-shape')?.split(':').map(Number) as [number, number] | undefined;
 
 const DEVICES = [
   { name: 'pro-max', width: 440, height: 956, phone: true },
   { name: 'se', width: 375, height: 667, phone: true },
   { name: 'desktop', width: 1280, height: 800, phone: false },
+  { name: '16', width: 393, height: 852, phone: true, extra: true },
 ] as const;
 
 /** The menu's sections, in its order. */
@@ -111,6 +121,7 @@ async function tour(browser: Browser, url: string, d: (typeof DEVICES)[number]) 
     }
   };
   const step = async (name: string, f: () => Promise<void>) => {
+    if (steps && !steps.includes(name)) return;
     try {
       await f();
     } catch (e) {
@@ -593,6 +604,10 @@ async function tour(browser: Browser, url: string, d: (typeof DEVICES)[number]) 
   // (made-up pictures, sizes apart so no two are the same file; fan service 3 from the step above), then
   // the entrance, choosing her, a question, the moment of a switch, the toast and the last photo.
   await step('study', async () => {
+    // T23-08: by itself, her tiers opened as the intimate step does (fan service 3).
+    if (steps && !steps.includes('intimate'))
+      await page.evaluate(() => (globalThis as unknown as Record<string, Record<string, () => Promise<unknown>>>)['__etoileDev']?.['openIntimateSpots']?.());
+    if (studyShape) await page.evaluate(() => (globalThis as unknown as Record<string, Record<string, (n: number) => Promise<unknown>>>)['__etoileDev']?.['studyShort']?.(4));
     await go('CHARACTERS');
     await clickText('.main [role=tab]', 'アルバム・回想');
     await clickText('.album [role=tab]', '勉強会の写真');
@@ -603,7 +618,13 @@ async function tour(browser: Browser, url: string, d: (typeof DEVICES)[number]) 
     await clickText('.study-who-card', /エヴァ/);
     await page.locator('.study-photo-sheet .study-tier-row').first().waitFor({ timeout: 30_000 });
     for (let tier = 1; tier <= 4; tier++) {
-      const files = [0, 1, 2].map((i) => ({ name: `study_${tier}_${i}.png`, mimeType: 'image/png', buffer: testPng(600 + tier * 10 + i, 800) }));
+      // T23-08: at one shape (sizes apart a little so no two are the same file).
+      const size = (i: number): [number, number] => {
+        if (!studyShape) return [600 + tier * 10 + i, 800];
+        const u = Math.round(1000 / Math.max(...studyShape)) - tier * 3 - i;
+        return [studyShape[0] * u, studyShape[1] * u];
+      };
+      const files = [0, 1, 2].map((i) => ({ name: `study_${tier}_${i}.png`, mimeType: 'image/png', buffer: testPng(...size(i)) }));
       await page.locator(`.study-photo-sheet .study-tier-row[data-tier="${tier}"] input[type=file]`).setInputFiles(files);
       // Three at once: the first big, 「2枚の絵も、いっしょに」 (T21-02).
       await page.locator('.ceremony-unlock').waitFor({ timeout: 30_000 });
@@ -668,9 +689,10 @@ async function tour(browser: Browser, url: string, d: (typeof DEVICES)[number]) 
       await page.waitForTimeout(150);
     }
     await page.locator('.study-toast').waitFor({ timeout: 30_000 });
-    await page.waitForTimeout(700);
+    await page.waitForTimeout(100); // shot() waits 350 ms more; the toast stays 1.5 s
     await shot('study-toast');
-    await page.locator('.study-toast').click();
+    // It goes on by itself after TOAST_MS (1.5 s).
+    if ((await page.locator('.study-toast').count()) > 0) await page.locator('.study-toast').click().catch(() => undefined);
     await page.locator('.study-final').waitFor({ timeout: 30_000 });
     await page.waitForTimeout(800);
     await shot('study-final');
@@ -853,7 +875,7 @@ async function main() {
   const browser = await chromium.launch();
   const failed: string[] = [];
   try {
-    for (const d of DEVICES.filter((x) => !only || only.includes(x.name))) {
+    for (const d of DEVICES.filter((x) => (only ? only.includes(x.name) : !('extra' in x)))) {
       const r = await tour(browser, url, d);
       failed.push(...r.failed);
       console.log(`✓ ${d.name}: ${r.shots} screens → ${join(outDir, d.name)}`);

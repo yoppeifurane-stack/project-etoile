@@ -3101,9 +3101,10 @@
   overflow: hidden;
 }
 /* T23-07 (portrait): her photo's frame ends above the card (the card's height and a gap, measured by
-   `useCardSpace`), so the card and its choices cover nothing of her. The ending is whole again. */
+   `useCardSpace`), so the card and its choices cover nothing of her. */
 @media (max-width: 700px) {
-  .study-session:not(.ending) .study-stage {
+  /* T23-08: the toast and the last photo keep the last question's frame (her photo does not move). */
+  .study-session .study-stage {
     bottom: var(--study-card-space, 0px);
     transition: bottom 0.25s ease;
   }
@@ -3111,17 +3112,37 @@
     transition: none;
   }
 }
+/* T23-08: her photo whole in its frame (contain, at the frame's foot, never zoomed; the fit is also on
+   the img, `PHOTO_FIT`). What it leaves is her blurred photo behind (`.study-backdrop`), not black. */
 .study-photo {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
+  object-fit: contain;
+  object-position: 50% 100%;
+}
+.study-backdrop {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+/* The same photo blurred and darkened over the whole screen (under the word too); the slow zoom is
+   this layer's alone. Wider than the screen so the blur's soft edge never shows. */
+.study-photo-blur {
+  position: absolute;
+  inset: -40px;
+  width: calc(100% + 80px);
+  height: calc(100% + 80px);
   object-fit: cover;
-  object-position: 50% 0;
+  filter: blur(24px) brightness(0.55);
   transform-origin: 50% 25%;
   animation: study-zoom 30s linear both;
 }
 .study-photo-art {
+  transform-origin: 50% 25%;
+  animation: study-zoom 30s linear both;
   display: flex;
   align-items: flex-end;
   justify-content: center;
@@ -3288,9 +3309,18 @@
   font-weight: 800;
 }
 .study-glass {
-  /* As wide as the screen (T23-07): the glass gauge stands over the photo, above the card. */
+  /* As wide as the screen (T23-07): the glass gauge stands over the photo, above the card. T23-08: the
+     card's top (the mode's chip, the word, its sound, 「わからない」) is clear, on her blurred photo,
+     read by its text shadow; only the answers' parts are glass (below). */
   margin-right: 0;
-  padding: 8px 10px;
+  padding: 0 2px;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.study-glass .learn-choices,
+.study-glass .learn-typed {
+  padding: 8px;
   border: 1px solid rgba(255, 255, 255, 0.4);
   border-radius: 18px;
   background: rgba(255, 255, 255, 0.16);
@@ -3443,9 +3473,6 @@
     justify-content: flex-start;
     background: linear-gradient(#1d1030, #2c1748);
   }
-  .study-session.ending .study-stage {
-    right: 0;
-  }
 }
 .study-toast,
 .study-final {
@@ -3459,8 +3486,13 @@
   color: #fff;
   background: transparent;
 }
-.study-toast {
+.study-toast,
+.study-session .study-toast:hover:not(:disabled) {
   background: radial-gradient(circle, rgba(255, 214, 120, 0.4), rgba(18, 10, 28, 0.55) 70%);
+}
+/* T23-08: the whole-screen taps keep no hover colour (a button's white hover hid her last photo with a mouse). */
+.study-session .study-final:hover:not(:disabled) {
+  background: transparent;
 }
 .study-toast-word {
   font-size: 3rem;
@@ -3498,8 +3530,10 @@
     opacity: 1;
   }
 }
-/* 「動きを減らす」: no zoom; a switch is a fade (no flash). */
-:root[data-motion='reduce'] .study-photo {
+/* 「動きを減らす」: no zoom (the blurred copy, the stand-in picture); a switch is a fade (no flash). */
+:root[data-motion='reduce'] .study-photo,
+:root[data-motion='reduce'] .study-photo-blur,
+:root[data-motion='reduce'] .study-photo-art {
   animation: study-fade-in 0.4s ease both;
 }
 :root[data-motion='reduce'] .study-flash {
@@ -3513,7 +3547,9 @@
   display: none;
 }
 @media (prefers-reduced-motion: reduce) {
-  .study-photo {
+  .study-photo,
+  .study-photo-blur,
+  .study-photo-art {
     animation: study-fade-in 0.4s ease both;
   }
   .study-flash,
