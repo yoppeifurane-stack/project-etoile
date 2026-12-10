@@ -26,8 +26,9 @@ type Loc = {
   isEnabled(): Promise<boolean>;
   isVisible(): Promise<boolean>;
   selectOption(v: string): Promise<unknown>;
-  setInputFiles(f: { name: string; mimeType: string; buffer: Buffer }): Promise<void>;
+  setInputFiles(f: { name: string; mimeType: string; buffer: Buffer } | { name: string; mimeType: string; buffer: Buffer }[]): Promise<void>;
   fill(v: string): Promise<void>;
+  hover(): Promise<void>;
 };
 type Page = {
   goto(url: string): Promise<unknown>;
@@ -90,6 +91,15 @@ const VIEWS: readonly View[] = [
 const reportAt = process.argv.indexOf('--scroll-report');
 const scrollReport = reportAt > 0 ? process.argv[reportAt + 1] : undefined;
 const strictScroll = !process.argv.includes('--no-strict-scroll');
+/** T23-08: dummy study photos of four shapes (made here, rule 10), all in her first tier. */
+const STUDY_SHAPES = [
+  [600, 900, '2:3'],
+  [800, 800, '1:1'],
+  [540, 960, '9:16'],
+  [600, 1000, '3:5'],
+] as const;
+/** Her photo as drawn in the study session (T23-08), by screen and shape, for the summary. */
+const studyPhotos: { view: string; at: string; shape: string; frame: string; photo: string; top: number; side: number; under: number | null }[] = [];
 const only = process.argv.includes('--only') ? process.argv[process.argv.indexOf('--only') + 1]!.split(',') : undefined;
 
 /** What a screen must hold, measured in the page. */
@@ -484,13 +494,82 @@ async function main() {
             [...document.querySelectorAll('.study-photo-sheet .study-plus')].map((e) => e.getBoundingClientRect()).filter((r) => r.height < 43.5 || r.width < 43.5).length,
           );
           if (plusSmall) failures.push(`${v.name} study-photo-sheet: 「＋」 under 44px (${plusSmall})`);
+          // T23-08: her four photos of four shapes, in the first tier (every scene's photo falls back to it).
+          await page
+            .locator('.study-photo-sheet .study-tier-row[data-tier="1"] input[type=file]')
+            .setInputFiles(STUDY_SHAPES.map(([w, h, n]) => ({ name: `study_shape_${n.replace(':', 'x')}.png`, mimeType: 'image/png', buffer: testPng(w, h) })));
+          const unlock = page.locator('.ceremony-unlock');
+          if (await unlock.waitFor({ timeout: 30_000 }).then(() => true, () => false)) await unlock.click();
+          await page.waitForTimeout(500);
           await page.locator('.study-photo-sheet .sheet-foot button, .study-photo-sheet footer button').last().click();
           await page.locator('.study-photo-sheet').waitFor({ state: 'detached', timeout: 30_000 });
         } else failures.push(`${v.name} study-entrance: no 「写真 n ＋」`);
+        // T23-08: short sessions (the development server's hook), so the toast and the last photo are reached.
+        await page.evaluate(() => (globalThis as unknown as Record<string, Record<string, (n: number) => Promise<unknown>>>)['__etoileDev']?.['studyShort']?.(3));
+        /** Her photo whole (T23-08): contained, not zoomed, inside its frame, above the word; the blurred copy behind; the card's top clear, the answers glass. */
+        const photoWhole = async (at: string) => {
+          const r = await page.evaluate(() => {
+            const out: string[] = [];
+            const img = document.querySelector<HTMLImageElement>('.study-session img.study-photo');
+            if (!img || !img.naturalWidth) return { out: ['no photo'], info: null };
+            const stage = document.querySelector('.study-stage')!.getBoundingClientRect();
+            const box = img.getBoundingClientRect();
+            const cs = getComputedStyle(img);
+            if (cs.objectFit !== 'contain') out.push(`object-fit ${cs.objectFit}`);
+            for (let e: Element | null = img; e && !e.classList.contains('study-session'); e = e.parentElement) {
+              const tr = getComputedStyle(e).transform;
+              if (tr === 'none') continue;
+              const m = new DOMMatrix(tr);
+              if (Math.hypot(m.a, m.b) > 1.001 || Math.hypot(m.c, m.d) > 1.001) out.push(`zoomed (${e.className})`);
+            }
+            const k = Math.min(box.width / img.naturalWidth, box.height / img.naturalHeight);
+            const w = img.naturalWidth * k;
+            const h = img.naturalHeight * k;
+            const [px, py] = cs.objectPosition.split(' ').map((x) => parseFloat(x) / 100) as [number, number];
+            const left = box.left + (box.width - w) * px;
+            const top = box.top + (box.height - h) * py;
+            if (left < stage.left - 0.5 || top < stage.top - 0.5 || left + w > stage.right + 0.5 || top + h > stage.bottom + 0.5) out.push('cut (outside its frame)');
+            if (py < 0.999) out.push(`not at the frame's foot (${cs.objectPosition})`);
+            const glass = document.querySelector('.study-glass');
+            const wordTop = glass ? glass.getBoundingClientRect().top : window.innerHeight;
+            if (window.innerWidth <= 700 && glass && top + h > wordTop + 0.5) out.push(`over the word (${Math.round(top + h)} > ${Math.round(wordTop)})`);
+            // The last photo's tap over it keeps no colour (with a mouse on it too).
+            const fin = document.querySelector('.study-final');
+            if (fin && (getComputedStyle(fin).backgroundColor !== 'rgba(0, 0, 0, 0)' || getComputedStyle(fin).backgroundImage !== 'none')) out.push('covered by the tap to finish');
+            const blur = document.querySelector<HTMLImageElement>('.study-backdrop img.study-photo-blur');
+            if (!blur || blur.src !== img.src) out.push('no blurred copy of the photo behind');
+            if (glass) {
+              const g = getComputedStyle(glass);
+              if (g.backgroundColor !== 'rgba(0, 0, 0, 0)' || g.backdropFilter !== 'none') out.push('the card top is glass');
+              const answers = glass.querySelector('.learn-choices, .learn-typed');
+              if (answers && getComputedStyle(answers).backdropFilter === 'none') out.push('the answers are not glass');
+            }
+            return {
+              out,
+              info: {
+                shape: `${img.naturalWidth}x${img.naturalHeight}`,
+                frame: `${Math.round(stage.width)}x${Math.round(stage.height)}`,
+                stage: [stage.left, stage.top, stage.right, stage.bottom],
+                photo: `${Math.round(w)}x${Math.round(h)}`,
+                top: Math.round(top - stage.top),
+                side: Math.round(left - stage.left),
+                // To the word (portrait, while it is there); none on the wide screen (the card is at the side).
+                under: window.innerWidth <= 700 && glass ? Math.round(wordTop - (top + h)) : null,
+              },
+            };
+          });
+          if (r.out.length) failures.push(`${v.name} ${at}: her photo ${r.out.join(', ')}`);
+          if (r.info) {
+            const shape = STUDY_SHAPES.find(([w, h]) => r.info!.shape === `${w}x${h}`)?.[2] ?? r.info.shape;
+            studyPhotos.push({ view: v.name, at, shape, frame: r.info.frame, photo: r.info.photo, top: r.info.top, side: r.info.side, under: r.info.under });
+          }
+          return r.info;
+        };
         await page.locator('.study-card-pick').first().click();
         await page.locator('.study-session .learn-question').waitFor({ timeout: 60_000 });
         await page.waitForTimeout(400);
         await check('study-session', false, v.name, v.layout, true);
+        const quizPhoto = await photoWhole('study-session');
         // T23-06: the session is the whole screen, only the photo and the quiz: the heading and the tabs are under it.
         const chrome = await page.evaluate(() => {
           const s = document.querySelector('.study-session')!.getBoundingClientRect();
@@ -545,9 +624,65 @@ async function main() {
           const h = await page.evaluate(() => document.querySelector('.study-session .study-wrong')?.getBoundingClientRect().height ?? 0);
           if (h > 56.5) failures.push(`${v.name} study-wrong: the answer's line is ${Math.round(h)}px (56px at most)`);
           await check('study-wrong', false, v.name, v.layout, true);
+          await page.waitForTimeout(300);
+          await line.click();
         } else failures.push(`${v.name} study-wrong: no line of the answer after a miss`);
-        await page.locator('.study-quit').click();
-        await page.waitForTimeout(600);
+        // T23-08: on to the toast and the last photo (3 cards and the missed one again): her photo where it was, whole.
+        const toastUp = async () => (await page.locator('.study-session .study-toast').count()) > 0;
+        for (let i = 0; i < 12 && !(await toastUp()); i++) {
+          const q = page.locator('.study-session .learn-question:not(.answered)');
+          if (!(await q.waitFor({ timeout: 5_000 }).then(() => true, () => false))) continue;
+          const good = page.locator('.study-session .learn-choices button[data-dev-right]');
+          if ((await good.count()) > 0) await good.first().click();
+          else {
+            await page.locator('.study-session .learn-typed input').fill('x');
+            await page.keyboard.press('Enter');
+            const miss = page.locator('.study-session .study-wrong');
+            if (await miss.waitFor({ timeout: 5_000 }).then(() => true, () => false)) await miss.click();
+          }
+          // The toast stays 1.5 s: on as soon as the next question or the toast is up.
+          for (let k = 0; k < 20; k++) {
+            await page.waitForTimeout(150);
+            if ((await toastUp()) || (await q.count()) > 0) break;
+          }
+        }
+        const sameFrame = (at: string, info: Awaited<ReturnType<typeof photoWhole>>) => {
+          if (!quizPhoto || !info) return;
+          const moved = info.stage.some((x, i) => Math.abs(x - quizPhoto.stage[i]!) > 1);
+          if (moved) failures.push(`${v.name} ${at}: her photo's frame moved from the questions' (${quizPhoto.frame} → ${info.frame})`);
+        };
+        if (await page.locator('.study-session .study-toast').waitFor({ timeout: 30_000 }).then(() => true, () => false)) {
+          await page.waitForTimeout(200);
+          sameFrame('study-toast', await photoWhole('study-toast'));
+          // The toast goes on to the last photo by itself (TOAST_MS).
+          await page.locator('.study-session .study-final').waitFor({ timeout: 30_000 });
+          await page.locator('.study-session .study-final').hover();
+          await page.waitForTimeout(900);
+          sameFrame('study-final', await photoWhole('study-final'));
+          await page.locator('.study-session .study-final').click();
+        } else {
+          failures.push(`${v.name} study: no toast after the short session`);
+          await page.locator('.study-quit').click().catch(() => undefined);
+        }
+        const backToStudy = async () => {
+          if (await page.locator('.study-entrance').waitFor({ timeout: 10_000 }).then(() => true, () => false)) return;
+          await open('学習', /^VOCABULARY/, /学習|語彙/);
+          await page.locator('.learn-twomodes .learn-mode-big.study').click({ timeout: 30_000 });
+          await page.locator('.study-entrance').waitFor({ timeout: 30_000 });
+        };
+        await backToStudy();
+        // T23-08: each of the four shapes in a session of its own (a session starts on a photo not seen yet).
+        for (let i = 0; i < 5 && new Set(studyPhotos.filter((x) => x.view === v.name).map((x) => x.shape)).size < STUDY_SHAPES.length; i++) {
+          await page.locator('.study-card-pick').first().click();
+          await page.locator('.study-session .learn-question').waitFor({ timeout: 60_000 });
+          await page.waitForTimeout(500);
+          await photoWhole('study-shape');
+          await page.locator('.study-quit').click();
+          await backToStudy();
+        }
+        const shapes = new Set(studyPhotos.filter((x) => x.view === v.name).map((x) => x.shape));
+        if (shapes.size < STUDY_SHAPES.length) failures.push(`${v.name} study: her photo seen in ${shapes.size} of ${STUDY_SHAPES.length} shapes`);
+        await page.evaluate(() => (globalThis as unknown as Record<string, Record<string, (n: number) => Promise<unknown>>>)['__etoileDev']?.['studyShort']?.(0));
         await page.locator('.learn-twomodes .learn-mode-big:not(.study)').click();
         await page.locator('.learn-other').waitFor({ timeout: 60_000 });
       } else failures.push(`${v.name} study: no 「ふたりきりの勉強会」 button`);
@@ -954,6 +1089,16 @@ async function main() {
     const left = rulesFound.reduce((n, x) => n + x.found.length, 0) - verdict.failures.length;
     console.log(`${verdict.failures.length ? '✗' : '✓'} the screen rules: ${verdict.failures.length} on the reworked screens, ${left} on the others (reports/screen-rules.md)`);
     failures.push(...verdict.failures);
+  }
+  if (studyPhotos.length) {
+    console.log(`✓ the study photos (T23-08): ${studyPhotos.length} measured — screen · at · shape: frame, photo, band on top, band at each side, gap to the word`);
+    const seen = new Set<string>();
+    for (const x of studyPhotos) {
+      const key = `${x.view}|${x.shape}|${x.at === 'study-shape' || x.at === 'study-session' ? 'q' : x.at}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      console.log(`  ${x.view} · ${x.at} · ${x.shape}: frame ${x.frame}, photo ${x.photo}, top ${x.top}, side ${x.side}, under ${x.under ?? '—'}`);
+    }
   }
   for (const f of failures) console.log(`✗ ${f}`);
   console.log(failures.length ? `✗ ${failures.length} problem(s)` : '✓ the stage, an event, the match viewer and the word session fit one screen; the other screens scroll up and down only');

@@ -43,23 +43,48 @@ export interface StudyApi {
 
 /** A hash that names no photo: a ledger's "seen" reset without marking one (docs/11 §13). */
 const NO_PHOTO = '0'.repeat(64);
+/** The development server's short session (`__etoileDev.studyShort`, T23-08): 0 is the whole queue. */
+export const devStudy = { cards: 0 };
 /** The gap between her photo's frame and the card under it (T23-07), in px. */
 const CARD_GAP = 6;
+
+/**
+ * Her photo whole in its frame (T23-08): never cut (contain), at the frame's foot and in the middle
+ * across, never zoomed (the slow zoom is the blurred copy's alone).
+ * @see docs/06_ui_ux.md §4.15
+ */
+export const PHOTO_FIT = { objectFit: 'contain', objectPosition: '50% 100%' } as const;
+
+/**
+ * The blurred, darkened copy of her photo over the whole screen behind the frame and the card
+ * (T23-08): what the photo leaves of its frame, and under the card's word, is her photo, not black.
+ * @see docs/06_ui_ux.md §4.15
+ */
+export function PhotoBackdrop({ url }: { url: string }) {
+  return (
+    <div className="study-backdrop" aria-hidden="true">
+      <img key={url} className="study-photo-blur" src={url} alt="" draggable={false} />
+    </div>
+  );
+}
 
 /**
  * Her photo's frame above the card on a portrait screen (T23-07): the session's `--study-card-space`
  * is the height the card takes at the bottom (and a small gap), so the card and its choices cover
  * nothing of her. It follows the card's own height (a written answer is taller than four choices);
  * a miss folding the card to its one line keeps the frame where it was (the photo does not jump).
+ * T23-08: with no card (the toast, the last photo) the last question's frame stays, so her photo
+ * does not move at the end.
  * @see docs/06_ui_ux.md §4.15
  */
 export function useCardSpace(session: HTMLElement | null, glass: HTMLElement | null, on: boolean): void {
   useLayoutEffect(() => {
     if (!session) return undefined;
-    if (!on || !glass) {
+    if (!on) {
       session.style.removeProperty('--study-card-space');
       return undefined;
     }
+    if (!glass) return undefined;
     const measure = () => {
       if (glass.querySelector('.learn-question.missed')) return;
       const space = Math.round(session.getBoundingClientRect().bottom - glass.getBoundingClientRect().top + CARD_GAP);
@@ -295,7 +320,7 @@ export function StudySession({
   // Her photo's frame ends above the card (T23-07, portrait).
   const [sessionEl, setSessionEl] = useState<HTMLDivElement | null>(null);
   const [glassEl, setGlassEl] = useState<HTMLDivElement | null>(null);
-  useCardSpace(sessionEl, glassEl, portrait && phase === 'QUIZ');
+  useCardSpace(sessionEl, glassEl, portrait);
   const [shake, setShake] = useState<{ kind: StudyShake; n: number } | null>(null);
   /** Shakes the photo layer (not under 「動きを減らす」). */
   const shakeIt = (kind: StudyShake) => {
@@ -385,9 +410,10 @@ export function StudySession({
   const fill = phase === 'QUIZ' ? Math.min(1, rights / Math.max(1, total)) : 1;
   // The last photo once the toast has gone; until then the session's.
   const shown = phase === 'QUIZ' || phase === 'TOAST' ? current : (last ?? current);
+  const photoUrl = shown?.kind === 'PHOTO' && shown.url ? shown.url : null;
   const photo =
-    shown?.kind === 'PHOTO' && shown.url ? (
-      <img key={shown.hash} className="study-photo" src={shown.url} alt={t('study.photoAlt', { name: her.name })} draggable={false} />
+    shown?.kind === 'PHOTO' && photoUrl ? (
+      <img key={shown.hash} className="study-photo" src={photoUrl} alt={t('study.photoAlt', { name: her.name })} draggable={false} style={PHOTO_FIT} />
     ) : shown ? (
       <div key={shown.kind} className="study-photo study-photo-art">
         <StagePicture who={{ ...her.who, ...(shown.kind === 'COSTUME' && her.costume ? { art: her.costume } : {}) }} club={club} />
@@ -396,6 +422,7 @@ export function StudySession({
   const ending = phase !== 'QUIZ';
   return (
     <div ref={setSessionEl} className={`study-session${ending ? ' ending' : ''}`} data-phase={phase} data-tier={flow.act}>
+      {photoUrl && <PhotoBackdrop url={photoUrl} />}
       {portrait && <OneScreen />}
       <div className="study-stage" aria-hidden={phase === 'QUIZ' ? undefined : 'true'}>
         <div ref={shot} className="study-shot" data-shake={shake ? `${shake.kind}:${shake.n}` : undefined}>
@@ -518,7 +545,9 @@ export function StudyTogether({
   if (!data) return <Loading text={t('learn.loading')} />;
   const begin = async (key: string, practice?: QueueCard[]) => {
     const [her, today, items, said] = await Promise.all([study.load(key), api.today(audio), api.items(), api.pairLines().catch(() => new Map<string, Said>())]);
-    const queue = practice ?? [...today.due, ...today.fresh];
+    const all = practice ?? [...today.due, ...today.fresh];
+    // The development server can make a session short (the layout check reaches its end, T23-08).
+    const queue = import.meta.env.DEV && devStudy.cards > 0 ? all.slice(0, devStudy.cards) : all;
     if (queue.length === 0) return setEmpty({ key, canAdd: true });
     setEmpty(null);
     setRun({ data: her, queue, items: new Map(items.map((x) => [x.id, x])), capped: today.capped, said });

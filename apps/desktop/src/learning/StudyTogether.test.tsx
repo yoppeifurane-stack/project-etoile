@@ -7,6 +7,8 @@
  */
 import { feltLog } from '../ui/feel.ts';
 import { createRequire } from 'node:module';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import initSqlJs from 'sql.js';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -318,7 +320,7 @@ describe('the session (docs/02 §10.13)', () => {
     expect(document.querySelector('.study-wrong')).toBeNull();
   });
 
-  it('portrait: her photo frame ends above the card (T23-07); a miss keeps it; the ending is whole again', async () => {
+  it('portrait: her photo frame ends above the card (T23-07); a miss keeps it; the toast and the end keep it too (T23-08)', async () => {
     vi.stubGlobal('matchMedia', (q: string) => ({ matches: q.includes('max-width'), media: q, addEventListener() {}, removeEventListener() {} }));
     // The card's top on a 375×667 screen: 440 with four choices, 611 once a miss folds it to one line.
     let glassTop = 440;
@@ -349,11 +351,59 @@ describe('the session (docs/02 §10.13)', () => {
       await answer(items, queue[1]!, true);
       await answer(items, queue[0]!, true);
       await waitFor(() => expect(document.querySelector('.study-session')!.getAttribute('data-phase')).not.toBe('QUIZ'));
-      expect(space()).toBe('');
+      // T23-08: no card at the toast, her photo where it was, whole (contained at the frame's foot).
+      expect(document.querySelector('.study-glass')).toBeNull();
+      expect(space()).toBe('233px');
+      const img = document.querySelector<HTMLImageElement>('img.study-photo')!;
+      expect([img.style.objectFit, img.style.objectPosition]).toEqual(['contain', '50% 100%']);
+      fireEvent.click(document.querySelector('.study-toast')!);
+      await waitFor(() => expect(document.querySelector('.study-final')).not.toBeNull());
+      expect(space()).toBe('233px');
+      expect(document.querySelector<HTMLImageElement>('img.study-photo')!.style.objectFit).toBe('contain');
     } finally {
       rect.mockRestore();
       vi.unstubAllGlobals();
     }
+  });
+
+  it('her photo whole (T23-08): contained at the frame foot, never zoomed; her blurred copy behind, the same picture, hidden from readers', async () => {
+    const api = await learning();
+    const { lib } = await photos();
+    await session(api, lib, 3);
+    const img = document.querySelector<HTMLImageElement>('img.study-photo')!;
+    expect(img.style.objectFit).toBe('contain');
+    // At the foot (the vertical position is 100%) and in the middle across.
+    expect(img.style.objectPosition).toBe('50% 100%');
+    expect(img.style.transform).toBe('');
+    const blur = document.querySelector<HTMLImageElement>('.study-backdrop img.study-photo-blur')!;
+    expect(blur.src).toBe(img.src);
+    expect(blur.alt).toBe('');
+    expect(blur.closest('[aria-hidden=true]')).not.toBeNull();
+    // Behind the frame and the card (before them in the session).
+    const order = [...document.querySelector('.study-session')!.children].map((e) => e.className);
+    expect(order.indexOf('study-backdrop')).toBeLessThan(order.indexOf('study-stage'));
+  });
+
+  it('the card (T23-08): its top is clear (no glass), the answers are glass; the photo never zoomed, the blurred copy alone', () => {
+    const css = readFileSync(join(dirname(fileURLToPath(import.meta.url)), '..', 'screens.css'), 'utf8');
+    const rule = (sel: string) => {
+      const at = css.indexOf(`\n${sel} {`);
+      expect(at, sel).toBeGreaterThanOrEqual(0);
+      return css.slice(at, css.indexOf('}', at));
+    };
+    const card = rule('.study-glass');
+    expect(card).toMatch(/background: transparent/);
+    expect(card).not.toMatch(/backdrop-filter/);
+    const answers = rule('.study-glass .learn-choices,\n.study-glass .learn-typed');
+    expect(answers).toMatch(/backdrop-filter: blur/);
+    expect(answers).toMatch(/background: rgba\(255, 255, 255/);
+    const photo = rule('.study-photo');
+    expect(photo).toMatch(/object-fit: contain/);
+    expect(photo).toMatch(/object-position: 50% 100%/);
+    expect(photo).not.toMatch(/animation|transform/);
+    expect(rule('.study-photo-blur')).toMatch(/animation: study-zoom/);
+    // The last photo with a mouse on it: the tap over it keeps no colour (a button hover turned it white).
+    expect(rule('.study-session .study-final:hover:not(:disabled)')).toMatch(/background: transparent/);
   });
 
   it('a missed card comes back once at the end, scored as today (the same api.answer calls)', async () => {
