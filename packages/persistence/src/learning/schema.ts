@@ -264,6 +264,16 @@ export const LEARNING_MIGRATION_0012: readonly string[] = [
   `ALTER TABLE learning_profile ADD COLUMN word_bank_date TEXT`,
 ];
 
+/**
+ * 0013 (T23-09, ADR-028): the version of the default forms a learner's settings follow, and the
+ * forms a switch set (shown once; null when there is nothing to tell). `switchForms` fills them.
+ * @see docs/02_gdd.md §10.2, docs/08_data_model.md §11
+ */
+export const LEARNING_MIGRATION_0013: readonly string[] = [
+  `ALTER TABLE learning_profile ADD COLUMN forms_version INTEGER NOT NULL DEFAULT 0`,
+  `ALTER TABLE learning_profile ADD COLUMN forms_notice TEXT`,
+];
+
 export const LEARNING_MIGRATIONS: readonly (readonly string[])[] = [
   LEARNING_MIGRATION_0001,
   LEARNING_MIGRATION_0002,
@@ -277,4 +287,5 @@ export const LEARNING_MIGRATIONS: readonly (readonly string[])[] = [
   LEARNING_MIGRATION_0010,
   LEARNING_MIGRATION_0011,
   LEARNING_MIGRATION_0012,
+  LEARNING_MIGRATION_0013,
 ];

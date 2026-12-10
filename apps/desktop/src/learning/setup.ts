@@ -7,6 +7,7 @@ import {
   installDeck,
   migrateLearning,
   reconcileSpends,
+  switchForms,
   type DeckInput,
   type LearningNumbers,
   type SqlExecutor,
@@ -49,6 +50,8 @@ export function prepareLearning(db: SqlExecutor, now: string): Promise<void> {
   if (!p) {
     p = (async () => {
       await migrateLearning(db);
+      // T23-09: the forms' default switched once (a notice tells it).
+      await switchForms(db, learningNumbers);
       for (const d of BUILTIN_DECKS) await installDeck(db, d, now);
     })();
     ready.set(db, p);

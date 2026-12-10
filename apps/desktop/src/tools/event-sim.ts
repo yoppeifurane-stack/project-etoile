@@ -6,7 +6,7 @@
  * of the events not seen yet, and how the characters are cast.
  * Run with vite-node (the worker's content is bundled by Vite):
  *   pnpm event-sim [--seasons 3] [--seed 20270301] [--fanService 1] [--romance 1] [--partners MANY] [--venues 1] [--open 1] [--answers 0] [--right 0.8] [--workers N] [--out reports]
- *   pnpm event-sim --learn standard|low|none   (the learning models of T23-04: 2 study days a week, all their cards / 1 day, the 10-minute course / none)
+ *   pnpm event-sim --learn standard|daily|low|none   (the learning models of T23-04, T23-09: 2 study days a week, the day's cards up to 100 / 6 days a week, up to 100 / 1 day, the 10-minute course / none)
  * @see docs/05_balance.md §13
  */
 import { createRequire } from 'node:module';
@@ -68,11 +68,12 @@ const rightRate = Number(arg('right', '0.8'));
  * and fill the tailwind's stock; an action costs its topics (`relationship.json` topicCosts) —
  * without them today's short talk (T19-04), else a rest. A locked scene is opened on a study day,
  * else it becomes a letter (not read). Messages come every `every` answers.
- * Absent: the earlier runs (topics not counted; `--open`, `--answers` as given).
+ * Absent: the earlier runs (topics not counted; `--open`, `--answers` as given). Since T23-09 every
+ * study day is at most the day's 100 (`pace.perDayMax`); `daily` studies 6 days a week (ADR-028).
  */
-const LEARN_MODELS: Record<string, { readonly days: number; readonly limit?: number }> = { standard: { days: 2 }, low: { days: 1, limit: 30 }, none: { days: 0 } };
+const LEARN_MODELS: Record<string, { readonly days: number; readonly limit?: number }> = { standard: { days: 2 }, daily: { days: 6 }, low: { days: 1, limit: 30 }, none: { days: 0 } };
 const learnArg = arg('learn', '');
-if (learnArg !== '' && !(learnArg in LEARN_MODELS)) throw new Error('--learn must be standard, low or none');
+if (learnArg !== '' && !(learnArg in LEARN_MODELS)) throw new Error('--learn must be standard, daily, low or none');
 const model = learnArg ? LEARN_MODELS[learnArg]! : null;
 /** -1: no model; 0: the model without study; 1: a model that studies. */
 const rightPerWeek = model === null ? -1 : model.days > 0 ? 1 : 0;
@@ -557,7 +558,7 @@ const text = [
   '',
   rightPerWeek < 0
     ? 'No model (`--learn`): actions need no topics.'
-    : `\`--learn ${learnArg}\`: ${model?.days ?? 0} study day(s) a week, ${model?.limit ? `the ${model.limit}-card course` : 'every card of the day'} (the learner of \`pnpm learn-sim\`, 87.5% right; a study day uses the day's action slots); a topic every ${topicRule.perTopic}, at most ${topicRule.cap}; costs talk ${costs.TALK} / session ${costs.COACHING} / outing ${costs.OUTING} / intimate spot ${costs.VENUE}. Short talks: actions the GM wanted without their topics, taken as today's short talk (T19-04); rests: the rest given up for want of topics.`,
+    : `\`--learn ${learnArg}\`: ${model?.days ?? 0} study day(s) a week, ${model?.limit ? `the ${model.limit}-card course` : `the day's cards up to ${learningJson.pace.perDayMax}`} (the learner of \`pnpm learn-sim\`, 87.5% right; a study day uses the day's action slots); a topic every ${topicRule.perTopic}, at most ${topicRule.cap}; costs talk ${costs.TALK} / session ${costs.COACHING} / outing ${costs.OUTING} / intimate spot ${costs.VENUE}. Short talks: actions the GM wanted without their topics, taken as today's short talk (T19-04); rests: the rest given up for want of topics.`,
   '',
   rightPerWeek < 0 ? '' : mdTable(['year', 'topics got', 'topics used', 'short talks', 'short (rests)', 'tailwind weeks', 'tailwind % (mean)', 'study days', 'cards / study day'], topicRows),
   '',

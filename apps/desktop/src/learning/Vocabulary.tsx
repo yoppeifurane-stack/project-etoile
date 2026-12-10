@@ -74,6 +74,17 @@ const REWARDS = (learningJson as unknown as { rewards: RewardConfig }).rewards;
 
 const tk = (k: string) => t(k as MessageKey);
 
+/**
+ * The one-time line of the forms' switch (T23-09): 「1日100問に合わせて、出題する形式を「意味を選ぶ」と
+ * 「聞いて意味を選ぶ」にしました（設定で変えられます）」.
+ * @see docs/02_gdd.md §10.2
+ */
+export function formsNoticeLine(forms: readonly Mode[]): string {
+  const names = forms.map((m) => `「${tk(`learn.mode.${m}`)}」`);
+  const list = names.length === 1 ? t('learn.formsNotice.only', { form: names[0]! }) : names.join(t('learn.formsNotice.and'));
+  return t('learn.formsNotice', { n: learningNumbers.pace.perDayMax, forms: list });
+}
+
 /** Sound for the screen: whether there is any, and saying a text. */
 export interface Voice {
   readonly available: () => Promise<boolean>;
@@ -386,6 +397,18 @@ function Study({
     loadTickets();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+  // T23-09: the forms switched to fit a day of 100, told once (on this visit; marked told at once).
+  const [formsNote, setFormsNote] = useState<Mode[] | null>(null);
+  useEffect(() => {
+    void api
+      .formsNotice()
+      .then((list) => {
+        if (!list) return;
+        setFormsNote(list);
+        void api.seeFormsNotice();
+      })
+      .catch(() => undefined);
+  }, [api]);
   const running = session !== null;
   useEffect(() => {
     onSession(running);
@@ -606,6 +629,11 @@ function Study({
       {rankUp && <RankUp rank={rankUp} onClose={closeRankUp} />}
       {rank && <RankBadge rank={rank} />}
       <GoalBar goal={today.goal} />
+      {formsNote && (
+        <p className="learn-forms-notice" role="status">
+          {formsNoticeLine(formsNote)}
+        </p>
+      )}
       <p className="learn-pace">
         {t('learn.pace.met', { n: today.pace.met, total: today.pace.total })}
         {today.pace.met < today.pace.total && <> · {t(today.pace.left.years === 0 ? 'learn.pace.leftMonths' : today.pace.left.months === 0 ? 'learn.pace.leftYears' : 'learn.pace.left', { y: today.pace.left.years, m: today.pace.left.months })}</>}
@@ -1184,6 +1212,8 @@ function Settings({ api, prefs, onPrefs }: { api: LearningApi; prefs: LearnPrefs
           />
         ))}
         <p className="help">{t(s.modes.includes('RECOG') ? 'learn.settings.modesHelp' : 'learn.settings.noRecog')}</p>
+        {/* T23-09: more forms than a day of 100 holds put reviews off to the next study day. */}
+        <p className="help learn-forms-day">{t('learn.settings.formsDay', { n: learningNumbers.pace.perDayMax })}</p>
       </fieldset>
       <fieldset>
         <legend>{t('learn.settings.partner')}</legend>

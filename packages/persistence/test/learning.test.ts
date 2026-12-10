@@ -9,7 +9,9 @@ import { readFileSync } from 'node:fs';
 import {
   askedModes,
   beginSpend,
-  DEFAULT_MODES,
+  formsNotice,
+  seeFormsNotice,
+  switchForms,
   enabledItems,
   LEARNING_MIGRATIONS,
   gameKey,
@@ -42,7 +44,7 @@ import {
   type LearningNumbers,
 } from '../src/index.ts';
 import { nodeSqliteExecutor } from '../src/node.ts';
-import { todaysQueue, MODES, type CardMemory, type Mode } from '@etoile/learning';
+import { dayLimit, todaysQueue, MODES, type CardMemory, type Mode } from '@etoile/learning';
 
 const root = new URL('../../../content/', import.meta.url);
 const cfg = JSON.parse(readFileSync(new URL('learning.json', root), 'utf8')) as LearningNumbers;
@@ -161,7 +163,8 @@ describe('learning.db', () => {
       memory: { state: Number(r['state']), due: String(r['due']) } as CardMemory,
       rank: Number(r['freq_rank']),
     }));
-    const full = todaysQueue(all, t, (await wordPace(db, '2027-01-11', cfg)).now);
+    const pace = await wordPace(db, '2027-01-11', cfg);
+    const full = todaysQueue(all, t, pace.now, dayLimit(pace.perDay, MODES, cfg.pace));
     const ids = (xs: readonly { cardId: number }[]) => xs.map((x) => x.cardId);
     assert.ok(q.due.length > 10 && q.fresh.some((c) => c.mode !== 'RECOG'), 'a queue with due cards and opened forms');
     assert.deepEqual(ids(q.due), ids(full.due));
@@ -171,7 +174,7 @@ describe('learning.db', () => {
   it('only the forms asked come; the others wait as they are and come back (T9-09)', async () => {
     const db = await learningDb();
     await installDeck(db, deck, NOW);
-    assert.deepEqual((await learningSettings(db, cfg)).modes, ['RECOG', 'RECALL', 'LISTEN', 'CONTEXT']);
+    assert.deepEqual((await learningSettings(db, cfg)).modes, MODES.filter((m) => cfg.forms.default.includes(m)));
     await saveLearningSettings(db, { bonusStrength: 'STANDARD', paceYears: 4, modes: MODES });
     await wordsWaitingNow(db, 40);
     for (const c of (await todaysCards(db, NOW, '2027-01-05', cfg)).fresh)
@@ -180,21 +183,78 @@ describe('learning.db', () => {
     const all = await todaysCards(db, t, '2027-01-15', cfg);
     const modesOf = (q: typeof all) => new Set([...q.due, ...q.fresh].map((c) => c.mode));
     assert.ok(modesOf(all).has('SOUND') || modesOf(all).has('GENDER') || modesOf(all).has('DICTATION'), 'every form while all are on');
-    await saveLearningSettings(db, { bonusStrength: 'STANDARD', paceYears: 4, modes: DEFAULT_MODES });
+    await saveLearningSettings(db, { bonusStrength: 'STANDARD', paceYears: 4, modes: cfg.forms.default });
     const four = await todaysCards(db, t, '2027-01-15', cfg);
-    for (const m of modesOf(four)) assert.ok(DEFAULT_MODES.includes(m), m);
+    for (const m of modesOf(four)) assert.ok(cfg.forms.default.includes(m), m);
     const [kept] = await db.query(`SELECT COUNT(*) AS n FROM vocab_cards WHERE mode = 'SOUND'`);
     assert.ok(Number(kept!['n']) > 0, 'the cards are kept');
     await saveLearningSettings(db, { bonusStrength: 'STANDARD', paceYears: 4, modes: MODES });
     assert.deepEqual([...(await todaysCards(db, t, '2027-01-15', cfg)).due].map((c) => c.cardId), all.due.map((c) => c.cardId), 'back on: where they were');
-    assert.deepEqual(askedModes(['SOUND', 'junk']), ['SOUND']);
-    assert.deepEqual(askedModes([]), [...DEFAULT_MODES]);
+    assert.deepEqual(askedModes(['SOUND', 'junk'], cfg.forms.default), ['SOUND']);
+    assert.deepEqual(askedModes([], cfg.forms.default), MODES.filter((m) => cfg.forms.default.includes(m)));
+  });
+
+  it('a study day is 100 questions at most; those graded today count (T23-09)', async () => {
+    const db = await learningDb();
+    await installDeck(db, deck, NOW);
+    await saveLearningSettings(db, { bonusStrength: 'STANDARD', paceYears: 4, modes: ['RECOG'] });
+    // 150 words met long ago, all due now.
+    const met = await db.query(`SELECT card_id FROM vocab_cards WHERE mode = 'RECOG' ORDER BY card_id LIMIT 150`);
+    await db.execBatch(
+      met.map((r, i) => ({ sql: `UPDATE vocab_cards SET state = 2, due = ?, stability = 10, difficulty = 5, reps = 3, scheduled_days = 10, last_review = '2026-12-20T09:00:00.000Z' WHERE card_id = ?`, params: [new Date(Date.parse(NOW) - (200 - i) * 3_600_000).toISOString(), Number(r['card_id'])] })),
+    );
+    await wordsWaitingNow(db, 20);
+    const q = await todaysCards(db, NOW, '2027-01-05', cfg);
+    // The day's share rounded up (one deck of 500 words here: 1 a day; the built-in 6,160: 5).
+    const share = Math.ceil((await wordPace(db, '2027-01-05', cfg)).perDay - 1e-9);
+    assert.equal(q.due.length + q.fresh.length, 100);
+    assert.equal(q.fresh.length, share, 'the day\'s share of new words first');
+    assert.deepEqual(q.due.map((c) => c.cardId), met.slice(0, 100 - share).map((r) => Number(r['card_id'])), 'then the oldest due');
+    // 30 answered today: 70 left today.
+    for (const c of q.due.slice(0, 30)) await recordReview(db, { cardId: c.cardId, verdict: 'CORRECT', responseMs: 2000, now: later(1), localDate: '2027-01-05' }, cfg);
+    const after = await todaysCards(db, later(2), '2027-01-05', cfg);
+    assert.equal(after.due.length + after.fresh.length, 70);
+    // The next study day: 100 again, the reviews left first by their age.
+    const next = await todaysCards(db, '2027-01-06T09:00:00.000Z', '2027-01-06', cfg);
+    assert.equal(next.due.length + next.fresh.length, 100);
+  });
+
+  it('the forms switched once to the new default, with a notice; the cards kept (T23-09)', async () => {
+    const v1: LearningNumbers = { ...cfg, forms: { default: ['RECOG', 'LISTEN'], version: cfg.forms.version + 1 } };
+    // A learner of the four forms who has studied.
+    const db = await learningDb();
+    await installDeck(db, deck, NOW);
+    await saveLearningSettings(db, { bonusStrength: 'MODEST', paceYears: 6, modes: ['RECOG', 'RECALL', 'LISTEN', 'CONTEXT'] });
+    const [c] = (await todaysCards(db, NOW, '2027-01-05', cfg)).fresh;
+    await recordReview(db, { cardId: c!.cardId, verdict: 'CORRECT', responseMs: 2000, now: NOW, localDate: '2027-01-05' }, cfg);
+    const [before] = await db.query('SELECT COUNT(*) AS n FROM vocab_cards');
+    await switchForms(db, v1);
+    const s = await learningSettings(db, v1);
+    assert.deepEqual(s.modes, ['RECOG', 'LISTEN']);
+    assert.equal(s.bonusStrength, 'MODEST', 'the other settings kept');
+    assert.equal(s.paceYears, 6);
+    assert.deepEqual(await formsNotice(db), ['RECOG', 'LISTEN']);
+    const [kept] = await db.query('SELECT COUNT(*) AS n FROM vocab_cards');
+    assert.equal(kept!['n'], before!['n'], 'no card removed');
+    assert.equal((await db.query(`SELECT COUNT(*) AS n FROM review_logs`))[0]!['n'], 1, 'the records kept');
+    await seeFormsNotice(db);
+    assert.equal(await formsNotice(db), null, 'told once');
+    // Once: forms chosen after the switch stay.
+    await saveLearningSettings(db, { ...s, modes: ['RECOG', 'RECALL', 'LISTEN'] });
+    await switchForms(db, v1);
+    assert.deepEqual((await learningSettings(db, v1)).modes, ['RECOG', 'RECALL', 'LISTEN']);
+    assert.equal(await formsNotice(db), null);
+    // A new learner: the default, nothing to tell.
+    const fresh = await learningDb();
+    await switchForms(fresh, v1);
+    assert.deepEqual((await learningSettings(fresh, v1)).modes, ['RECOG', 'LISTEN']);
+    assert.equal(await formsNotice(fresh), null);
   });
 
   it('no daily cap (T23-04)', async () => {
     const db = await learningDb();
     await installDeck(db, deck, NOW);
-    await saveLearningSettings(db, { bonusStrength: 'STANDARD', paceYears: 4, modes: DEFAULT_MODES });
+    await saveLearningSettings(db, { bonusStrength: 'STANDARD', paceYears: 4, modes: cfg.forms.default });
     const cards = await db.query(`SELECT card_id FROM vocab_cards WHERE mode = 'RECOG' ORDER BY card_id LIMIT 80`);
     let total = 0;
     for (const c of cards) total += (await recordReview(db, { cardId: Number(c['card_id']), verdict: 'CORRECT', responseMs: 2000, now: NOW, localDate: '2027-01-05' }, cfg)).earned;

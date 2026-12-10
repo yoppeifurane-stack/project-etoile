@@ -1,4 +1,4 @@
-/** T23-04: the learner of `pnpm learn-sim` — deterministic, the pace, every card of the day, no cap. */
+/** T23-04, T23-09: the learner of `pnpm learn-sim` — deterministic, the pace, the cards of the day up to 100, no points cap. */
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -37,5 +37,19 @@ describe('learn-sim (T23-04)', () => {
     assert.ok(r.reviews + r.fresh <= 30);
     const big = createLearner(builtinItems(), cfg, { years: 1, right: 1, seed: 1, start: '2027-03-01' }).study('2027-03-02');
     assert.ok(big.points > 150, `no cap at 150: ${big.points}`);
+  });
+  it('T23-09: at most 100 a study day, the rest left for the next; 0 lifts the limit; the same each run', () => {
+    const o = { days: 6, years: 1, pace: 1, right: 0.875, seed: 1, start: '2027-03-01', forms: ['RECOG', 'LISTEN'] as const };
+    const a = runLearner(items, cfg, { ...o, forms: [...o.forms] });
+    assert.deepEqual(runLearner(items, cfg, { ...o, forms: [...o.forms] }), a);
+    const row = a.rows[0]!;
+    assert.ok(row.maxSession <= 100, `${row.maxSession}`);
+    assert.ok(row.sessions >= 312 && row.sessions <= 314, `6 days a week: ${row.sessions}`);
+    // 600 words are few: a limit of 20 shows the reviews left for the next study day.
+    const tight = runLearner(items, cfg, { ...o, forms: [...o.forms], perDayMax: 20 }).rows[0]!;
+    assert.ok(tight.maxSession <= 20 && tight.maxBacklog > 0, `${tight.maxSession} ${tight.maxBacklog}`);
+    const free = runLearner(items, cfg, { ...o, forms: [...o.forms], perDayMax: 0 }).rows[0]!;
+    assert.ok(free.maxSession > 20 && free.maxBacklog === 0, `no limit: ${free.maxSession}`);
+    assert.deepEqual(STUDY_WEEKDAYS[6], [1, 2, 3, 4, 5, 6]);
   });
 });

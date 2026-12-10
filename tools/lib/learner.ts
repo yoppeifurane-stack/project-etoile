@@ -1,6 +1,7 @@
 /**
  * A learner of the learning calendar (T23-04, docs/05 §8): the built-in words' cards in the
- * default forms, the new words' pace (`pace.ts`), today's queue (`todaysQueue`), FSRS
+ * default forms, the new words' pace (`pace.ts`), today's queue (`todaysQueue`, at most 100 a day
+ * since T23-09), FSRS
  * (`reviewCard`), the points (`answerPoints`), the topics' count and the tailwind's answers — the
  * learning package's own pure functions, stepped by study days. A share of the answers is right
  * (Good), the rest wrong (Again), from a seed. Used by `pnpm learn-sim` and the event-sim's model.
@@ -10,6 +11,7 @@ import {
   CARD_STATES,
   answerPoints,
   cardModes,
+  dayLimit,
   newCardMemory,
   reviewCard,
   seededRandom,
@@ -27,8 +29,8 @@ import {
   type WordBank,
 } from '../../packages/learning/src/index.ts';
 
-/** The default forms (docs/02 §10.2): recognition, recall, listening, context. */
-export const DEFAULT_FORMS: readonly Mode[] = ['RECOG', 'RECALL', 'LISTEN', 'CONTEXT'];
+/** The four forms asked by default before T23-09 (docs/02 §10.2): recognition, recall, listening, context. */
+export const FOUR_FORMS: readonly Mode[] = ['RECOG', 'RECALL', 'LISTEN', 'CONTEXT'];
 
 /** One study session's numbers. */
 export interface SessionResult {
@@ -43,12 +45,16 @@ export interface SessionResult {
   readonly points: number;
   /** Graded right answers: toward topics (one every `perTopic`) and the tailwind's stock. */
   readonly gradedRight: number;
+  /** The due cards left for the next study day (over the day's limit, T23-09). */
+  readonly backlog: number;
 }
 
 export interface LearnerConfig {
   readonly srs: SrsConfig;
   readonly rewards: RewardConfig;
   readonly pace: PaceConfig;
+  /** The forms asked by default (T23-09, `content/learning.json` `forms`). */
+  readonly forms: { readonly default: readonly Mode[] };
 }
 
 export interface Learner {
@@ -63,8 +69,14 @@ export interface Learner {
  * A new learner of `items` (the built-in decks' words) in `forms`, at one round in `years`.
  * `right`: the share answered right. Deterministic for a seed.
  */
-export function createLearner(items: readonly VocabItem[], cfg: LearnerConfig, o: { readonly years: number; readonly right: number; readonly seed: number; readonly forms?: readonly Mode[]; readonly start: string }): Learner {
-  const forms = o.forms ?? DEFAULT_FORMS;
+export function createLearner(
+  items: readonly VocabItem[],
+  cfg: LearnerConfig,
+  o: { readonly years: number; readonly right: number; readonly seed: number; readonly forms?: readonly Mode[]; readonly start: string; readonly perDayMax?: number },
+): Learner {
+  const forms = o.forms ?? cfg.forms.default;
+  // A study day's limit (T23-09): the content's, or none with 0.
+  const pace = { ...cfg.pace, perDayMax: o.perDayMax ?? cfg.pace.perDayMax };
   const blank = newCardMemory(`${o.start}T00:00:00.000Z`);
   const cards: QueueCard[] = [];
   const sorted = [...items].sort((a, b) => (a.freqRank ?? 1e9) - (b.freqRank ?? 1e9) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
@@ -82,7 +94,9 @@ export function createLearner(items: readonly VocabItem[], cfg: LearnerConfig, o
       // In the evening of the day: every card due by then.
       const now = `${date}T20:00:00.000Z`;
       const waiting = wordsWaiting(bank, date, perDay, cfg.pace);
-      const q = todaysQueue(cards, now, wordsNow(waiting));
+      const t = Date.parse(now);
+      const dueAll = cards.reduce((a, c) => a + (c.memory.state !== CARD_STATES.NEW && Date.parse(c.memory.due) <= t ? 1 : 0), 0);
+      const q = todaysQueue(cards, now, wordsNow(waiting), pace.perDayMax > 0 ? dayLimit(perDay, forms, pace) : undefined);
       const all = [...q.due, ...q.fresh];
       const take = limit === undefined ? all : all.slice(0, limit);
       let reviews = 0;
@@ -108,7 +122,7 @@ export function createLearner(items: readonly VocabItem[], cfg: LearnerConfig, o
       }
       met += newWords;
       bank = { words: Math.max(0, waiting - newWords), date };
-      return { date, reviews, fresh, newWords, right, points: points * cfg.rewards.strength.STANDARD, gradedRight };
+      return { date, reviews, fresh, newWords, right, points: points * cfg.rewards.strength.STANDARD, gradedRight, backlog: dueAll - reviews };
     },
   };
 }
