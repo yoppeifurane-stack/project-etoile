@@ -41,7 +41,6 @@ describe('the invitations to the intimate spots (ADR-018)', () => {
         club={{ colors: { primary: '#123456', secondary: '#ffffff' } }}
         time="night"
         busy={false}
-        romance={2}
         invites={outside}
         onGo={() => {}}
         onVenue={onVenue}

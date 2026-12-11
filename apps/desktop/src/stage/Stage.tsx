@@ -2,6 +2,10 @@
  * The stage (docs/06 §4.0, ADR-008, T6-05): the home screen. The day's header, the notices, one
  * picture of a character the height of the screen, the dialogue box and the commands. 「絵だけ見る」
  * hides the rest; the old dashboard and the other screens are reached from the commands.
+ * T25-01: one header (the date and the phase, the next game and the record, the goal's, the
+ * stamina's and the topics' chips, the week's plan only when it has practice or a game), the picture
+ * bigger, four tiles in one row (talk, coaching, going out, French) with their preview in words,
+ * 「休む」 a small button beside the main one, the team's dark ground behind it all.
  * @see docs/06_ui_ux.md §4.0
  */
 import { studyDayTileWords, studyDayWords } from '../learning/studyDay.ts';
@@ -17,7 +21,7 @@ import { addDays, artFor, dayKind, dayNumber, type DayAction, type Recommendatio
 import type { ClubRef, DashboardData, DecisionChoiceId, DecisionResult, EventOutcome, EventView, StageData, StageNotice, VenueView, PromiseView } from '../ipc/protocol.ts';
 import { PromiseCards } from '../learning/Messages.tsx';
 import { Button, CommandTile } from '../ui/controls.tsx';
-import { MoraleBadge, NameTag, SpeechBubble, StaminaGauge, WeekBadge, WeekStrip, type PlanDay } from '../ui/game.tsx';
+import { NameTag, SpeechBubble, StaminaWords, WeekStrip, type PlanDay } from '../ui/game.tsx';
 import { t, type MessageKey } from '../i18n/index.ts';
 import { useArt, wholeUrl } from '../art/library.ts';
 import { ScenePhotoSheet, useVenuePhoto } from '../album/ScenePhotos.tsx';
@@ -39,7 +43,7 @@ import { SceneBackdrop } from '../scene/SceneBackdrop.tsx';
 import { sceneBackground } from './background.ts';
 import { EventPlayer, eventFigure, eventSideCast, outcomeLines } from './EventPlayer.tsx';
 import { PressCard } from './Press.tsx';
-import { homeRecommendation, previewWords, tilePreview } from './recommend.ts';
+import { goOutWords, homeRecommendation, previewWords, tilePreview } from './recommend.ts';
 import { GoalBand, GoalsSheet } from './Goals.tsx';
 import { DecisionSheet, DecisionTag } from './Decision.tsx';
 import { Ceremony } from '../ui/Ceremony.tsx';
@@ -178,8 +182,6 @@ export function VenuePicker({ venues, busy, onGo, onBack }: { venues: readonly V
     </div>
   );
 }
-/** The day's actions' icons (T10-09). */
-const ACTION_ICON: Readonly<Record<'TALK' | 'OUTING' | 'VENUE' | 'COACHING', IconName>> = { TALK: 'bubble', OUTING: 'walk', VENUE: 'sparkle', COACHING: 'whistle' };
 /** The recommendation's icon (T18-03). */
 const REC_ICON: Readonly<Record<Recommendation['kind'], IconName>> = {
   EVENT: 'bubble',
@@ -231,6 +233,7 @@ export function Stage({
   onDecide,
   onDecided,
   paris,
+  onHelp,
 }: {
   data: StageData;
   dashboard: DashboardData;
@@ -276,6 +279,8 @@ export function Stage({
   onDecided?: () => void;
   /** The Paris map (T15-06): which outing spots are open; without it (no learning.db) all are. */
   paris?: { readonly load: () => Promise<DistrictView[]> } | undefined;
+  /** The screen's 「？」 (T7-04): on the home's header on a phone, where the app's bar is left out (T25-01). */
+  onHelp?: () => void;
 }) {
   // The stage is one screen by itself (ADR-015): the section's flow does not page it.
   useOneScreen();
@@ -335,8 +340,9 @@ export function Stage({
   useEffect(() => {
     document.documentElement.dataset.tone = tone;
   }, [tone]);
-  const backdrop = <SceneBackdrop css={sceneBackground(scene, picked?.url, dashboard.user?.colors?.primary, picked?.fit)} file={picked?.file} url={picked?.url} fit={picked?.fit} />;
-  const outingLabel = t(data.settings.romance === 0 ? 'day.action.OUTING_FRIEND' : 'day.action.OUTING');
+  // T25-01: the home's own place without a picture on the team's dark ground (not the place's pale
+  // gradient); an event or an outing at its spot keeps the spot's colours.
+  const backdrop = <SceneBackdrop css={sceneBackground(scene, picked?.url, dashboard.user?.colors?.primary, picked?.fit, place ? undefined : 'team')} file={picked?.file} url={picked?.url} fit={picked?.fit} />;
   const user = dashboard.user;
   const nm = dashboard.nextMatch;
   const watchable = Boolean(c.game?.today && !c.game.played && nm?.thisTurn);
@@ -371,10 +377,6 @@ export function Stage({
   // Today's recommendation (T18-03, docs/02 §17.1): the home's one primary button.
   const chapterPending = Boolean(data.chapter) && chapterShown !== data.chapter?.id && !locked;
   const rec = homeRecommendation(data, topics ? { held: topics.state.held.length, cardsLeft: topics.cardsLeft ?? 0 } : undefined, watchable, studied);
-  // The first hour's guide (T22-05): the tiles other than its step's are quieter, still tappable.
-  const guided = rec.reason.startsWith('FIRST_');
-  const quiet = (tile: 'TALK' | 'OUTING' | 'VENUE' | 'COACHING' | 'FRENCH' | 'OFFICE' | 'REST' | 'NEXT') =>
-    guided && !(tile === rec.kind || (tile === 'FRENCH' && rec.kind === 'STUDY') || (tile === 'NEXT' && rec.kind === 'NEXT'));
   const recName = rec.partner?.name ?? '';
   const runRec = () => {
     switch (rec.kind) {
@@ -407,8 +409,46 @@ export function Stage({
   };
   // The study day's preview (T23-03): in an action slot, what studying today would bring.
   const studyPv = c.actionSlot && topics?.studyDay && topics.studyDay.cards > 0 ? studyDayWords(topics.studyDay) : undefined;
-  const studyTile = c.actionSlot && topics?.studyDay && topics.studyDay.cards > 0 ? studyDayTileWords(topics.studyDay) : undefined;
+  // The French tile (T25-01): in an action slot it uses the day (ADR-026) — 「1日使う」 and today's new
+  // words and reviews; none left today, 「今日の分は終わり」 (still pressable: the learning screen).
+  const sd = topics?.studyDay;
+  const frenchNotes = !sd ? [] : sd.cards <= 0 ? [t('home.pv.studyDone')] : c.actionSlot ? [t('home.pv.usesDay'), studyDayTileWords(sd)] : [];
   const recChips = [...previewWords(rec.preview), ...(rec.kind === 'STUDY' && studyPv ? [studyPv] : [])];
+  // The header's phase chip (T25-01): the week's badge in words (「第3週」「オフ1」).
+  const phase = weekBadgeOf(c.turnCode);
+  const plan = weekPlan(c);
+  // The tiles (T25-01): talk, coaching, going out, French — 「表示 最小」 coaching and French.
+  const held = topics?.state.held.length;
+  const minimal = data.settings.display === 'MINIMAL';
+  const partners = Boolean(data.outing?.partners.length);
+  // 「出かける」 is the outing and the intimate spots in one; their preview is one range while a spot is open.
+  const venuesOpen = Boolean(data.venues && [...data.venues.facility, ...data.venues.outside].some((v) => !v.locked));
+  const outPv = previewWords(tilePreview('OUTING', held), true);
+  const goOut = goOutWords(tilePreview('OUTING', held), venuesOpen ? tilePreview('VENUE', held) : undefined);
+  const venuePv = previewWords(tilePreview('VENUE', held), true);
+  const talkPv = tilePreview('TALK', held, data.shortTalk);
+  const tiles = [
+    ...(c.actionSlot && !minimal
+      ? [<CommandTile key="TALK" icon="bubble" label={talkPv.short ? t('day.action.TALK_SHORT') : t('day.action.TALK')} disabled={locked} note={previewWords(talkPv, true)} onClick={press(() => need('TALK', () => onAction('TALK')))} />]
+      : []),
+    ...(c.actionSlot
+      ? [<CommandTile key="COACHING" icon="whistle" label={t('day.action.COACHING')} disabled={locked} note={previewWords(tilePreview('COACHING', held), true)} onClick={press(() => need('COACHING', () => onAction('COACHING')))} />]
+      : []),
+    ...(c.actionSlot && !minimal
+      ? [
+          <CommandTile
+            key="GO_OUT"
+            icon={data.settings.romance === 0 ? 'walk' : 'heart'}
+            tone={data.settings.romance === 0 ? 'violet' : 'heart'}
+            label={t('home.goOut')}
+            disabled={locked || !(partners || data.venues)}
+            note={goOut}
+            onClick={press(() => (partners ? need('OUTING', () => setInviting('outing')) : need('VENUE', () => setInviting('venue'))))}
+          />,
+        ]
+      : []),
+    <CommandTile key="FRENCH" icon="book" label={t('stage.french')} rim="gold" note={frenchNotes} onClick={press(() => onOpen('VOCABULARY'))} />,
+  ];
   // What the home shows big (T12-00, ADR-016): one place decides, so the home and the collaboration
   // art (T12-10, which adds `collab` here while no event plays) stay out of each other's way.
   const homeCollab = useHomeCollab();
@@ -459,8 +499,8 @@ export function Stage({
           club={user}
           time={data.scene.time}
           busy={busy}
-          romance={data.settings.romance}
-          {...(data.venues ? { invites: data.venues.outside } : {})}
+          {...(data.venues ? { invites: data.venues.outside, facility: data.venues.facility } : {})}
+          preview={{ spot: outPv, venue: venuePv }}
           onGo={(partner, spot) => {
             setInviting(null);
             onOuting(partner, spot);
@@ -495,14 +535,25 @@ export function Stage({
     // commands step aside (T11-01): nothing looks pressable but greyed, the picture gets the room.
     <section className={`stage ds-home${idle ? '' : ' talking'}${event || venueScene || shownOutcome ? ' in-event' : ''}`} data-scene={scene.key} aria-label={t('stage.heading')}>
       {backdrop}
-      {/* The day (T12-13, docs/06 §3.2・§4.0): the week's badge, the date and the days to the game. */}
-      <header className="stage-header home-top">
-        <WeekBadge {...weekBadgeOf(c.turnCode)} />
-        <p className="home-day">
-          <strong>{dayLabel(c.date, c.weekday)}</strong>
-          <span className="home-sky">
-            {t(`day.slot.${c.slot}`)}・{t('day.sky', { weather: t(`day.weather.${c.weather}`), temp: c.temperature })}
-          </span>
+      {/* The day in one header (T25-01, docs/06 §4.0): the date and the phase; the next game and the
+          record; the goal's, the stamina's and the topics' chips; the week's plan when it has practice or
+          a game. On a phone the app's bar is left out and its 「？」 is here. */}
+      <header className="stage-header home-top home-head">
+        <div className="home-head-top">
+          <p className="home-day">
+            <strong>{dayLabel(c.date, c.weekday)}</strong>
+            <span className="home-phase">{phase.week !== undefined ? t('ds.week.aria', { n: phase.week }) : phase.word}</span>
+            <span className="home-sky">
+              {t(`day.slot.${c.slot}`)}・{t('day.sky', { weather: t(`day.weather.${c.weather}`), temp: c.temperature })}
+            </span>
+          </p>
+          {onHelp && (
+            <button type="button" className="home-help" onClick={onHelp} aria-label={t('help.openLabel')} title={t('help.openLabel')}>
+              {t('help.open')}
+            </button>
+          )}
+        </div>
+        <p className="home-next-line">
           {c.game && !c.game.played ? (
             <span className="home-countdown" aria-label={t('stage.nextGame', { team: c.game.opponent, venue: t(c.game.home ? 'stage.home' : 'stage.away'), days: Math.max(0, dayNumber(c.game.date) - dayNumber(c.date)) })}>
               <span aria-hidden="true">
@@ -521,29 +572,10 @@ export function Stage({
               </span>
             </span>
           ) : nm ? (
-            <span className="home-countdown">{t('stage.nextMatch', { turn: formatTurn(nm.turnCode), team: nm.opponent.abbr })}</span>
+            <span className="home-countdown">{t('home.head.next', { turn: formatTurn(nm.turnCode), team: nm.opponent.abbr })}</span>
           ) : null}
-        </p>
-        {/* The goals' band (T19-01): this season's and this week's; pressed, the goals' screen. */}
-        {data.goals && <GoalBand goals={data.goals} onOpen={() => setGoalsOpen(true)} />}
-      </header>
-      {/* The squad's stamina and morale; pressed, the team's state with its five ranks (T12-17). */}
-      {data.team && (
-        <button type="button" className="home-status" aria-label={t('stage.detail')} onClick={press(() => onOpen('DASHBOARD_DETAIL'))}>
-          <StaminaGauge value={100 - data.team.fatigue} />
-          <MoraleBadge level={data.team.face} />
-        </button>
-      )}
-      <WeekStrip days={weekPlan(c)} />
-      <div className="stage-middle">
-        {picture}
-        <div className="home-tags">
-          {/* A decision card first (T21-06): above her line's bubble on a phone. */}
-          {data.decision && onDecide && <DecisionTag card={data.decision} onOpen={() => setDecisionOpen(true)} />}
-          {topics && <TopicCount topics={topics.state} {...(topics.resources ? { onOpen: () => setResOpen(true) } : {})} />}
-          {resOpen && topics?.resources && <Resources load={topics.resources} onClose={() => setResOpen(false)} />}
-          {/* The record and the cash (T10-09); read out as one line. */}
-          <span className="stage-record home-tag" aria-label={t('stage.record', { turn: formatTurn(c.turnCode), w: user.wins, l: user.losses, place: user.place })}>
+          {/* The record (T10-09); read out as one line. */}
+          <span className="stage-record" aria-label={t('stage.record', { turn: formatTurn(c.turnCode), w: user.wins, l: user.losses, place: user.place })}>
             <span aria-hidden="true">
               <b className="big-num">{user.wins}</b>
               {t('stage.win')}
@@ -552,7 +584,33 @@ export function Stage({
             </span>{' '}
             <span aria-hidden="true">{t('stage.standing', { place: user.place })}</span>
           </span>
-          <span className="home-cash home-tag">{t('stage.cash', { cash: data.cash.toFixed(1) })}</span>
+          <span className="home-cash">{t('stage.cash', { cash: data.cash.toFixed(1) })}</span>
+        </p>
+        {(data.goals || data.team || topics) && (
+          <div className="home-chips">
+            {/* The goal (T19-01): pressed, the goals' screen. */}
+            {data.goals && <GoalBand goals={data.goals} onOpen={() => setGoalsOpen(true)} />}
+            {/* The squad's stamina and morale; pressed, the team's state with its five ranks (T12-17). */}
+            {data.team && (
+              <button type="button" className="home-status home-chip" aria-label={t('stage.detail')} onClick={press(() => onOpen('DASHBOARD_DETAIL'))}>
+                <StaminaWords value={100 - data.team.fatigue} level={data.team.face} />
+              </button>
+            )}
+            {/* The topics (ADR-021, T22-04): pressed, the resources' sheet. */}
+            {topics && <TopicCount chip topics={topics.state} {...(topics.resources ? { onOpen: () => setResOpen(true) } : {})} />}
+          </div>
+        )}
+        {/* The week's plan (T12-13): not in a week of rest only. */}
+        {plan.some((d) => d.kind !== 'off') && <WeekStrip compact days={plan} />}
+      </header>
+      {resOpen && topics?.resources && <Resources load={topics.resources} onClose={() => setResOpen(false)} />}
+      <div className="stage-middle">
+        {picture}
+        {/* What comes now and then (T25-01: the record and the topics are in the header, off the picture):
+            a decision card, the notices, the preseason game's score. */}
+        <div className="home-tags">
+          {/* A decision card first (T21-06): above her line's bubble on a phone. */}
+          {data.decision && onDecide && <DecisionTag card={data.decision} onOpen={() => setDecisionOpen(true)} />}
           {notices.length === 0 ? (
             <span className="muted home-nonotice">{t('stage.noNotices')}</span>
           ) : (
@@ -631,30 +689,14 @@ export function Stage({
           )}
         </div>
       )}
-      <nav ref={commands} className={`stage-commands ds-tiles${c.actionSlot && data.settings.display !== 'MINIMAL' ? ' seven' : ''}`} aria-label={t('day.actions')}>
-        {c.actionSlot &&
-          (data.settings.display === 'MINIMAL' ? (['COACHING'] as const) : (['TALK', 'OUTING', 'VENUE', 'COACHING'] as const)).map((a) => (
-            <CommandTile
-              key={a}
-              icon={a === 'OUTING' ? (data.settings.romance === 0 ? 'walk' : 'heart') : ACTION_ICON[a]}
-              tone={a === 'OUTING' && data.settings.romance !== 0 ? 'heart' : a === 'VENUE' ? 'heart' : 'violet'}
-              label={a === 'OUTING' ? outingLabel : a === 'TALK' && tilePreview(a, topics?.state.held.length, data.shortTalk).short ? t('day.action.TALK_SHORT') : t(`day.action.${a}`)}
-              disabled={locked || (a === 'OUTING' && !data.outing?.partners.length) || (a === 'VENUE' && !data.venues)}
-              {...(previewWords(tilePreview(a, topics?.state.held.length, data.shortTalk), true).length ? { note: previewWords(tilePreview(a, topics?.state.held.length, data.shortTalk), true).join(' ') } : {})}
-              onClick={press(() => need(a, () => (a === 'OUTING' ? setInviting('outing') : a === 'VENUE' ? setInviting('venue') : onAction(a))))}
-              quiet={quiet(a)}
-            />
-          ))}
-        <CommandTile icon="book" label={t('stage.french')} {...(studyTile ? { note: studyTile } : {})} onClick={press(() => onOpen('VOCABULARY'))} quiet={quiet('FRENCH')} />
-        <CommandTile icon="coin" label={t('stage.office')} onClick={press(() => onOpen('CONTRACTS'))} quiet={quiet('OFFICE')} />
-        {c.actionSlot ? (
-          <CommandTile icon="moon" tone="moon" label={t('day.action.REST')} disabled={locked} onClick={press(() => onAdvance('REST'))} quiet={quiet('REST')} />
-        ) : (
-          <CommandTile icon="next" label={t('day.next')} disabled={locked} onClick={press(() => onAdvance())} quiet={quiet('NEXT')} />
-        )}
+      {/* The tiles (T25-01): one row of four in an action slot — talk, coaching, going out (the outing and
+          the intimate spots in one), French — each with its preview in words under its word; 「表示 最小」
+          coaching and French. Out of a slot, French alone. Only a tile that cannot be pressed is grey. */}
+      <nav ref={commands} className={`stage-commands ds-tiles home-tiles n${tiles.length}`} aria-label={t('day.actions')}>
+        {tiles}
       </nav>
       {/* The one primary button (T18-03, docs/06 §3.3): the assistant GM's recommendation with its
-          preview; 「次の予定へ」 beside it as a secondary button. */}
+          preview; beside it 「休む」 (「次へ」 out of an action slot, T25-01) and 「次の予定へ」, secondary. */}
       <div className="home-steps">
         <Button variant="primary" big chevron className={`stage-main home-rec rec-${rec.kind.toLowerCase()}`} disabled={locked || rec.kind === 'EVENT'} onClick={press(runRec)} aria-label={t(`home.rec.${rec.kind}` as MessageKey, { name: recName })} title={t('home.rec.label')} data-rec={rec.kind}>
           <span className="home-rec-body">
@@ -671,6 +713,10 @@ export function Stage({
               {t('home.rec.from')}：{t(`home.rec.why.${rec.reason}` as MessageKey, { name: recName })}
             </span>
           </span>
+        </Button>
+        <Button variant="secondary" className="home-rest" disabled={locked} onClick={press(() => (c.actionSlot ? onAdvance('REST') : onAdvance()))}>
+          <Icon name={c.actionSlot ? 'moon' : 'next'} size={18} />
+          <span>{c.actionSlot ? t('day.action.REST') : t('day.next')}</span>
         </Button>
         {rec.kind !== 'NEXT' && (
           <Button variant="secondary" className="home-next" disabled={locked} onClick={press(onNextStop)}>

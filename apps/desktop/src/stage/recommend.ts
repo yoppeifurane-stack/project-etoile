@@ -70,7 +70,7 @@ export function tilePreview(a: PreviewAction, held: number | undefined, shortTal
 }
 
 /**
- * The preview's words, short: 「話題 1」「親密 小」「コツ」「今日の短い会話 1/1」. On a tile (`tile`), whose
+ * The preview's words, short: 「話題 1」「親密度 小」「コツ」「今日の短い会話 1/1」. On a tile (`tile`), whose
  * own word says 「短い会話」 (T19-07), the short talk's is 「今日 1/1」 so that it fits a phone's tile.
  */
 export function previewWords(p: ActionPreview, tile = false): string[] {
@@ -80,4 +80,27 @@ export function previewWords(p: ActionPreview, tile = false): string[] {
     ...(p.affinity ? [t(`home.pv.affinity.${p.affinity}` as MessageKey)] : []),
     ...(p.knack ? [t('home.pv.knack')] : []),
   ];
+}
+
+const SIZE_ORDER = ['S', 'M', 'L'] as const;
+
+/**
+ * 「出かける」's preview (T25-01): the outing's and the intimate spots' together, as a range when they
+ * differ — 「話題 2〜3」「親密度 中〜大」. Without the spots (none open), the outing's alone. Each part is
+ * the same `previewWords` of the same `actionPreview` the spots' cards show.
+ * @see docs/06 §4.0 (T25-01 の4)
+ */
+export function goOutWords(outing: ActionPreview, venue: ActionPreview | undefined): string[] {
+  if (!venue) return previewWords(outing, true);
+  const lo = Math.min(outing.topics, venue.topics);
+  const hi = Math.max(outing.topics, venue.topics);
+  const topics = hi <= 0 ? [] : lo === hi ? [t('topics.cost', { n: hi })] : [t('home.pv.topicsRange', { a: lo, b: hi })];
+  const sizes = [outing.affinity, venue.affinity].filter((a): a is NonNullable<typeof a> => Boolean(a)).sort((a, b) => SIZE_ORDER.indexOf(a) - SIZE_ORDER.indexOf(b));
+  const affinity =
+    sizes.length === 0
+      ? []
+      : sizes[0] === sizes.at(-1)
+        ? [t(`home.pv.affinity.${sizes[0]}` as MessageKey)]
+        : [t('home.pv.affinityRange', { a: t(`home.pv.size.${sizes[0]}` as MessageKey), b: t(`home.pv.size.${sizes.at(-1)}` as MessageKey) })];
+  return [...topics, ...affinity];
 }

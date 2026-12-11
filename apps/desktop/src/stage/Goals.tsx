@@ -21,21 +21,18 @@ export function seasonWords(s: GoalsView['season']): string {
   return COUNTED.has(s.tier) ? t('goal.band.count', { current: s.current, target: s.target }) : t('goal.band.tier', { tier: t(`goal.tier.${s.tier}` as MessageKey) });
 }
 
-/** The week's game in a few words: 「今週 vs LYO」. */
-export function weekWords(w: GoalsView['week']): string | undefined {
-  return w.game ? t('goal.band.week', { team: w.game.opponent }) : undefined;
-}
-
-/** The band on top of the home. @see docs/06 §4.0 */
+/**
+ * The goal's chip in the home's header (T25-01; the band of T19-01): this season's progress,
+ * 「今季 0/3勝」; pressed, the goals' screen. The week's game is on the header's second line.
+ * @see docs/06 §4.0
+ */
 export function GoalBand({ goals, onOpen }: { goals: GoalsView; onOpen: () => void }) {
-  const week = weekWords(goals.week);
   return (
-    <button type="button" className={`home-goal${goals.season.met ? ' met' : ''}`} aria-label={t('goal.open')} {...tapProps({ onClick: onOpen })}>
+    <button type="button" className={`home-goal home-chip${goals.season.met ? ' met' : ''}`} aria-label={t('goal.open')} {...tapProps({ onClick: onOpen })}>
       <span className="home-goal-season">
         {goals.season.met && <span aria-hidden="true">✓ </span>}
         {seasonWords(goals.season)}
       </span>
-      {week && <span className="home-goal-week">{week}</span>}
     </button>
   );
 }

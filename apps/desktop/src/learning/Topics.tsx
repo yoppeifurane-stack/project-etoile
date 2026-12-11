@@ -41,10 +41,22 @@ export interface TopicGate {
 }
 
 /** The topics held and the way to the next (the home and the player's page). */
-export function TopicCount({ topics, onOpen }: { topics: TopicState; onOpen?: () => void }) {
+export function TopicCount({ topics, onOpen, chip = false }: { topics: TopicState; onOpen?: () => void; chip?: boolean }) {
   const full = topics.held.length >= topics.cap;
   const toGo = topics.perTopic - topics.progress;
   const label = full ? t('topics.countFull', { n: topics.held.length }) : t('topics.count', { n: topics.held.length, rest: toGo });
+  // The home's header (T25-01): the count in words, 「話題 11 · あと3問」 (no genres, no bar; the
+  // genres are on the resource screen it opens).
+  if (chip)
+    return onOpen ? (
+      <button type="button" className="topic-count home-chip" aria-label={label} onClick={onOpen}>
+        {topicChipWords(topics)}
+      </button>
+    ) : (
+      <span className="topic-count home-chip" role="img" aria-label={label}>
+        {topicChipWords(topics)}
+      </span>
+    );
   // The genres held (T15-08): their icons, at most three, beside the count.
   const genres = [...new Set(topics.held.map((x) => x.genre).filter((g): g is string => !!g))].slice(0, 3);
   const body = (
@@ -72,6 +84,15 @@ export function TopicCount({ topics, onOpen }: { topics: TopicState; onOpen?: ()
       {body}
     </span>
   );
+}
+
+/**
+ * The topics in a few words for the home's header (T25-01): 「話題 11 · あと3問」, at the cap 「話題 6 · 上限」.
+ * The same numbers as the count's own label.
+ * @see docs/06 §4.0 (T25-01 の1)
+ */
+export function topicChipWords(topics: TopicState): string {
+  return topics.held.length >= topics.cap ? t('topics.chipFull', { n: topics.held.length }) : t('topics.chip', { n: topics.held.length, rest: topics.perTopic - topics.progress });
 }
 
 /** A genre's icon and name (T15-08, `ja.json` `genre.*`). */

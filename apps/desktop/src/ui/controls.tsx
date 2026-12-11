@@ -44,7 +44,13 @@ export function Button({ variant = 'plain', chevron = false, big = false, classN
   );
 }
 
-/** A command tile: a white rounded square, a coloured icon and a short word. */
+/**
+ * A command tile: a white rounded square, a small coloured icon over a short word, and its preview
+ * in words under the word (T25-01: 「話題 1」「親密度 小」「コツ」, one or two lines; never over the
+ * icon). `rim` gold sets a tile apart (the French, which uses the day). Only a tile that cannot be
+ * pressed is grey.
+ * @see docs/06 §3.3, §4.0
+ */
 export function CommandTile({
   icon,
   label,
@@ -52,7 +58,7 @@ export function CommandTile({
   onClick,
   disabled,
   note,
-  quiet,
+  rim,
 }: {
   icon: IconName;
   label: string;
@@ -60,16 +66,28 @@ export function CommandTile({
   tone?: 'violet' | 'heart' | 'moon' | 'gold';
   onClick?: () => void;
   disabled?: boolean;
-  /** A small word under the label (a count, why it is off). */
-  note?: string;
-  /** Less prominent (the first hour's guide leads elsewhere, T22-05); still tappable. */
-  quiet?: boolean;
+  /** The words under the label (the preview, a count, why it is off): one line each. */
+  note?: string | readonly string[];
+  /** A gold rim (the French tile, T25-01). */
+  rim?: 'gold';
 }) {
+  const notes = note === undefined ? [] : typeof note === 'string' ? [note] : note;
   return (
-    <button type="button" className={`ds-tile tone-${tone}${quiet ? ' quiet' : ''}`} disabled={disabled} {...tapProps({ onClick, disabled })}>
-      <Icon name={icon} size={24} />
+    <button type="button" className={`ds-tile tone-${tone}${rim ? ` rim-${rim}` : ''}`} disabled={disabled} {...tapProps({ onClick, disabled })}>
+      <Icon name={icon} size={18} />
       <span className="ds-tile-label">{label}</span>
-      {note && <span className="ds-tile-note">{note}</span>}
+      {/* The spaces keep the words apart when read out (「会話 話題 1 親密度 小」); a flex box draws none. */}
+      {notes.length > 0 && ' '}
+      {notes.length > 0 && (
+        <span className="ds-tile-notes">
+          {notes.map((n, i) => (
+            <span key={n} className="ds-tile-note">
+              {i > 0 && ' '}
+              {n}
+            </span>
+          ))}
+        </span>
+      )}
     </button>
   );
 }

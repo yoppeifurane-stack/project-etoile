@@ -1497,6 +1497,7 @@ export function App({
                   onDecide={async (playerId, choice) => (await jobs.run({ kind: 'decide', playerId, choice })).data}
                   onDecided={() => void jobs.run({ kind: 'stage' }).then((r) => setStage(r.data))}
                   paris={learning ? { load: learning.parisMap } : undefined}
+                  onHelp={() => setHelp('screen')}
                   onUnlock={(id) => {
                     // The answers first (the short study); without learning.db it opens at once.
                     const place = stage.lockedScene?.id === id ? stage.lockedScene.place : undefined;
@@ -1553,7 +1554,7 @@ export function App({
         const guide = guideKey ? guideFor(guideKey) : undefined;
         // The stage and the match have their own record (T11-07, T11-01): the bar does not repeat it.
         return (
-          <Layout data={data} section={match ? 'MATCHES' : screen.section} compact={Boolean(match) || (screen.section === 'DASHBOARD' && screen.sub !== 'detail')} available={AVAILABLE} onNavigate={go} onHelp={() => setHelp('screen')}>
+          <Layout data={data} section={match ? 'MATCHES' : screen.section} compact={Boolean(match) || (screen.section === 'DASHBOARD' && screen.sub !== 'detail')} bare={!match && screen.section === 'DASHBOARD' && !screen.sub} available={AVAILABLE} onNavigate={go} onHelp={() => setHelp('screen')}>
             {guide && guideKey && data && <AssistantGuide lines={guide} club={data.user} onDone={() => seen(guideKey)} />}
             {main}
             {keys && !match && <MatchKeys data={keys} busy={busy} onChoose={startWith} onClose={() => setKeys(null)} />}

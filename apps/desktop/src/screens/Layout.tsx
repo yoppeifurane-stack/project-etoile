@@ -72,6 +72,7 @@ export function Layout({
   onNavigate,
   onHelp,
   compact = false,
+  bare = false,
   children,
 }: {
   data: DashboardData | null;
@@ -83,6 +84,8 @@ export function Layout({
   onNavigate: (s: Section) => void;
   /** The screen's 「？」 (T7-04, docs/06 §8): its help and the glossary. */
   onHelp?: () => void;
+  /** The home (T25-01, docs/06 §4.0): on a phone held upright the bar is left out — the home's header has the day, the record and the 「？」. */
+  bare?: boolean;
   children: ReactNode;
 }) {
   const u = data?.user;
@@ -110,7 +113,7 @@ export function Layout({
   };
   return (
     <div
-      className={menu ? 'layout menu-open' : 'layout'}
+      className={`layout${menu ? ' menu-open' : ''}${bare ? ' bare-home' : ''}`}
       // The team's colours on the heading bands (T12-01).
       style={u ? ({ '--team': u.colors.primary, '--team-2': u.colors.secondary } as CSSProperties) : undefined}
     >
