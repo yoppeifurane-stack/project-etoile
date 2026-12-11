@@ -10,6 +10,7 @@
  *   pnpm ui-shots --out docs/reports/ui-review/T23-08/2x3 --only pro-max,16,se,desktop --steps study --study-shape 2:3
  *   pnpm ui-shots --out docs/reports/ui-review/T24-04/9x16 --only pro-max,16,se,desktop --steps training --study-shape 9:16
  *   pnpm ui-shots --out docs/reports/ui-review/T24-05/9x16 --only pro-max,16,se,desktop --steps study,training --study-shape 9:16
+ *   pnpm ui-shots --out docs/reports/ui-review/T25-01/after --only pro-max,16,se,desktop --steps home
  *
  * `--steps a,b` shoots only those steps after the new game (the title and the stage are shot all the
  * same); `--study-shape W:H` takes the study photos in at that shape and keeps the session short
@@ -242,6 +243,67 @@ async function tour(browser: Browser, url: string, d: (typeof DEVICES)[number]) 
     await page.waitForTimeout(400);
   }
   await shot('stage-day');
+  // T25-01: the home on five days (docs/06 §4.0) — a day off, a decision card, a practice day, the eve
+  // of the game and the game day. Only with `--steps home` (it moves the days on, the other steps want the first day).
+  if (steps?.includes('home'))
+    await step('home', async () => {
+      const dev = (f: string) => page.evaluate((name) => (globalThis as unknown as Record<string, Record<string, () => Promise<unknown>>>)['__etoileDev']?.[name]?.() ?? false, f);
+      const day = () =>
+        page.evaluate(() => ({
+          practice: Boolean(document.querySelector('.ds-weekstrip li.today.kind-practice')),
+          weekPractice: Boolean(document.querySelector('.ds-weekstrip li.kind-practice')),
+          countdown: document.querySelector('.home-countdown')?.getAttribute('aria-label') ?? '',
+          watch: [...document.querySelectorAll('.stage button')].some((b) => /観戦する/.test(b.textContent ?? '') && !(b as HTMLButtonElement).disabled),
+        }));
+      // A day at a time (「休む」 in an action slot, else 「次へ」), or on to the next stop.
+      const oneDay = () => clickText('.stage button:not([disabled])', /^(休む|次へ)$/);
+      const nextStop = () => clickText('.stage button:not([disabled])', /^次の予定へ/);
+      // A chapter's or a goal's ceremony (T19-01, T19-02) comes up on the way: closed by a tap.
+      const clear = async () => {
+        for (let k = 0; k < 4 && (await page.locator('.ceremony-big, .ceremony-medium').count()) > 0; k++) {
+          await page.locator('.ceremony-big, .ceremony-medium').first().click().catch(() => {});
+          await page.waitForTimeout(400);
+        }
+      };
+      const on = async (go: () => Promise<boolean>) => {
+        await go();
+        await page.waitForTimeout(700);
+        await settle();
+        await readGuide();
+        await clear();
+      };
+      // The picture's room on each home (T25-01: how much bigger it got), logged for docs/06 §4.0.
+      const homeShot = async (name: string) => {
+        await clear();
+        await shot(name);
+        const r = await page.evaluate(() => {
+          const b = document.querySelector('.ds-home .stage-picture')?.getBoundingClientRect();
+          return b ? `${Math.round(b.width)}x${Math.round(b.height)}` : 'none';
+        });
+        console.log(`  ${d.name} ${name}: picture ${r}`);
+      };
+      await home();
+      await settle();
+      await homeShot('home-off');
+      if (await dev('decisionNow')) {
+        try {
+          await go('MATCHES');
+          await home();
+          await page.locator('.home-decision').waitFor({ timeout: 30_000 });
+          await homeShot('home-decision');
+        } finally {
+          await dev('decisionOff');
+          await go('MATCHES');
+          await home();
+        }
+      }
+      for (let i = 0; i < 80 && !(await day()).practice; i++) await on((await day()).weekPractice ? oneDay : nextStop);
+      await homeShot('home-practice');
+      for (let i = 0; i < 120 && !/あと1日/.test((await day()).countdown); i++) await on((await day()).countdown ? oneDay : nextStop);
+      await homeShot('home-eve');
+      for (let i = 0; i < 6 && !(await day()).watch; i++) await on(oneDay);
+      await homeShot('home-gameday');
+    });
   // T19-07: the goals' band opens the goals (today, this week, this season, T19-01).
   await step('goals', async () => {
     if ((await page.locator('.home-goal').count()) === 0) return;

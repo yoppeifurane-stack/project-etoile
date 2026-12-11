@@ -59,19 +59,32 @@ const WEATHER: Record<Weather, string> = {
   fog: 'rgba(200,205,210,0.5)',
 };
 
-/** The CSS background of a scene. @see docs/06 §4.0 */
+/** The team's dark ground under the home without a picture (T25-01): near black, tinged with the club's colour. */
+const GROUND = ['#1a1430', '#0b0915'] as const;
+
+/**
+ * The CSS background of a scene. `ground: 'team'` (the home, T25-01): without a picture, the
+ * team's dark ground instead of the place's pale gradient, so the white text keeps its contrast.
+ * @see docs/06 §4.0 (T25-01 の6)
+ */
 export function sceneBackground(
   scene: { readonly location: SceneLocation; readonly time: TimeOfDay; readonly weather: Weather },
   picture?: string,
   teamColor?: string,
   fit: 'cover' | 'pillar' = 'cover',
+  ground?: 'team',
 ): string {
   // A picture is drawn for its time and sky already: no tint over it. A portrait picture on a
   // landscape screen (AS-12) stands at full height in the middle; the backdrop fills the sides.
   if (picture) return fit === 'pillar' ? `url("${picture}") center / contain no-repeat` : `url("${picture}") center / cover`;
+  const club = teamColor && /^#[0-9a-fA-F]{6}$/.test(teamColor) ? teamColor : undefined;
+  if (ground === 'team') {
+    const tinge = club ? `radial-gradient(120% 70% at 50% 0%, ${club}59, ${club}00 70%), linear-gradient(180deg, ${club}1f, ${club}40), ` : '';
+    return `${tinge}linear-gradient(180deg, ${GROUND[0]}, ${GROUND[1]})`;
+  }
   const tint = `linear-gradient(${TIME[scene.time]}, ${TIME[scene.time]}), linear-gradient(${WEATHER[scene.weather]}, ${WEATHER[scene.weather]})`;
   const [top, bottom] = PLACE[scene.location] ?? PLACE.city;
   // the last fallback (docs/12 §6): the place's gradient with the club's colour rising from below
-  const team = teamColor && /^#[0-9a-fA-F]{6}$/.test(teamColor) ? `linear-gradient(180deg, ${teamColor}00 55%, ${teamColor}66), ` : '';
+  const team = club ? `linear-gradient(180deg, ${club}00 55%, ${club}66), ` : '';
   return `${tint}, ${team}linear-gradient(180deg, ${top}, ${bottom})`;
 }

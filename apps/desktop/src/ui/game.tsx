@@ -58,6 +58,24 @@ export function StaminaGauge({ value, label }: { value: number; label?: string }
   );
 }
 
+/**
+ * The stamina and the morale in words, for the home's header (T25-01): 「体力 100 好調」. The same
+ * value (100 − the fatigue) and the same morale's step as the gauge and the badge.
+ * @see docs/06 §4.0 (T25-01 の1)
+ */
+export function StaminaWords({ value, level }: { value: number; level: 1 | 2 | 3 | 4 | 5 }) {
+  const v = Math.round(Math.max(0, Math.min(100, value)));
+  const tone = v >= 60 ? 'high' : v >= 30 ? 'mid' : 'low';
+  return (
+    <>
+      <span className={`ds-stamina-words tone-${tone}`} role="meter" aria-valuemin={0} aria-valuemax={100} aria-valuenow={v} aria-label={t('ds.stamina', { n: v })}>
+        {t('ds.stamina', { n: v })}
+      </span>
+      <span className={`ds-morale level-${level}`}>{t(`ds.morale.${level}` as MessageKey)}</span>
+    </>
+  );
+}
+
 const MORALE_FACE: Readonly<Record<number, IconName>> = { 1: 'frown', 2: 'frown', 3: 'meh', 4: 'smile', 5: 'smile' };
 
 /** The morale badge: a face and its word (「好調」…) on a pale ground of its colour. */
@@ -77,10 +95,15 @@ export interface PlanDay {
   readonly today?: boolean;
 }
 
-/** The week's plan: seven small tags; today violet, practice days violet letters, the game day a gold rim. */
-export function WeekStrip({ days, label }: { days: readonly PlanDay[]; label?: string }) {
+/**
+ * The week's plan: seven small tags; today violet, practice days violet letters, the game day a gold
+ * rim. `compact` (the home's header, T25-01): one line 28 px high, the day and its kind side by side
+ * (the kind's word left out on a narrow phone, its colour still told).
+ * @see docs/06 「デザインの決まり」, §4.0
+ */
+export function WeekStrip({ days, label, compact = false }: { days: readonly PlanDay[]; label?: string; compact?: boolean }) {
   return (
-    <ol className="ds-weekstrip" aria-label={label ?? t('ds.plan')}>
+    <ol className={`ds-weekstrip${compact ? ' compact' : ''}`} aria-label={label ?? t('ds.plan')}>
       {days.map((d, i) => (
         <li key={i} className={`kind-${d.kind}${d.today ? ' today' : ''}`} aria-current={d.today ? 'date' : undefined}>
           <span className="ds-day">{d.label}</span>

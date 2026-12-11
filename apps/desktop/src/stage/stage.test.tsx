@@ -101,12 +101,18 @@ describe('the stage (T6-05)', () => {
     // T12-17: no ranks and no contracts on the home (the team's state and the contracts screen tell them).
     expect(stage.querySelector('.home-rank')).toBeNull();
     expect(stage.textContent).not.toContain('契約：');
-    // T12-13: the stamina (100 − the fatigue) and the morale in a band of their own; the week's plan.
-    expect(stage.querySelector('.home-status [role=meter]')!.getAttribute('aria-valuenow')).toBe('65');
-    expect(stage.querySelector('.home-status .ds-morale')).toBeTruthy();
-    expect(screen.getByRole('img', { name: /週|オフ|プレ|PO/ })).toBeTruthy();
-    expect(stage.querySelectorAll('.ds-weekstrip li')).toHaveLength(7);
-    expect(stage.querySelectorAll('.stage-commands .ds-tile').length).toBeGreaterThanOrEqual(6);
+    // T25-01: one header — the date and the phase; the next game and the record; the stamina (100 − the
+    // fatigue) and the morale as a chip; the week's plan in it (this week has a game).
+    const head = stage.querySelector('.home-head')!;
+    expect(head.querySelector('.home-phase')!.textContent).toBe('第1週');
+    expect(head.querySelector('.stage-record')).toBeTruthy();
+    expect(head.querySelector('.home-status [role=meter]')!.getAttribute('aria-valuenow')).toBe('65');
+    expect(head.querySelector('.home-status')!.textContent).toBe('体力 65好調');
+    expect(head.querySelectorAll('.ds-weekstrip li')).toHaveLength(7);
+    // The record off the picture.
+    expect(stage.querySelector('.stage-middle .stage-record')).toBeNull();
+    // T25-01: four tiles in one row — talk, coaching, going out, French; no 「経営」 and no 「休む」 tile.
+    expect([...stage.querySelectorAll('.stage-commands .ds-tile .ds-tile-label')].map((e) => e.textContent)).toEqual(['会話', '自主トレ指導', '出かける', 'フランス語']);
     expect(screen.queryByRole('button', { name: 'チーム' })).toBeNull();
     expect(stage.textContent).toContain('資金 $12.4M');
     expect(screen.getByRole('img', { name: 'ソフィー' })).toBeTruthy();
@@ -116,13 +122,17 @@ describe('the stage (T6-05)', () => {
     expect(h.onOpen).toHaveBeenLastCalledWith('ROSTER');
     fireEvent.click(screen.getByRole('button', { name: /^会話( |$)/ }));
     expect(h.onAction).toHaveBeenLastCalledWith('TALK');
-    fireEvent.click(screen.getByRole('button', { name: '休む' }));
+    // 「休む」 beside the main button, small and secondary (T25-01).
+    const rest = screen.getByRole('button', { name: '休む' });
+    expect(rest.closest('.home-steps')).toBeTruthy();
+    expect(rest.hasAttribute('data-primary')).toBe(false);
+    fireEvent.click(rest);
     expect(h.onAdvance).toHaveBeenLastCalledWith('REST');
     expect(screen.queryByRole('button', { name: '次へ' })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'フランス語' }));
     expect(h.onOpen).toHaveBeenLastCalledWith('VOCABULARY');
-    fireEvent.click(screen.getByRole('button', { name: '経営' }));
-    expect(h.onOpen).toHaveBeenLastCalledWith('CONTRACTS');
+    // 「経営」 is under 「他」 (the full menu's 「契約」), not on the home.
+    expect(screen.queryByRole('button', { name: '経営' })).toBeNull();
     // The stamina and morale band opens the team's state (its ranks there).
     fireEvent.click(screen.getByRole('button', { name: 'チームの状況' }));
     expect(h.onOpen).toHaveBeenLastCalledWith('DASHBOARD_DETAIL');
@@ -157,7 +167,11 @@ describe('the stage (T6-05)', () => {
     expect(screen.getByRole('log').textContent).toBe('スタジアムの照明がフィールドを照らしている。');
     expect(screen.getByText('通知はありません')).toBeTruthy();
     expect(screen.queryByRole('button', { name: /^会話( |$)/ })).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: '次へ' }));
+    // Out of an action slot 「次へ」 is where 「休む」 was, beside the main button (T25-01); French alone.
+    const next = screen.getByRole('button', { name: '次へ' });
+    expect(next.closest('.home-steps')).toBeTruthy();
+    expect([...document.querySelectorAll('.stage-commands .ds-tile .ds-tile-label')].map((e) => e.textContent)).toEqual(['フランス語']);
+    fireEvent.click(next);
     expect(h.onAdvance).toHaveBeenLastCalledWith();
     // 「観戦する」 needs the dashboard's game of this turn.
     expect(screen.queryByRole('button', { name: /観戦する/ })).toBeNull();
@@ -166,12 +180,20 @@ describe('the stage (T6-05)', () => {
     expect(sceneBackground(scene)).toContain('linear-gradient(180deg');
     expect(sceneBackground(scene, '/assets/bg/city_night_rain.webp')).toBe('url("/assets/bg/city_night_rain.webp") center / cover');
   });
+  it('the home without a picture: the team’s dark ground, not the place’s pale gradient (T25-01)', () => {
+    const ground = sceneBackground(scene, undefined, '#c8102e', 'cover', 'team');
+    expect(ground).toContain('#c8102e59');
+    expect(ground).toContain('#1a1430');
+    expect(ground).not.toContain('#b9cfe8');
+    // A picture still wins.
+    expect(sceneBackground(scene, '/a.webp', '#c8102e', 'cover', 'team')).toBe('url("/a.webp") center / cover');
+  });
 });
 
 describe('an outing (T6-10)', () => {
-  it('its own screen of picture cards (T12-17): whom (hearts, the lovers, dark when she cannot go), then where; 「戻る」; romance 0 calls it 「お出かけ」', () => {
+  it('its own screen of picture cards (T12-17): whom (hearts, the lovers, dark when she cannot go), then where; 「戻る」; romance 0 still 「出かける」', () => {
     const h = show();
-    fireEvent.click(screen.getByRole('button', { name: /^外出・デート( |$)/ }));
+    fireEvent.click(screen.getByRole('button', { name: /^出かける( |$)/ }));
     const pick = screen.getByRole('region', { name: '誰を誘う？' });
     // the home steps aside: its commands are gone
     expect(screen.queryByRole('button', { name: '休む' })).toBeNull();
@@ -185,6 +207,8 @@ describe('an outing (T6-10)', () => {
     fireEvent.click(screen.getByRole('button', { name: /Dana Kim/ }));
     const where = screen.getByRole('region', { name: 'どこへ行く？' });
     expect(where.querySelectorAll('.outing-spot')).toHaveLength(2);
+    // Each spot with what it brings (T25-01; no topics' gate here, so no topic cost).
+    expect([...where.querySelectorAll('.outing-spot-pv')].map((e) => e.textContent)).toEqual(['親密度 中', '親密度 中']);
     fireEvent.click(within(where).getByRole('button', { name: /戻る/ }));
     expect(screen.getByRole('region', { name: '誰を誘う？' })).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: /Dana Kim/ }));
@@ -192,12 +216,13 @@ describe('an outing (T6-10)', () => {
     expect(h.onOuting).toHaveBeenLastCalledWith('P40', 'aquarium');
     // back on the home
     expect(screen.getByRole('button', { name: '休む' })).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: /^外出・デート( |$)/ }));
+    fireEvent.click(screen.getByRole('button', { name: /^出かける( |$)/ }));
     fireEvent.click(screen.getByRole('button', { name: /戻る/ }));
     expect(screen.getByRole('button', { name: '休む' })).toBeTruthy();
     cleanup();
     show({ ...base, settings: { fanService: 0, romance: 0, display: 'FULL', difficulty: 'NORMAL', partners: 'MANY', delegate: { CONTRACTS: false, FA: false, DRAFT: false, PRACTICE: false, DEPTH: false } } });
-    expect(screen.getByRole('button', { name: /^お出かけ( |$)/ })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /^出かける( |$)/ })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /^お出かけ( |$)/ })).toBeNull();
   });
   it("an outing's outcome is shown at the spot", () => {
     show(base, { cast: {}, place: 'aquarium', outcome: { reply: [{ speaker: 'A', name: 'Dana Kim', text: '水族館、楽しかった！' }], refused: false, lines: [] } });
@@ -206,11 +231,12 @@ describe('an outing (T6-10)', () => {
 });
 
 describe('the least character layer (T6-12)', () => {
-  it('only the session among the actions', () => {
+  it('only the session among the actions: two tiles, coaching and French (T25-01)', () => {
     show({ ...base, character: undefined as never, settings: { fanService: 0, romance: 0, display: 'MINIMAL', difficulty: 'NORMAL', partners: 'MANY', delegate: { CONTRACTS: false, FA: false, DRAFT: false, PRACTICE: false, DEPTH: false } } });
     expect(screen.queryByRole('button', { name: /^会話( |$)/ })).toBeNull();
-    expect(screen.queryByRole('button', { name: /外出|お出かけ/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: /出かける|外出|お出かけ/ })).toBeNull();
     expect(screen.getByRole('button', { name: /^自主トレ指導( |$)/ })).toBeTruthy();
+    expect([...document.querySelectorAll('.stage-commands .ds-tile .ds-tile-label')].map((e) => e.textContent)).toEqual(['自主トレ指導', 'フランス語']);
   });
 });
 
@@ -331,7 +357,7 @@ describe('the keys on the stage (T9-07)', () => {
   });
   it('the outing: a number picks whom, Esc goes back', () => {
     const h = show();
-    fireEvent.click(screen.getByRole('button', { name: /^外出・デート( |$)/ }));
+    fireEvent.click(screen.getByRole('button', { name: /^出かける( |$)/ }));
     key('2');
     expect(screen.getByText('どこへ行く？')).toBeTruthy();
     key('Escape');
@@ -346,28 +372,27 @@ describe('the first hour (T22-05)', () => {
   const topic = { topicId: 1, earnedAt: '2027-01-05T09:00:00.000Z', genre: null, words: [] } as never;
   const h = () => ({ onAdvance: vi.fn(), onNextStop: vi.fn(), onWatch: vi.fn(), onOpen: vi.fn(), onAction: vi.fn(), onOuting: vi.fn(), onChoose: vi.fn(), onDismiss: vi.fn() });
   const tiles = () => [...document.querySelectorAll<HTMLButtonElement>('.stage-commands .ds-tile')];
-  it('the talk first: the recommendation leads, the other tiles quieter but tappable', () => {
+  it('the talk first: the recommendation leads; the tiles all white and tappable (T25-01: no quiet grey)', () => {
     const near = { ...base, character: { ...base.character!, level: 1, points: 0 }, firstHour: { opening: true, talked: false, outing: false } };
     const hs = h();
     render(<Stage data={near} dashboard={dashboard} busy={false} outcome={null} {...hs} studied={false} topics={{ state: { held: [topic], progress: 0, perTopic: 8, cap: 6 }, need: (_a, go) => go(), cardsLeft: 20 }} />);
     const rec = screen.getByRole('button', { name: 'ソフィーと話す' });
     expect(rec.textContent).toContain('まずはソフィーと話してみましょう。');
-    const quiet = tiles().filter((b) => b.classList.contains('quiet')).map((b) => b.querySelector('.ds-tile-label')!.textContent);
-    expect(quiet).not.toContain('会話');
-    expect(quiet.length).toBe(tiles().length - 1);
+    expect(tiles().some((b) => b.classList.contains('quiet'))).toBe(false);
+    expect(tiles().every((b) => !b.disabled)).toBe(true);
     const french = tiles().find((b) => b.querySelector('.ds-tile-label')!.textContent === 'フランス語')!;
-    expect(french.classList.contains('quiet')).toBe(true);
     fireEvent.click(french);
     expect(hs.onOpen).toHaveBeenLastCalledWith('VOCABULARY');
   });
-  it('then the study, the French tile lit; with no guide, no quiet tile', () => {
+  it('then the study; only a tile that cannot be pressed is grey (disabled), for its own reason', () => {
     const talked = { ...base, firstHour: { opening: true, talked: true, outing: false } };
     render(<Stage data={talked} dashboard={dashboard} busy={false} outcome={null} {...h()} studied={false} topics={{ state: { held: [], progress: 0, perTopic: 8, cap: 6 }, need: (_a, go) => go(), cardsLeft: 20 }} />);
     expect(document.querySelector('.home-rec')!.textContent).toContain('3分のコースで、最初の単語を覚えましょう。');
-    expect(tiles().find((b) => b.querySelector('.ds-tile-label')!.textContent === 'フランス語')!.classList.contains('quiet')).toBe(false);
-    cleanup();
-    render(<Stage data={base} dashboard={dashboard} busy={false} outcome={null} {...h()} studied={false} topics={{ state: { held: [], progress: 0, perTopic: 8, cap: 6 }, need: (_a, go) => go(), cardsLeft: 20 }} />);
     expect(tiles().some((b) => b.classList.contains('quiet'))).toBe(false);
+    cleanup();
+    // No one to take out and no intimate spot: 「出かける」 cannot be pressed — the one grey tile.
+    render(<Stage data={{ ...base, outing: { partners: [], spots: base.outing!.spots } }} dashboard={dashboard} busy={false} outcome={null} {...h()} studied={false} topics={{ state: { held: [], progress: 0, perTopic: 8, cap: 6 }, need: (_a, go) => go(), cardsLeft: 20 }} />);
+    expect(tiles().filter((b) => b.disabled).map((b) => b.querySelector('.ds-tile-label')!.textContent)).toEqual(['出かける']);
   });
 });
 
@@ -378,8 +403,10 @@ describe('the study day preview (T23-03)', () => {
     expect(base.calendar.actionSlot).toBe(true);
     render(<Stage data={base} dashboard={dashboard} busy={false} outcome={null} {...h()} topics={{ state: { held: [], progress: 0, perTopic: 8, cap: 6 }, need: (_a, go) => go(), cardsLeft: 27, studyDay }} />);
     const french = [...document.querySelectorAll<HTMLButtonElement>('.stage-commands .ds-tile')].find((b) => b.querySelector('.ds-tile-label')!.textContent === 'フランス語')!;
-    // The tile's badge is short to fit a phone's tile (T23-05); the whole line is on the recommendation.
-    expect(french.querySelector('.ds-tile-note')!.textContent).toBe('新5・復習22');
+    // T25-01: 「1日使う」 and the counts under the word (short to fit a phone's tile, T23-05), a gold rim;
+    // the whole line is on the recommendation.
+    expect([...french.querySelectorAll('.ds-tile-note')].map((e) => e.textContent!.trim())).toEqual(['1日使う', '新5・復習22']);
+    expect(french.classList.contains('rim-gold')).toBe(true);
     const rec = document.querySelector('.home-rec')!;
     expect(rec.getAttribute('data-rec')).toBe('STUDY');
     expect(rec.textContent).toContain('1日 · 新しい語 5 · 復習 22 · ＋約72');
@@ -392,6 +419,10 @@ describe('the study day preview (T23-03)', () => {
     cleanup();
     render(<Stage data={base} dashboard={dashboard} busy={false} outcome={null} {...h()} topics={{ state: { held: [], progress: 0, perTopic: 8, cap: 6 }, need: (_a, go) => go(), cardsLeft: 0, studyDay: { ...studyDay, cards: 0 } }} />);
     expect(document.body.textContent).not.toContain('1日 · 新しい語');
+    // None left today: 「今日の分は終わり」, still pressable (the learning screen).
+    const french = screen.getByRole('button', { name: /^フランス語/ }) as HTMLButtonElement;
+    expect(french.querySelector('.ds-tile-note')!.textContent).toBe('今日の分は終わり');
+    expect(french.disabled).toBe(false);
   });
 });
 
@@ -418,10 +449,13 @@ describe('the actions need topics (T15-02, ADR-021)', () => {
 
   it('the count on the home, each action with its cost', () => {
     withTopics(1);
-    expect(screen.getByRole('img', { name: '話題 1（次の話題まであと 6 問）' })).toBeTruthy();
+    const count = screen.getByRole('img', { name: '話題 1（次の話題まであと 6 問）' });
+    // T25-01: a chip in the header in words, no genres and no bar.
+    expect(count.textContent).toBe('話題 1 · あと6問');
+    expect(count.closest('.home-head')).toBeTruthy();
     expect(screen.getByRole('button', { name: /会話.*話題 1/ })).toBeTruthy();
-    expect(screen.getByRole('button', { name: /外出・デート.*話題 2|デート.*話題 2/ })).toBeTruthy();
-    expect(screen.getByRole('button', { name: /施設へ.*話題 3/ })).toBeTruthy();
+    // The intimate spots locked (fan service 1): 「出かける」 tells the outing's preview alone.
+    expect(screen.getByRole('button', { name: /^出かける 話題 2 親密度 中$/ })).toBeTruthy();
   });
 
   it('held: the talk goes on; short: the outing asks first and does not open', () => {
@@ -429,7 +463,7 @@ describe('the actions need topics (T15-02, ADR-021)', () => {
     fireEvent.click(screen.getByRole('button', { name: /会話/ }));
     expect(need).toHaveBeenLastCalledWith('TALK', expect.any(Function));
     expect(h.onAction).toHaveBeenCalledWith('TALK');
-    fireEvent.click(screen.getByRole('button', { name: /話題 2/ }));
+    fireEvent.click(screen.getByRole('button', { name: /^出かける/ }));
     expect(need).toHaveBeenLastCalledWith('OUTING', expect.any(Function));
     expect(screen.queryByText('カフェ')).toBeNull();
   });
@@ -491,9 +525,9 @@ describe('the home as a model screen (T18-03)', () => {
     const main = screen.getByRole('button', { name: 'ソフィーと話す' });
     expect(main.hasAttribute('data-primary')).toBe(true);
     // The preview: the same as the talk tile's.
-    expect([...main.querySelectorAll('.home-rec-chip')].map((c) => c.textContent)).toEqual(['♡小']);
+    expect([...main.querySelectorAll('.home-rec-chip')].map((c) => c.textContent)).toEqual(['親密度 小']);
     expect(main.textContent).toContain('エレーヌ：ソフィーと、もう少しで仲が深まりそうです。');
-    expect(screen.getByRole('button', { name: /^会話( |$)/ }).querySelector('.ds-tile-note')!.textContent).toBe('♡小');
+    expect(screen.getByRole('button', { name: /^会話( |$)/ }).querySelector('.ds-tile-note')!.textContent).toBe('親密度 小');
     fireEvent.click(main);
     expect(h.onAction).toHaveBeenLastCalledWith('TALK');
     const next = screen.getByRole('button', { name: '次の予定へ' });
@@ -527,11 +561,12 @@ describe('the goals (T19-01)', () => {
     season: { year: 2027, tier: 'WINS3', current: 2, target: 3, met: false, out: false, reward: { cashM: 3, popularity: 2 }, celebrate: false },
     week: { game: { opponent: 'DEN', home: false, days: 5 }, focus: 'RUN_GAME' },
   };
-  it('the band 「今季 2/3勝」「今週 vs DEN」; pressed, today, this week and this season with one main button', () => {
+  it('the chip 「今季 2/3勝」 (the week’s game on the header’s second line); pressed, today, this week and this season with one main button', () => {
     show({ ...base, goals });
     const rec = document.querySelector('.stage-main')!.getAttribute('aria-label')!;
     const band = screen.getByRole('button', { name: '目標を見る' });
-    expect(band.textContent).toBe('今季 2/3勝今週 vs DEN');
+    expect(band.textContent).toBe('今季 2/3勝');
+    expect(band.closest('.home-chips')).toBeTruthy();
     expect(band.getAttribute('data-feel')).toBe('tap');
     fireEvent.click(band);
     const sheet = screen.getByRole('dialog', { name: '目標' });
@@ -577,5 +612,108 @@ describe('the chapters (T19-02)', () => {
     fireEvent.click(big()!);
     expect(goalSeen).toHaveBeenCalledWith(2027);
     expect(big()).toBeNull();
+  });
+});
+
+describe('the home tidied (T25-01, docs/06 §4.0)', () => {
+  const handlers = () => ({ onAdvance: vi.fn(), onNextStop: vi.fn(), onWatch: vi.fn(), onOpen: vi.fn(), onAction: vi.fn(), onOuting: vi.fn(), onChoose: vi.fn(), onDismiss: vi.fn() });
+  const goals: NonNullable<StageData['goals']> = {
+    season: { year: 2027, tier: 'WINS3', current: 0, target: 3, met: false, out: false, reward: { cashM: 3, popularity: 2 }, celebrate: false },
+    week: {},
+  };
+  const offWeek: StageData['calendar'] = { ...calendar, date: '2028-02-14', weekday: 0, turnCode: 'O1', phase: 'OFFSEASON', kind: 'OFF', game: undefined as never };
+  const topic = { topicId: 1, earnedAt: '2027-01-05T09:00:00.000Z', genre: null, words: [] } as never;
+
+  it('one header: the date and the phase; the next game and the record; the goal, stamina and topics chips, each opening its sheet; the 「？」', async () => {
+    const h = handlers();
+    const onHelp = vi.fn();
+    const resources = vi.fn(async () => ({ topics: { held: 11, cap: 12, perTopic: 10, progress: 7 }, points: 10, etoiles: 0, tickets: { held: 0, points: 0, perTicket: 300 }, knacks: { levels: 0, players: 0 } }));
+    const dash = { ...dashboard, nextMatch: { thisTurn: false, turnCode: 'W1', opponent: { abbr: 'NYR' } }, user: { ...dashboard.user, wins: 0, losses: 0, place: 4 } } as unknown as DashboardData;
+    render(<Stage data={{ ...base, calendar: offWeek, goals }} dashboard={dash} busy={false} outcome={null} {...h} onHelp={onHelp} topics={{ state: { held: Array(11).fill(topic), progress: 7, perTopic: 10, cap: 12 }, need: vi.fn(), resources }} />);
+    const head = document.querySelector('.home-head')!;
+    expect(head.querySelector('.home-day strong')!.textContent).toBe('2月14日（月）');
+    expect(head.querySelector('.home-phase')!.textContent).toBe('オフ1');
+    expect(head.querySelector('.home-next-line .home-countdown')!.textContent).toBe('次の試合 第1週 vs NYR');
+    expect(head.querySelector('.home-next-line .stage-record')!.textContent).toBe('0勝0敗 地区4位');
+    const chips = within(head.querySelector('.home-chips') as HTMLElement);
+    expect(chips.getByRole('button', { name: '目標を見る' }).textContent).toBe('今季 0/3勝');
+    expect(chips.getByRole('button', { name: 'チームの状況' }).textContent).toBe('体力 65好調');
+    const topicsChip = chips.getByRole('button', { name: /^話題 11/ });
+    expect(topicsChip.textContent).toBe('話題 11 · あと3問');
+    // No genres' emoji and no bar.
+    expect(head.querySelector('.topic-genres, .topic-bar, progress')).toBeNull();
+    fireEvent.click(chips.getByRole('button', { name: '目標を見る' }));
+    expect(screen.getByRole('dialog', { name: '目標' })).toBeTruthy();
+    fireEvent.click(within(screen.getByRole('dialog', { name: '目標' })).getAllByRole('button', { name: /閉じる/ })[0]!);
+    fireEvent.click(chips.getByRole('button', { name: 'チームの状況' }));
+    expect(h.onOpen).toHaveBeenLastCalledWith('DASHBOARD_DETAIL');
+    fireEvent.click(topicsChip);
+    expect(await screen.findByRole('dialog', { name: '手持ち' })).toBeTruthy();
+    fireEvent.click(within(head as HTMLElement).getByRole('button', { name: 'この画面のヘルプと用語集' }));
+    expect(onHelp).toHaveBeenCalled();
+  });
+
+  it('the week strip: none in a week of rest only; one line in a week with a game', () => {
+    show({ ...base, calendar: offWeek });
+    expect(document.querySelector('.ds-weekstrip')).toBeNull();
+    cleanup();
+    show();
+    const strip = document.querySelector('.home-head .ds-weekstrip.compact')!;
+    expect(strip.querySelectorAll('li')).toHaveLength(7);
+    expect(strip.querySelector('li.today')).toBeTruthy();
+    expect(strip.querySelector('li.kind-game')).toBeTruthy();
+    expect(strip.querySelector('li.kind-practice')).toBeTruthy();
+  });
+
+  it('「出かける」: the outing and the intimate spots in one — after her, 「街」 and 「施設」, each card with its preview and its own action', () => {
+    const portrait = base.character!.portrait;
+    const venues: NonNullable<StageData['venues']> = {
+      facility: [
+        { id: 'sauna', name: 'サウナ', tier: 2, location: 'sauna', present: [{ playerId: 'P12', name: 'ソフィー', portrait, invites: true } as never] },
+        { id: 'spa', name: 'スパ', tier: 2, location: 'spa', facilityLevel: 3, locked: 'FACILITY', present: [] },
+      ],
+      outside: [],
+    };
+    const h = handlers();
+    const onVenue = vi.fn();
+    const need = vi.fn((_: string, go: () => void) => go());
+    render(<Stage data={{ ...base, venues, settings: { ...base.settings, fanService: 2 } }} dashboard={dashboard} busy={false} outcome={null} {...h} onVenue={onVenue} topics={{ state: { held: Array(3).fill(topic), progress: 0, perTopic: 10, cap: 6 }, need }} />);
+    // The tile's preview: the outing's and the spot's in one range.
+    const tile = screen.getByRole('button', { name: /^出かける/ });
+    expect([...tile.querySelectorAll('.ds-tile-note')].map((e) => e.textContent!.trim())).toEqual(['話題 2〜3', '親密度 中〜大']);
+    fireEvent.click(tile);
+    expect(screen.getByRole('region', { name: '誰を誘う？' }).querySelector('.outing-kind')!.textContent).toBe('出かける');
+    fireEvent.click(screen.getByRole('button', { name: /^ソフィー・WR/ }));
+    const where = screen.getByRole('region', { name: 'どこへ行く？' });
+    expect([...where.querySelectorAll('.outing-section')].map((e) => e.textContent)).toEqual(['街', '施設']);
+    const town = within(screen.getByRole('group', { name: '街' }));
+    expect(town.getByRole('button', { name: 'ソフィーとカフェへ' }).querySelector('.outing-spot-pv')!.textContent).toBe('話題 2 · 親密度 中');
+    const facility = within(screen.getByRole('group', { name: '施設' }));
+    const sauna = facility.getByRole('button', { name: 'ソフィーとサウナへ行く' });
+    expect(sauna.querySelector('.outing-spot-pv')!.textContent).toBe('話題 3 · 親密度 大');
+    // The facility's spot not open yet: its level, as before.
+    expect(where.textContent).toContain('スパ：リカバリー施設 Lv3 で使えます');
+    fireEvent.click(sauna);
+    expect(need).toHaveBeenLastCalledWith('VENUE', expect.any(Function));
+    expect(onVenue).toHaveBeenLastCalledWith('sauna', 'P12');
+    // And the town: the outing.
+    fireEvent.click(screen.getByRole('button', { name: /^出かける/ }));
+    fireEvent.click(screen.getByRole('button', { name: /^Dana Kim/ }));
+    expect(screen.getByText('今日、Dana Kimは施設に来ていないようです。')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Dana Kimとカフェへ' }));
+    expect(h.onOuting).toHaveBeenLastCalledWith('P40', 'cafe');
+  });
+
+  it('「出かける」 is grey only with no one to take out and no spot; with spots alone it opens their invitations', () => {
+    const h = handlers();
+    render(<Stage data={{ ...base, outing: { partners: [], spots: [] } }} dashboard={dashboard} busy={false} outcome={null} {...h} />);
+    expect((screen.getByRole('button', { name: /^出かける/ }) as HTMLButtonElement).disabled).toBe(true);
+    cleanup();
+    const venues: NonNullable<StageData['venues']> = { facility: [{ id: 'sauna', name: 'サウナ', tier: 2, location: 'sauna', present: [] }], outside: [] };
+    render(<Stage data={{ ...base, outing: { partners: [], spots: [] }, venues }} dashboard={dashboard} busy={false} outcome={null} {...handlers()} />);
+    const tile = screen.getByRole('button', { name: /^出かける/ }) as HTMLButtonElement;
+    expect(tile.disabled).toBe(false);
+    fireEvent.click(tile);
+    expect(screen.getByRole('dialog', { name: '誘われています' })).toBeTruthy();
   });
 });

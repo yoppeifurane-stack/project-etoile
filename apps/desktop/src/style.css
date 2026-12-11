@@ -5660,4 +5660,3 @@ button.topic-count.home-tag { min-height: 44px; min-width: 44px; }
 .resource-grow { margin: 0; padding: 0 12px 10px; font-size: 0.85em; }
 
 /* T22-05: the first hour's guide — the other tiles quieter, still tappable. */
-.ds-tile.quiet:not(:disabled) { opacity: 0.55; filter: saturate(0.6); }

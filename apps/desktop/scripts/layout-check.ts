@@ -120,7 +120,16 @@ interface Measure {
   floor: number;
   /** Open dialogs (T12-11) whose panel or buttons reach off the screen. */
   dialogOff: string[];
+  /** The home (T25-01): the picture's size; a tile's words over its icon or word; the record or the
+   * topics over the picture; text under WCAG AA (4.5:1, 3:1 large). */
+  picture: { w: number; h: number } | null;
+  tileOverlaps: string[];
+  chipsOverPicture: string[];
+  lowContrast: string[];
 }
+
+/** The pictures' sizes on the home (T25-01), printed and kept for the summary. */
+const pictureSizes: { view: string; screen: string; w: number; h: number }[] = [];
 
 
 /** The viewer (T9-10): the picture inside the screen and filling one side; the close button on screen, 44 px or more. */
@@ -258,7 +267,90 @@ const measure = () => {
     // where the screen ends for the answers: the tabs' top on a portrait screen, unless a layer covers
     // the tabs (the study together's whole screen, T23-06): then the screen's foot (T23-09)
     floor: tabbar && visible(tabbar) && !tabsCovered(tabbar) ? tabbar.getBoundingClientRect().top : window.innerHeight,
+    ...homeLook(),
   };
+  /**
+   * The home's look (T25-01, docs/06 §4.0): the picture's size; the tiles' words (the preview) never
+   * over the icon or the word; the record and the topics never over the picture; every text of the
+   * home at WCAG AA against what is under it — the backgrounds of its boxes down to the stage's
+   * backdrop (a gradient's every stop; text over a picture with no box of its own is not judged).
+   */
+  function homeLook() {
+    const home = document.querySelector('.stage.ds-home');
+    const pic = home?.querySelector('.stage-picture');
+    const box = (e: Element) => e.getBoundingClientRect();
+    const meet = (a: DOMRect, b: DOMRect) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1;
+    const words = (e: Element) => (e.textContent ?? '').trim().slice(0, 16);
+    const tileOverlaps: string[] = [];
+    for (const tile of home?.querySelectorAll('.stage-commands .ds-tile') ?? []) {
+      const parts = [...tile.querySelectorAll('.icon, .ds-tile-label')].filter(visible);
+      for (const note of [...tile.querySelectorAll('.ds-tile-note, .badge, [class*=badge]')].filter(visible))
+        for (const p of parts) if (meet(box(note), box(p))) tileOverlaps.push(`「${words(note)}」 over 「${words(tile.querySelector('.ds-tile-label') ?? tile)}」's ${p.classList.contains('icon') ? 'icon' : 'word'}`);
+    }
+    const chipsOverPicture: string[] = [];
+    if (pic && visible(pic))
+      for (const chip of [...(home?.querySelectorAll('.stage-record, .topic-count, .home-cash') ?? [])].filter(visible))
+        if (meet(box(chip), box(pic))) chipsOverPicture.push(`「${words(chip)}」`);
+    // The colours: [r, g, b, a] from a computed colour.
+    type C = readonly [number, number, number, number];
+    const parse = (s: string): C[] => [...s.matchAll(/rgba?\(([^)]+)\)/g)].map((m) => {
+      const v = m[1]!.split(/[ ,/]+/).filter(Boolean).map(Number);
+      return [v[0]!, v[1]!, v[2]!, v[3] ?? 1] as const;
+    });
+    const over = (top: C, under: C): C => [top[0] * top[3] + under[0] * (1 - top[3]), top[1] * top[3] + under[1] * (1 - top[3]), top[2] * top[3] + under[2] * (1 - top[3]), 1];
+    const lum = (c: C) => {
+      const ch = (x: number) => {
+        const v = x / 255;
+        return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+      };
+      return 0.2126 * ch(c[0]) + 0.7152 * ch(c[1]) + 0.0722 * ch(c[2]);
+    };
+    const ratio = (a: C, b: C) => {
+      const [x, y] = [lum(a), lum(b)];
+      return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
+    };
+    /** What a box paints over `under`: its colour, then its image (a gradient's stops; a picture: unknown). */
+    const paint = (e: Element, under: C[] | null): C[] | null => {
+      const cs = getComputedStyle(e);
+      let now = under;
+      const color = parse(cs.backgroundColor)[0];
+      if (color && color[3] >= 0.999) now = [color];
+      else if (color && color[3] > 0 && now) now = now.map((u) => over(color, u));
+      const image = cs.backgroundImage;
+      if (image && image !== 'none') {
+        if (/url\(/.test(image)) now = null;
+        else {
+          const stops = parse(image);
+          if (stops.length && now) now = stops.flatMap((s) => now!.map((u) => over(s, u)));
+          else if (stops.length && stops.every((s) => s[3] >= 0.999)) now = stops;
+        }
+      }
+      return now;
+    };
+    const lowContrast: string[] = [];
+    const backdrop = home?.querySelector('.stage-backdrop');
+    const ground = backdrop ? [...backdrop.querySelectorAll('.backdrop-layer')].filter((l) => getComputedStyle(l).opacity !== '0').reduce<C[] | null>((u, l) => paint(l, u), [[0, 0, 0, 1]]) : null;
+    if (home)
+      for (const e of home.querySelectorAll('*')) {
+        if (!(e instanceof HTMLElement) || !visible(e) || e.closest('.stage-backdrop, .stage-picture, :disabled, [disabled]')) continue;
+        if (![...e.childNodes].some((n) => n.nodeType === 3 && (n.textContent ?? '').trim())) continue;
+        const r = box(e);
+        if (r.width * r.height < 4 || getComputedStyle(e).opacity === '0') continue;
+        const chain: Element[] = [];
+        for (let a: Element | null = e; a && a !== home; a = a.parentElement) chain.unshift(a);
+        const under = chain.reduce<C[] | null>((u, a) => paint(a, u), paint(home, ground));
+        if (!under) continue;
+        const cs = getComputedStyle(e);
+        const fg = parse(cs.color)[0];
+        if (!fg) continue;
+        const size = parseFloat(cs.fontSize);
+        const large = size >= 24 || (size >= 18.66 && Number(cs.fontWeight) >= 700);
+        const worst = Math.min(...under.map((u) => ratio(fg[3] < 1 ? over(fg, u) : fg, u)));
+        if (worst < (large ? 3 : 4.5) - 0.005) lowContrast.push(`「${words(e)}」 ${worst.toFixed(2)}:1`);
+      }
+    const p = pic && visible(pic) ? box(pic) : null;
+    return { picture: p ? { w: Math.round(p.width), h: Math.round(p.height) } : null, tileOverlaps, chipsOverPicture, lowContrast: [...new Set(lowContrast)] };
+  }
 };
 
 /**
@@ -375,7 +467,16 @@ async function main() {
         if (layout === 'landscape' && m.tabbar) fail('tabs on a landscape screen');
         if (stage && !m.talking) {
           if (m.commandsBottom > m.innerHeight + 1 || m.commandsBottom === 0) fail(`commands off screen (${m.commandsBottom} > ${m.innerHeight})`);
-          if (layout === 'portrait' && m.small.length) fail(`tap targets under 44px: ${m.small.join(', ')}`);
+          // T25-01: the home's targets 44 px on the landscape screen too.
+          if (m.small.length) fail(`tap targets under 44px: ${m.small.join(', ')}`);
+          // T25-01: the tiles' words never over their icon or word; the record and the topics off the picture; AA contrast.
+          if (m.tileOverlaps.length) fail(`a tile's words over its icon or word: ${m.tileOverlaps.join(', ')}`);
+          if (m.chipsOverPicture.length) fail(`over the picture: ${m.chipsOverPicture.join(', ')}`);
+          if (m.lowContrast.length) fail(`text under WCAG AA: ${m.lowContrast.slice(0, 6).join(', ')}`);
+          if (m.picture) {
+            pictureSizes.push({ view, screen, ...m.picture });
+            console.log(`  ${view} ${screen}: picture ${m.picture.w}×${m.picture.h}`);
+          }
           // The home as a model screen (T18-03): the recommendation on screen, the one primary button.
           if (m.stepsBottom > m.innerHeight + 1 || m.stepsBottom === 0) fail(`the recommendation off screen (${m.stepsBottom} > ${m.innerHeight})`);
           if (m.primaries !== 1) fail(`${m.primaries} primary buttons on the home (one: the recommendation)`);
@@ -928,9 +1029,10 @@ async function main() {
       await check('stage-again', true);
       // An event (or what came of a plain talk) in the dialogue box (T6-09): a talk on the first night.
       for (let i = 0; i < 4 && (await page.locator('.event-dialogue').count()) === 0; i++) {
-        const talk = page.locator('.stage-commands button', { hasText: /^会話$/ });
+        // T25-01: the talk tile has its preview under the word; 「次へ」・「休む」 are beside the main button.
+        const talk = page.locator('.stage-commands button:not([disabled])', { hasText: /^(会話|短い会話)( |$)/ });
         if ((await talk.count()) > 0) await talk.click();
-        else await page.locator('.stage-commands button', { hasText: /^次へ$/ }).click();
+        else await page.locator('.stage .home-rest').click();
         await page.waitForTimeout(500);
       }
       await page.locator('.event-dialogue').waitFor({ timeout: 60_000 });
@@ -1247,6 +1349,9 @@ async function main() {
     ];
     writeFileSync(scrollReport, lines.join('\n'));
   }
+  // T25-01: the home's picture on each screen (the first home out of the guide).
+  const homePics = pictureSizes.filter((x, i, all) => all.findIndex((y) => y.view === x.view) === i);
+  if (homePics.length) console.log(`the home's picture (T25-01): ${homePics.map((x) => `${x.view} ${x.w}×${x.h}`).join(', ')}`);
   if (scrollFound.length) console.log(`${bad.length ? '•' : '✓'} no sideways, 44 px, one screen where it must be: ${bad.length} of ${scrollFound.length} phone screens go sideways, have a small target or overflow a one-screen screen`);
   if (strictScroll) for (const x of bad) failures.push(`${x.view} ${x.where}: ${x.found.join(' / ')}`);
   // The screen rules (T18-04): the reworked screens fail; the report lists every screen's.

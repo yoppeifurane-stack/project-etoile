@@ -25,6 +25,18 @@ describe('Layout tabs (T6-06)', () => {
     expect(onNavigate).toHaveBeenLastCalledWith('SETTINGS');
     expect(container.querySelector('.layout')!.className).not.toContain('menu-open');
   });
+  it('「経営」 is under 「他」 (T25-01): the full menu opens the contracts; the home leaves out the bar on a phone', () => {
+    const onNavigate = vi.fn();
+    const { container } = render(
+      <Layout data={null} section="DASHBOARD" bare available={new Set<Section>(['DASHBOARD', 'CONTRACTS'])} onNavigate={onNavigate}>
+        <p>main</p>
+      </Layout>,
+    );
+    expect(container.querySelector('.layout')!.className).toContain('bare-home');
+    fireEvent.click(within(screen.getByRole('navigation', { name: 'タブ' })).getByRole('button', { name: '他' }));
+    fireEvent.click(screen.getByRole('button', { name: /CONTRACTS/ }));
+    expect(onNavigate).toHaveBeenLastCalledWith('CONTRACTS');
+  });
   it('one tab chosen: the section of the screen, or 「他」 for a section not on the tabs; icons on each (T11-01)', () => {
     const show = (section: Section) =>
       render(

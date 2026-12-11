@@ -2376,10 +2376,6 @@
   min-width: 0;
 }
 
-/* The home's commands with the intimate spots (ADR-018): 4 × 2 tiles in an action slot. */
-.ds-home .stage-commands.ds-tiles.seven {
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-}
 /* An invitation to an intimate spot: her line, then go / say no. */
 .venue-picker .venue-invite {
   display: flex;
@@ -2726,8 +2722,7 @@
 }
 
 /* ===== T16-03: iPhone fit (ADR-015 §3) — no word broken over lines, pictures as big as the width ===== */
-/* The home's commands: the icon over a one-line word, the topic cost a small tag in the corner
-   (it used to sit beside the word and squeeze it to one character per line). */
+/* The home's commands: the icon over a one-line word (T25-01: the preview in words under it, below). */
 .ds-home .stage-commands .ds-tile {
   position: relative;
   flex-direction: column;
@@ -2742,22 +2737,6 @@
   text-overflow: ellipsis;
   word-break: normal;
   overflow-wrap: normal;
-}
-.ds-home .stage-commands .ds-tile-note {
-  position: absolute;
-  top: 3px;
-  right: 3px;
-  padding: 0 4px;
-  border-radius: 999px;
-  background: var(--ds-violet-soft);
-  color: var(--ds-violet-2);
-  font-size: 0.6rem;
-  font-weight: 700;
-  line-height: 1.4;
-  white-space: nowrap;
-  max-width: calc(100% - 6px);
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 @media (max-height: 700px) {
   .ds-home .stage-commands .ds-tile {
@@ -4144,11 +4123,6 @@
 .ds-home .home-goal.met {
   border-color: var(--ds-gold, #c9a227);
 }
-.ds-home .home-goal-week {
-  color: var(--ds-ink-2);
-  font-weight: 600;
-  white-space: nowrap;
-}
 .goals-sheet .goal-row {
   display: grid;
   gap: 4px;
@@ -4583,4 +4557,345 @@
   background: var(--club, #444);
   border-radius: 4px;
   padding: 1px 6px;
+}
+
+/* ===== T25-01 (docs/06 §4.0): the home tidied — one header, the week's plan in it (only when the
+   week has practice or a game), the picture bigger, four white tiles in one row with their preview in
+   words under the word, 「休む」 beside the main button, on the team's dark ground. ===== */
+.stage.ds-home {
+  grid-template-rows: auto minmax(0, 1fr) auto auto auto;
+}
+.ds-home .stage-middle {
+  grid-row: 2;
+}
+.ds-home .home-talk,
+.ds-home > .stage-dialogue {
+  grid-row: 3;
+}
+/* The header: a white card — the date and the phase, the next game and the record, the chips, the plan. */
+.ds-home .home-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 4px 8px;
+  padding: 6px 8px 6px 12px;
+  border-radius: 16px;
+  border: 2px solid var(--ds-rim-soft);
+  background: #ffffff;
+  box-shadow: var(--ds-shadow);
+  color: var(--ds-ink);
+}
+.ds-home .home-head-top {
+  display: contents;
+}
+.ds-home .home-head .home-day {
+  grid-column: 1;
+  grid-row: 1;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  line-height: 1.3;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.ds-home .home-phase {
+  flex: none;
+  padding: 0 8px;
+  border-radius: 999px;
+  background: var(--ds-violet-2);
+  color: #ffffff;
+  font-size: 0.72rem;
+  font-weight: 800;
+  line-height: 1.6;
+}
+.ds-home .home-help {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  align-self: start;
+  width: 44px;
+  height: 44px;
+  min-height: 44px;
+  padding: 0;
+  border-radius: 50%;
+  border: 2px solid var(--ds-rim);
+  background: #ffffff;
+  color: var(--ds-violet-2);
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 900;
+}
+.ds-home .home-next-line {
+  grid-column: 1;
+  grid-row: 2;
+  display: flex;
+  align-items: baseline;
+  gap: 0 6px;
+  min-width: 0;
+  margin: 0;
+  font-size: 0.8rem;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+.ds-home .home-next-line .home-countdown {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ds-home .home-next-line .home-countdown .big-num {
+  font-size: 1.1rem;
+}
+.ds-home .home-next-line .stage-record {
+  flex: none;
+  font-size: 0.8rem;
+}
+.ds-home .home-next-line .home-countdown + .stage-record::before {
+  content: '·';
+  margin-right: 6px;
+  color: var(--ds-ink-2);
+}
+.ds-home .home-chips {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: 6px;
+  min-width: 0;
+}
+.ds-home .home-chip,
+.ds-home .home-chips .home-goal {
+  display: inline-flex;
+  flex: 0 1 auto;
+  flex-basis: auto;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-width: 0;
+  min-height: 44px;
+  margin: 0;
+  padding: 0 10px;
+  border-radius: 999px;
+  border: 2px solid var(--ds-rim);
+  background: #ffffff;
+  color: var(--ds-ink);
+  font: inherit;
+  font-size: 0.76rem;
+  font-weight: 800;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+.ds-home .home-chips .home-goal.met {
+  border-color: var(--ds-gold-2);
+}
+.ds-home .home-chip .ds-morale {
+  padding: 0 6px;
+  border-radius: 999px;
+  font-size: 0.7rem;
+}
+/* The week's plan, one line of at most 28 px inside the header. */
+.ds-home .ds-weekstrip.compact {
+  grid-column: 1 / -1;
+  gap: 3px;
+}
+.ds-home .ds-weekstrip.compact li {
+  flex-direction: row;
+  justify-content: center;
+  align-items: center;
+  gap: 3px;
+  height: 24px;
+  padding: 0;
+  border-width: 1.5px;
+  border-radius: 8px;
+  background: #ffffff;
+  font-size: 0.62rem;
+  line-height: 1;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.ds-home .ds-weekstrip.compact .ds-day {
+  font-size: 0.68rem;
+}
+.ds-home .ds-weekstrip.compact li.kind-practice {
+  background: var(--ds-violet-soft);
+}
+.ds-home .ds-weekstrip.compact li.kind-off .ds-day-kind {
+  display: none;
+}
+.ds-home .ds-weekstrip.compact li.today {
+  border-color: transparent;
+  background: var(--ds-violet-2);
+}
+.ds-home .ds-weekstrip.compact li.today .ds-day,
+.ds-home .ds-weekstrip.compact li.today .ds-day-kind {
+  color: #ffffff;
+}
+
+/* The tiles: one row of four, white; the icon small over the word, the preview in words under it. */
+.ds-home .stage-commands.home-tiles {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+.ds-home .stage-commands.home-tiles.n2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.ds-home .stage-commands.home-tiles.n1 {
+  grid-template-columns: minmax(0, 1fr);
+}
+.ds-home .home-tiles .ds-tile {
+  justify-content: flex-start;
+  gap: 1px;
+  min-height: 0;
+  padding: 6px 3px 5px;
+  background: #ffffff;
+}
+.ds-home .home-tiles .ds-tile .icon {
+  flex: none;
+  width: 18px;
+  height: 18px;
+}
+.ds-home .home-tiles .ds-tile-label {
+  font-size: 0.8rem;
+  font-weight: 800;
+}
+.ds-home .home-tiles .ds-tile-notes {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-width: 100%;
+}
+.ds-home .home-tiles .ds-tile-note {
+  max-width: 100%;
+  color: var(--ds-ink-2);
+  font-size: 0.62rem;
+  font-weight: 700;
+  line-height: 1.3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ds-home .home-tiles.n1 .ds-tile {
+  flex-direction: row;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+}
+.ds-home .home-tiles.n1 .ds-tile-notes {
+  flex-direction: row;
+  gap: 8px;
+}
+/* The French: a gold rim (it uses the day). */
+.ds-home .home-tiles .ds-tile.rim-gold {
+  border-color: var(--ds-gold-2);
+  box-shadow: 0 3px 0 var(--ds-gold-edge), inset 0 0 0 1px var(--ds-gold-1);
+}
+.ds-home .home-tiles .ds-tile.rim-gold .icon {
+  color: var(--ds-gold-edge);
+}
+/* Only a tile that cannot be pressed is grey. */
+.ds-home .home-tiles .ds-tile:disabled {
+  background: #ece8f2;
+  border-color: var(--ds-rim-soft);
+  box-shadow: none;
+}
+.ds-home .home-tiles .ds-tile:disabled .ds-tile-note {
+  color: var(--ds-ink-3);
+}
+
+/* The steps: the main button, then 「休む」 (「次へ」) and 「次の予定へ」, small and secondary. */
+.ds-home .home-steps {
+  gap: 6px;
+}
+.ds-home .home-steps .home-rest,
+.ds-home .home-steps .home-next {
+  flex: 0 0 auto;
+  min-width: 52px;
+  min-height: 44px;
+  padding: 2px 8px;
+  font-size: 0.74rem;
+  line-height: 1.15;
+}
+.ds-home .home-steps .home-rest .ds-btn-label {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+}
+.ds-home .home-steps .home-next {
+  max-width: 5.6em;
+  white-space: normal;
+  text-align: center;
+}
+.ds-home.talking .home-tiles .ds-tile:disabled {
+  opacity: 0.85;
+}
+
+/* On the dark ground every text keeps WCAG AA (4.5:1, checked by layout-check): the notices white
+   cards; her name tag on the deeper violet (the gold number at 5:1); the recommendation's chips darker. */
+.ds-home .stage-notices button {
+  border: 2px solid var(--ds-rim-soft);
+  background: #ffffff;
+  color: var(--ds-ink);
+  font-weight: 700;
+}
+.ds-home .ds-nametag {
+  background: linear-gradient(180deg, var(--ds-violet-2), var(--ds-violet-3));
+}
+.ds-home .home-rec-chip {
+  background: rgba(20, 8, 40, 0.24);
+}
+/* A narrow phone: 「自主トレ指導」 whole in its quarter. */
+@media (max-width: 380px) {
+  .ds-home .home-tiles .ds-tile {
+    padding-left: 1px;
+    padding-right: 1px;
+  }
+  .ds-home .home-tiles .ds-tile-label {
+    font-size: 0.7rem;
+    letter-spacing: -0.03em;
+  }
+}
+
+/* On a phone held upright: the app's bar left out (its 「？」 is on the header), the home edge to edge. */
+@media (max-width: 700px) {
+  .layout.bare-home .topbar {
+    display: none;
+  }
+  .app-game .layout.bare-home .main {
+    padding: 0;
+  }
+  .layout.bare-home .stage.ds-home {
+    border-radius: 0;
+    padding-top: 8px;
+  }
+}
+@media (min-width: 701px) {
+  .ds-home .home-help {
+    display: none;
+  }
+  .ds-home .home-head {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+/* The SE: the plan's words left out (the colours say practice and game), the chips a little narrower. */
+@media (max-height: 700px) {
+  .ds-home .home-head {
+    gap: 3px 6px;
+    padding-top: 4px;
+    padding-bottom: 4px;
+  }
+  .ds-home .home-chip,
+  .ds-home .home-chips .home-goal {
+    padding: 0 8px;
+    font-size: 0.72rem;
+  }
+  .ds-home .ds-weekstrip.compact li {
+    height: 20px;
+  }
 }

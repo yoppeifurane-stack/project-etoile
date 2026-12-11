@@ -92,7 +92,6 @@ describe('the actions need topics (T15-02)', () => {
         club={{ colors: { primary: '#123456', secondary: '#ffffff' } }}
         time="night"
         busy={false}
-        romance={2}
         invites={[{ id: 'nightpool', name: 'ナイトプール', tier: 2, location: 'night_pool', present: [{ playerId: 'P1', name: 'サニー', portrait: { seed: 1, appearance: null }, invites: true } as never] }]}
         onGo={() => {}}
         onVenue={onVenue}
