@@ -4836,6 +4836,32 @@
   opacity: 0.85;
 }
 
+/* On the dark ground every text keeps WCAG AA (4.5:1, checked by layout-check): the notices white
+   cards; her name tag on the deeper violet (the gold number at 5:1); the recommendation's chips darker. */
+.ds-home .stage-notices button {
+  border: 2px solid var(--ds-rim-soft);
+  background: #ffffff;
+  color: var(--ds-ink);
+  font-weight: 700;
+}
+.ds-home .ds-nametag {
+  background: linear-gradient(180deg, var(--ds-violet-2), var(--ds-violet-3));
+}
+.ds-home .home-rec-chip {
+  background: rgba(20, 8, 40, 0.24);
+}
+/* A narrow phone: 「自主トレ指導」 whole in its quarter. */
+@media (max-width: 380px) {
+  .ds-home .home-tiles .ds-tile {
+    padding-left: 1px;
+    padding-right: 1px;
+  }
+  .ds-home .home-tiles .ds-tile-label {
+    font-size: 0.7rem;
+    letter-spacing: -0.03em;
+  }
+}
+
 /* On a phone held upright: the app's bar left out (its 「？」 is on the header), the home edge to edge. */
 @media (max-width: 700px) {
   .layout.bare-home .topbar {
