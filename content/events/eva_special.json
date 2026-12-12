@@ -553,7 +553,7 @@
       "scenes": [
         {
           "speaker": "NARRATION",
-          "textJa": "優勝の祝賀行事がようやくひと段落したオフの夜、GMはエヴァの部屋に招かれた。棚の古い試合のディスクの前に、球団から届いたばかりのトロフィーのレプリカが置かれている。",
+          "textJa": "優勝の祝賀行事がようやくひと段落したオフの夜、GMはエヴァの屋根裏の部屋に招かれた。斜めの天井の下、棚の古い試合のディスクの前に、球団から届いたばかりのトロフィーのレプリカが置かれている。",
           "location": "apartment"
         },
         {
@@ -637,7 +637,7 @@
       ],
       "art": {
         "scene": "curled up on the sofa in an oversized championship hoodie and shorts, damp honey-blonde hair loose with a towel around her neck, leaning toward the general manager (out of frame), a trophy replica on the shelf behind her, a sleepy, happy smile",
-        "place": "her apartment living room",
+        "place": "her small attic room under a sloped ceiling, a little window, hand-drawn play diagrams on the wall",
         "time": "late night"
       }
     },
