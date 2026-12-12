@@ -5,7 +5,7 @@
  * writes how many events happen a year (by kind and trigger, a day in season and off it), the share
  * of the events not seen yet, and how the characters are cast.
  * Run with vite-node (the worker's content is bundled by Vite):
- *   pnpm event-sim [--seasons 3] [--seed 20270301] [--fanService 1] [--romance 1] [--partners MANY] [--venues 1] [--open 1] [--answers 0] [--right 0.8] [--workers N] [--out reports]
+ *   pnpm event-sim [--seasons 3] [--seed 20270301] [--fanService 1] [--romance 1] [--partners MANY] [--partner eva] [--venues 1] [--open 1] [--answers 0] [--right 0.8] [--workers N] [--out reports]
  *   pnpm event-sim --learn standard|daily|low|none   (the learning models of T23-04, T23-09: 2 study days a week, the day's cards up to 100 / 6 days a week, up to 100 / 1 day, the 10-minute course / none)
  * @see docs/05_balance.md §13
  */
@@ -46,6 +46,11 @@ if (display !== 'FULL' && display !== 'MINIMAL') throw new Error('--display must
 const partners = arg('partners', '');
 if (partners !== '' && partners !== 'ONE' && partners !== 'MANY') throw new Error('--partners must be ONE or MANY');
 const workers = intArg('workers', defaultWorkers());
+/**
+ * The GM who chooses one main (ADR-029, T26-04): her confession accepted, every other declined
+ * (empty: the choices by the seed, as before). The rest of the choices stay by the seed.
+ */
+const onlyPartner = arg('partner', '');
 /** The intimate spots' invitations taken (ADR-018); `--venues 0` leaves them, for a comparison. */
 const venuesOn = arg('venues', '1') !== '0';
 /**
@@ -207,7 +212,13 @@ const t0 = performance.now();
 /** Plays an event to its end: a choice by the seed. */
 async function play(e: EventView, date: string): Promise<ActionData> {
   const n = e.choices.length;
-  const pick = n ? e.choices[Math.floor(unit('choice', e.id, date) * n)]! : undefined;
+  let pick = n ? e.choices[Math.floor(unit('choice', e.id, date) * n)]! : undefined;
+  if (onlyPartner && confessions.has(e.id)) {
+    const def = c.events.find((x) => x.id === e.id)!;
+    const yes = e.cast['A']?.key === onlyPartner;
+    const want = def.choices.find((x) => (yes ? x.effects.some((f) => f.type === 'DATING') : x.decline));
+    if (want) pick = e.choices.find((x) => x.id === want.id) ?? pick;
+  }
   const r = await job<ActionData>({ kind: 'chooseEvent', ...(pick ? { choice: pick.id } : {}) });
   if (y)
     for (const l of r.outcome?.lines ?? []) {
@@ -596,7 +607,7 @@ const text = [
   '',
   '## Romance (T7-17)',
   '',
-  `Settings partners ${partners || 'default'}. First confession: ${romanceLog.firstConfession || '(none)'}; first day of dating: ${romanceLog.firstDating || '(none)'} (the choices by the seed: about half the confessions are accepted).`,
+  `Settings partners ${partners || 'default'}${onlyPartner ? `, only ${onlyPartner} accepted` : ''}. First confession: ${romanceLog.firstConfession || '(none)'}; first day of dating: ${romanceLog.firstDating || '(none)'} (the choices by the seed: about half the confessions are accepted).`,
   '',
   mdTable(['year', 'confessions', 'dating started', "lovers' events", 'anniversaries', 'friendship versions', 'intimate spots'], romanceRows),
   '',
