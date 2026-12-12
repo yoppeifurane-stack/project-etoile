@@ -1736,7 +1736,7 @@ export interface EventLine {
 
 /** What a choice does, as a mark beside it (T12-15): the kind, and the size of an affinity or morale change. */
 export interface ChoiceEffect {
-  readonly type: 'AFFINITY' | 'MORALE' | 'KNACK' | 'COSTUME' | 'DATING';
+  readonly type: 'AFFINITY' | 'MORALE' | 'KNACK' | 'COSTUME' | 'DATING' | 'LIVING_START';
   readonly size?: 'S' | 'M' | 'L';
 }
 
@@ -1953,7 +1953,7 @@ export interface EventOutcome {
   /** The character said no herself (her level was under the choice's). */
   readonly refused: boolean;
   readonly lines: readonly {
-    readonly kind: 'AFFINITY' | 'MORALE' | 'KNACK' | 'COSTUME' | 'DATING';
+    readonly kind: 'AFFINITY' | 'MORALE' | 'KNACK' | 'COSTUME' | 'DATING' | 'LIVING';
     /**
      * KNACK: the ability's name (`level` = the knack's level, `points` = the knack points gained,
      * `levelUp` = they made a new level, `toNext` = points to the next level); COSTUME: the outfit's name.

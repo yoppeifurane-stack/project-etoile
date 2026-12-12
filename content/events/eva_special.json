@@ -544,6 +544,9 @@
         },
         "relation": {
           "A": "DATING"
+        },
+        "living": {
+          "A": "NOT_LIVING"
         }
       },
       "romance": 2,

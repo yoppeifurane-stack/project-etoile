@@ -902,7 +902,10 @@
         },
         "after": [
           "eva_lover_03"
-        ]
+        ],
+        "living": {
+          "A": "NOT_LIVING"
+        }
       },
       "romance": 2,
       "fanService": 3,

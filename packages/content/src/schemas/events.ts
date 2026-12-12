@@ -94,6 +94,11 @@ export const EffectSchema = z.discriminatedUnion('type', [
   z.strictObject({ type: z.literal('FLAG'), flag: Flag, role: Role.optional() }),
   /** The cast member and the GM start dating (docs/02 §11.5, T7-17): the day is kept for the anniversaries. */
   z.strictObject({ type: z.literal('DATING'), role: Role }),
+  /**
+   * The cast member (the GM's partner) and the GM start living together (ADR-029): the day is kept
+   * as `story_flags` `living`; while it lasts no other confession happens (docs/02 §11.5).
+   */
+  z.strictObject({ type: z.literal('LIVING_START'), role: Role }),
 ]);
 export type EventEffect = z.infer<typeof EffectSchema>;
 
@@ -201,14 +206,20 @@ export const EventSchema = z.strictObject({
        * someone (the friendship version that takes a confession's place).
        */
       dating: z.enum(['OPEN', 'TAKEN']).optional(),
+      /** Living with the GM or not, by cast role (ADR-029): the living events need LIVING (and DATING). */
+      living: z.record(Role, z.enum(['LIVING', 'NOT_LIVING'])).default({}),
+      /** This cast role is the GM's only partner (no one else on the club dates the GM; ADR-029). */
+      solePartner: Role.optional(),
     })
-    .default({ flags: [], notFlags: [], after: [], level: {}, relation: {} }),
+    .default({ flags: [], notFlags: [], after: [], level: {}, relation: {}, living: {} }),
   /** The settings it needs (docs/02 §14.1): it never happens above the player's. */
   fanService: z.number().int().min(0).max(3).default(0),
   romance: z.number().int().min(0).max(2).default(0),
   repeatable: z.boolean().default(false),
   /** Days before it can happen again (repeatable ones). */
   cooldownDays: z.number().int().min(0).default(0),
+  /** At most this many times (a repeatable one; ADR-029: an invitation asked again once). */
+  maxTimes: z.number().int().min(1).optional(),
   weight: z.number().positive().default(1),
   /** The lines (at least one, but none for a LEARNING message: checked by the lint). */
   scenes: z.array(SceneSchema).default([]),

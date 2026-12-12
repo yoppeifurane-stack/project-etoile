@@ -113,7 +113,9 @@ const loversOnly = new Set(c.events.filter((e) => Object.values(e.requires.relat
 const anniversaries = new Set(c.events.filter((e) => e.when.anniversaryOf).map((e) => e.id));
 const friendship = new Set(c.events.filter((e) => e.requires.dating === 'TAKEN').map((e) => e.id));
 /** The first confession and the first day of dating, and who started dating when. */
-const romanceLog = { firstConfession: '', firstDating: '', dating: new Map<string, string>() };
+const romanceLog = { firstConfession: '', firstDating: '', dating: new Map<string, string>(), living: new Map<string, string>(), invitations: [] as string[] };
+/** The invitations to live together (ADR-029): a choice starts it. */
+const invitations = new Set(c.events.filter((e) => e.choices.some((x) => x.effects.some((f) => f.type === 'LIVING_START'))).map((e) => e.id));
 
 interface Year {
   year: number;
@@ -215,6 +217,7 @@ async function play(e: EventView, date: string): Promise<ActionData> {
         if (!romanceLog.firstDating) romanceLog.firstDating = date;
         if (!romanceLog.dating.has(l.name)) romanceLog.dating.set(l.name, date);
       }
+      if (l.kind === 'LIVING' && !romanceLog.living.has(l.name)) romanceLog.living.set(l.name, date);
     }
   return r;
 }
@@ -229,6 +232,7 @@ function count(e: EventView, phase: string, date: string) {
     y.confessions++;
     if (!romanceLog.firstConfession) romanceLog.firstConfession = date;
   }
+  if (invitations.has(e.id)) romanceLog.invitations.push(date);
   if (loversOnly.has(e.id)) y.lovers++;
   if (anniversaries.has(e.id)) y.anniversaries++;
   if (friendship.has(e.id)) y.friendship++;
@@ -598,6 +602,8 @@ const text = [
   '',
   datingRows.length ? mdTable(['dating', 'since'], datingRows) : '(nobody dating)',
   '',
+  `Living together (ADR-029): invitations ${romanceLog.invitations.join(', ') || '(none)'}; ${[...romanceLog.living].map(([n, d]) => `${n} since ${d} (${Math.round((Date.parse(d) - Date.parse(romanceLog.dating.get(n) ?? d)) / 86400000)} days after dating)`).join(', ') || 'nobody living together'}.`,
+  '',
   '## Who is cast (top 20)',
   '',
   mdTable(['who', 'times'], castRows),
@@ -611,7 +617,7 @@ const json = {
   years: years.map(({ slotMs: _ms, levels: _lv, ...x }) => ({ ...x, byKind: Object.fromEntries(x.byKind), byTrigger: Object.fromEntries(x.byTrigger) })),
   stories: Object.fromEntries(storyRows.map(([id, ...r]) => [id, r])),
   learn: learnArg || null,
-  romance: { firstConfession: romanceLog.firstConfession, firstDating: romanceLog.firstDating, dating: Object.fromEntries(romanceLog.dating) },
+  romance: { firstConfession: romanceLog.firstConfession, firstDating: romanceLog.firstDating, dating: Object.fromEntries(romanceLog.dating), living: Object.fromEntries(romanceLog.living), invitations: romanceLog.invitations },
   never,
 };
 writeReports(out, { 'event-sim.md': text, 'event-sim.json': `${JSON.stringify(json, null, 2)}\n` });

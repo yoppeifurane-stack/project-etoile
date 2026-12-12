@@ -28,6 +28,13 @@ describe('the event player (T12-15)', () => {
     expect(effectMarks(undefined)).toEqual([]);
   });
 
+  it('living together (ADR-029): the choice a heart, the outcome a line with a heart', () => {
+    expect(effectMarks([{ type: 'LIVING_START' }])).toEqual([{ kind: 'bond', text: '一緒に暮らす' }]);
+    expect(outcomeLines({ reply: [], refused: false, lines: [{ kind: 'LIVING', name: 'エヴァ', points: 0, level: 0, levelUp: false }] })).toEqual([
+      { speaker: 'NARRATION', text: 'エヴァと一緒に暮らしはじめた。', reward: 'heart', feel: 'bond_level' },
+    ]);
+  });
+
   it('the episode in gold beside the title; the speaker on a name tag; ▼ goes on; the choices with their marks', () => {
     const onChoose = vi.fn();
     render(

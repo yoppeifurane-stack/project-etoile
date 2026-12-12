@@ -69,6 +69,8 @@ export function outcomeLines(o: EventOutcome): EventLine[] {
             ? [{ speaker: 'NARRATION', text: t('event.costume', { name: x.name, outfit: x.ability ?? '' }), reward: 'sparkle' as const, feel: 'bond_level' as const }]
           : x.kind === 'DATING'
             ? [{ speaker: 'NARRATION', text: t('event.dating', { name: x.name }), reward: 'heart' as const, feel: 'bond_level' as const }]
+          : x.kind === 'LIVING'
+            ? [{ speaker: 'NARRATION', text: t('event.living', { name: x.name }), reward: 'heart' as const, feel: 'bond_level' as const }]
           : [
               {
                 speaker: 'NARRATION',
@@ -83,7 +85,7 @@ export function outcomeLines(o: EventOutcome): EventLine[] {
 /** A choice's marks (T12-15): affinity a heart, morale a smile, a knack or an outfit the rise mark; the size in a word. */
 export function effectMarks(effects: readonly ChoiceEffect[] | undefined): Effect[] {
   return (effects ?? []).map((x) => ({
-    kind: x.type === 'AFFINITY' || x.type === 'DATING' ? 'bond' : x.type === 'MORALE' ? 'morale' : 'skill',
+    kind: x.type === 'AFFINITY' || x.type === 'DATING' || x.type === 'LIVING_START' ? 'bond' : x.type === 'MORALE' ? 'morale' : 'skill',
     text: x.size ? t(`event.size.${x.size}` as MessageKey) : t(`event.effect.${x.type}` as MessageKey),
   }));
 }

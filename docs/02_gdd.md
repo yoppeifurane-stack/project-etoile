@@ -1344,6 +1344,13 @@ value(OVR) = 0.75 + 34 × ((OVR - 50)/49)^2.6   [$M]   // OVR70→約4.0、80→
   - その相手がただ一人の交際相手のときだけ誘う。
   - 一緒に暮らしている間は、ほかのキャラの告白は起きず、友情版（`TAKEN`）になる。
   - 暮らしのイベントは `DATING` と `living` を条件にする。表現は §14.1 の上限のまま（親密な夜は示唆と暗転まで）。起用・契約・エンジンは `living` を読まない。
+  - **実装（T26-03）**：
+    - 効果 `LIVING_START`（`role`）で `story_flags` に `living`（値は始めた日の `YYYYMMDD`）。条件は `requires.living: { A: LIVING | NOT_LIVING }` と、ただ一人の交際相手 `requires.solePartner: A`（クラブにいるほかの誰も交際中でない）。
+    - 断ったあとの「60日あけてもう一度だけ」は、誘いのイベントを `repeatable`・`cooldownDays: 60`・`maxTimes: 2`（新しい項目：起きる回数の上限）にした。受けたら `NOT_LIVING` で止まる。
+    - 告白の判定（core の `eventOpen`）：クラブにいる誰かと一緒に暮らしていれば、交際相手の設定が「複数」でも `requires.dating: OPEN` は起きず、`TAKEN`（友情版）が起きる。相手がクラブを離れたら数えない（交際と同じ）。
+    - 一緒に暮らしたあとは、「帰らないでほしい」「泊まっていって」の夜（`eva_lover_04`・`eva_special_05`）は `NOT_LIVING` を条件にして起きない。
+    - **lint**：`LIVING_START` と `living: LIVING` は恋愛2だけ。`living: LIVING` は同じ役の `relation: DATING` も要る。`LIVING_START` は選択肢だけで、隣に断る選択肢（`decline`）があり、断る選択肢は `LIVING_START` を持てない。誘いは `DATING`・`NOT_LIVING`・`solePartner` を条件にする。`maxTimes` は繰り返すイベントだけ。
+    - 読むのは `packages/core/src/events/engine.ts` と `apps/desktop/src/worker/events.ts` だけ（起用・契約・トレード・エンジンは読まない。core のテストでファイルを調べる）。
 
 ### 11.6 データの独立性
 

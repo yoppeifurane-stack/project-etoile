@@ -89,11 +89,12 @@ export async function datingFromLog(db: SqlExecutor): Promise<void> {
 async function people(db: SqlExecutor, year: number): Promise<EventPerson[]> {
   const defs = new Map(content().characters.map((c) => [c.id, c]));
   const rows = await db.query(
-    `SELECT p.player_id, p.position, p.personality, p.birth_year, t.is_user, c.content_key, COALESCE(r.level, 1) AS level, f.value AS dating
+    `SELECT p.player_id, p.position, p.personality, p.birth_year, t.is_user, c.content_key, COALESCE(r.level, 1) AS level, f.value AS dating, l.value AS living
        FROM players p JOIN teams t ON t.team_id = p.team_id
        LEFT JOIN characters c ON c.player_id = p.player_id
        LEFT JOIN relationships r ON r.player_id = p.player_id
        LEFT JOIN story_flags f ON f.scope = 'P' || p.player_id AND f.flag = 'dating'
+       LEFT JOIN story_flags l ON l.scope = 'P' || p.player_id AND l.flag = 'living'
       WHERE p.status = 'ACTIVE' AND (t.is_user = 1 OR c.role = 'RIVAL')
       ORDER BY p.player_id`,
   );
@@ -110,6 +111,7 @@ async function people(db: SqlExecutor, year: number): Promise<EventPerson[]> {
       ...(def ? { birthday: def.birthday } : {}),
       home: Number(r['is_user']) === 1,
       ...(r['dating'] !== null && r['dating'] !== undefined ? { dating: datingDay(Number(r['dating'])) } : {}),
+      ...(r['living'] !== null && r['living'] !== undefined ? { living: datingDay(Number(r['living'])) } : {}),
     };
   });
 }
@@ -527,6 +529,14 @@ export async function resolveEvent(
     });
     lines.push({ kind: 'DATING', name: nameOf(id), points: 0, level: 0, levelUp: false });
   }
+  // Living together (ADR-029): the day is the flag's value, like dating's.
+  for (const id of d.living) {
+    st.push({
+      sql: "INSERT OR IGNORE INTO story_flags (scope, flag, value) VALUES (?, 'living', ?)",
+      params: [id, datingValue(calendar.date)],
+    });
+    lines.push({ kind: 'LIVING', name: nameOf(id), points: 0, level: 0, levelUp: false });
+  }
   for (const f of d.flags) {
     const at = f.indexOf(':');
     st.push({
@@ -553,6 +563,7 @@ export async function resolveEvent(
           flags: d.flags,
           knacks: [...d.knacks],
           ...(d.dating.length ? { dating: d.dating } : {}),
+          ...(d.living.length ? { living: d.living } : {}),
         }),
       ],
     },
