@@ -448,7 +448,7 @@
       "scenes": [
         {
           "speaker": "NARRATION",
-          "textJa": "夜のトロカデロ。エッフェル塔を見に来た人の波のなかを、エヴァが落ち着かない様子で歩いている。いつもまとめているハニーブロンドが、今夜はほどかれて肩に落ちていた。",
+          "textJa": "夜のトロカデロ。エッフェル塔を見に来た人の波のなかを、エヴァが落ち着かない様子で歩いている。いつもまとめているハニーブロンドが、今夜はほどかれて肩に落ちていた。服はいつものデニムとブーツに、マヤに借りた細いベルトをひとつだけ。",
           "location": "city_champs"
         },
         {
@@ -601,6 +601,15 @@
             },
             {
               "speaker": "A",
+              "textJa": "……あ。そのタルト、ひと口だけ、わたしにもください。……あーん、で。ふたりのときだけなので。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "NARRATION",
+              "textJa": "エヴァはフォークを受け取らずに、目を閉じて小さく口を開けた。耳の先まで、真っ赤だった。"
+            },
+            {
+              "speaker": "A",
               "textJa": "来週から、買い出しのリストにGMの分も入れておきます。もう決定です。",
               "expression": "NORMAL"
             }
@@ -731,6 +740,15 @@
               "speaker": "A",
               "textJa": "……でも、言えてすっきりしました。次にテレビで「いちばん」って言わせるのは、わたしのプレーにします。",
               "expression": "SMILE"
+            },
+            {
+              "speaker": "NARRATION",
+              "textJa": "言い終えると、エヴァは椅子ごとじりじり寄ってきて、GMの肩に額をこつんとのせた。"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……みんなの前では、絶対こんなことしません。だから今は、少しだけ。悔しかった分の充電です。",
+              "expression": "SHY"
             }
           ]
         }
@@ -771,7 +789,7 @@
       "scenes": [
         {
           "speaker": "NARRATION",
-          "textJa": "オフの日の午後。初めて招かれたエヴァの部屋は、棚いっぱいに古い試合の映像ディスクが並んでいた。キッチンでは、エプロン姿の彼女が麺棒を握っている。",
+          "textJa": "オフの日の午後。初めて招かれたエヴァの部屋は、古いアパルトマンの屋根裏の小さな部屋だった。斜めの天井に、小さな窓がひとつ。壁には手書きのプレー図が何枚も貼られ、棚には古い試合の映像ディスクと、手書きのラベルのアニメのビデオテープが並んでいる。小さなキッチンでは、フランネルのシャツにエプロンをつけた彼女が麺棒を握っていた。",
           "location": "apartment"
         },
         {
@@ -813,12 +831,17 @@
             },
             {
               "speaker": "NARRATION",
-              "textJa": "焼き上がったパイは、縁が少しだけ焦げていた。二人で古い試合を流しながら、ソファで半分ずつ食べた。"
+              "textJa": "焼き上がったパイは、縁が少しだけ焦げていた。二人で古い試合を流しながら、斜めの天井の下の小さなソファで、半分ずつ食べた。"
             },
             {
               "speaker": "A",
               "textJa": "次は焦がしません。……次も、来てくれるなら。",
               "expression": "SMILE"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……あと、最後のひと口は、GMの手から食べたいです。だめですか。",
+              "expression": "SHY"
             }
           ]
         },
@@ -888,7 +911,7 @@
       "scenes": [
         {
           "speaker": "NARRATION",
-          "textJa": "夕食のあとの、エヴァの部屋。窓の外では、パリの屋根の向こうでエッフェル塔が静かに瞬いている。",
+          "textJa": "夕食のあとの、エヴァの屋根裏の部屋。斜めの天井の小さな窓の外では、パリの屋根の向こうでエッフェル塔が静かに瞬いている。",
           "location": "apartment"
         },
         {
@@ -979,7 +1002,7 @@
       ],
       "art": {
         "scene": "leaning on the general manager's shoulder by the window, damp honey-blonde hair loose, wrapped in a soft cardigan, a shy quiet smile",
-        "place": "her apartment living room",
+        "place": "her small attic room under a sloped ceiling, a little window, hand-drawn play diagrams on the wall",
         "time": "late night"
       }
     }
