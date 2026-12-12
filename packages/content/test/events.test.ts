@@ -67,6 +67,30 @@ describe('the romance lint (T7-17, docs/02 §11.5)', () => {
   });
 });
 
+describe('the living-together lint (ADR-029, docs/02 §11.5)', () => {
+  const yes = { id: 'yes', textJa: 'x', effects: [{ type: 'LIVING_START', role: 'A' }] };
+  const no = { id: 'no', textJa: 'y', decline: true };
+  const req = { relation: { A: 'DATING' }, living: { A: 'NOT_LIVING' }, solePartner: 'A' };
+  const invite = (o: Record<string, unknown> = {}) => ev({ romance: 2, trigger: 'AUTO', repeatable: true, cooldownDays: 60, maxTimes: 2, requires: req, choices: [yes, no], ...o });
+  it('passes an invitation with a decline beside it', () => assert.deepEqual(issues(invite()), []));
+  it('wants romance 2, a decline that does not start it, DATING, NOT_LIVING and the only partner', () => {
+    assert.ok(issues(invite({ romance: 1 })).includes('error:e.romance'));
+    assert.ok(issues(invite({ choices: [yes] })).includes('error:e.choices'));
+    assert.ok(issues(invite({ choices: [yes, { ...no, effects: [{ type: 'LIVING_START', role: 'A' }] }] })).includes('error:e.choices'));
+    assert.ok(issues(invite({ requires: { ...req, solePartner: undefined } })).includes('error:e.requires'));
+    assert.ok(issues(invite({ requires: { ...req, living: {} } })).includes('error:e.requires'));
+    assert.ok(issues(invite({ requires: { ...req, relation: {} } })).includes('error:e.requires'));
+    assert.ok(issues(ev({ romance: 2, requires: req, effects: [{ type: 'LIVING_START', role: 'A' }] })).includes('error:e.effects'));
+  });
+  it('the living events: romance 2 and DATING; maxTimes only when repeatable', () => {
+    const life = (o: Record<string, unknown> = {}) => ev({ romance: 2, trigger: 'AUTO', requires: { relation: { A: 'DATING' }, living: { A: 'LIVING' } }, ...o });
+    assert.deepEqual(issues(life()), []);
+    assert.ok(issues(life({ romance: 1 })).includes('error:e.romance'));
+    assert.ok(issues(life({ requires: { living: { A: 'LIVING' } } })).includes('error:e.requires.relation'));
+    assert.ok(issues(invite({ repeatable: false })).includes('error:e.maxTimes'));
+  });
+});
+
 describe("the messages' words (T15-05, docs/02 §10.12 の3)", async () => {
   const { checkMessageWords, hasWord } = await import('../src/index.ts');
   const deck = (cefr: string, lemmas: string[]) => ({ id: 'd', name: 'd', cefr, source: 's', license: 'l', items: lemmas.map((lemma, i) => ({ id: `x${i}`, lemma, pos: 'n', meanings: ['m'], exampleFr: 'x', exampleJa: 'x' })) }) as never;

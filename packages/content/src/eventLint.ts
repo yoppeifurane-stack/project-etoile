@@ -72,6 +72,21 @@ export function checkEvents(events: readonly { readonly pack: string; readonly e
     for (const x of dating) if (x.type === 'DATING' && e.requires.relation[x.role] !== 'NOT_DATING') fail(pack, e, 'requires.relation', `a confession needs ${x.role}: NOT_DATING`);
     if (e.when.anniversaryOf && e.requires.relation[e.when.anniversaryOf] !== 'DATING') fail(pack, e, 'requires.relation', 'an anniversary needs DATING');
     if (e.requires.dating === 'TAKEN' && dating.length > 0) fail(pack, e, 'requires.dating', 'the friendship version cannot start dating');
+    // ADR-029 (docs/02 §11.5): living together is romance 2 only, with the GM's partner; it starts
+    // with her invitation beside a choice that declines, and the living events need DATING too.
+    const living = effectsOf(e).filter((x) => x.type === 'LIVING_START');
+    const lives = Object.entries(e.requires.living);
+    for (const r of Object.keys(e.requires.living)) role(r, 'requires.living');
+    role(e.requires.solePartner, 'requires.solePartner');
+    if ((living.length > 0 || lives.some(([, v]) => v === 'LIVING')) && e.romance < 2) fail(pack, e, 'romance', 'living together needs romance 2');
+    for (const [r, v] of lives) if (v === 'LIVING' && e.requires.relation[r] !== 'DATING') fail(pack, e, 'requires.relation', `a living event needs ${r}: DATING`);
+    if (e.effects.some((x) => x.type === 'LIVING_START')) fail(pack, e, 'effects', 'living together starts with a choice, never by itself');
+    if (e.choices.some((c) => c.effects.some((x) => x.type === 'LIVING_START')) && !e.choices.some((c) => c.decline)) fail(pack, e, 'choices', 'an invitation to live together needs a declining choice beside it');
+    if (e.choices.some((c) => c.decline && c.effects.some((x) => x.type === 'LIVING_START'))) fail(pack, e, 'choices', 'a declining choice cannot start living together');
+    for (const x of living)
+      if (x.type === 'LIVING_START' && (e.requires.relation[x.role] !== 'DATING' || e.requires.living[x.role] !== 'NOT_LIVING' || e.requires.solePartner !== x.role))
+        fail(pack, e, 'requires', `an invitation to live together needs ${x.role}: DATING, NOT_LIVING and solePartner ${x.role}`);
+    if (e.maxTimes !== undefined && !e.repeatable) fail(pack, e, 'maxTimes', 'maxTimes is for a repeatable event');
     if (e.art && e.romance < 2 && e.fanService < 2) fail(pack, e, 'art', 'an event picture is for a key romance or fan-service scene', 'warning');
     // docs/02 §11.5: an intimate choice always sits beside one that declines.
     if (e.choices.some((c) => c.intimate) && !e.choices.some((c) => c.decline)) fail(pack, e, 'choices', 'an intimate choice needs a declining one beside it');

@@ -282,6 +282,88 @@ describe('romance: confession, dating, anniversary (T7-17, docs/02 §11.5)', () 
   });
 });
 
+describe('living together (ADR-029, docs/02 §11.5)', async () => {
+  const { readdirSync, readFileSync, statSync } = await import('node:fs');
+  const { join } = await import('node:path');
+  const { content } = await import('./support/content.ts');
+  const events = content().events;
+  const byId = (id: string) => events.find((e) => e.id === id)!;
+  const invite = byId('eva_living_01');
+  const eva = { playerId: 'P2', char: 'eva', position: 'QB', personality: 'HARDWORKER', age: 24, level: 5, birthday: '11-03', home: true, dating: '2028-04-01' };
+  const sophie = { playerId: 'P1', char: 'sophie', position: 'WR', personality: 'COOL', age: 23, level: 4, birthday: '04-14', home: true };
+  const night = (o: Partial<EventContext> = {}, people = [eva, sophie] as EventContext['people']) =>
+    ctx({ trigger: 'AUTO', dayKind: 'OFF', slot: 'NIGHT', date: '2028-10-05', settings: { fanService: 3, romance: 2, partners: 'MANY' }, people, seen: new Map([['eva_lover_03', { count: 1, last: '2028-06-01' }]]), ...o });
+  const can = (c: EventContext) => eventOpen(invite, c) && eventCast(invite, c) !== undefined;
+
+  it('the invitation: dating, level 5, after eva_lover_03, Eva the only partner, not living yet', () => {
+    assert.equal(can(night()), true);
+    assert.equal(can(night({ settings: { fanService: 3, romance: 1, partners: 'MANY' } })), false, 'romance 2 only');
+    assert.equal(can(night({ seen: new Map() })), false, 'after eva_lover_03');
+    assert.equal(can(night({}, [{ ...eva, level: 4 }, sophie])), false, 'level 5');
+    assert.equal(can(night({}, [{ ...eva, dating: undefined } as never, sophie])), false, 'dating');
+    assert.equal(can(night({}, [eva, { ...sophie, dating: '2028-05-01' }])), false, 'another partner, even with several allowed');
+    assert.equal(can(night({}, [eva, { ...sophie, dating: '2028-05-01', home: false }])), true, 'one who left the club does not count');
+    assert.equal(can(night({}, [{ ...eva, living: '2028-09-01' }, sophie])), false, 'already living together');
+  });
+  it('accepting starts living together; not yet starts nothing and costs no affinity', () => {
+    const yes = invite.choices.find((c) => c.effects.some((x) => x.type === 'LIVING_START'))!;
+    const no = invite.choices.find((c) => c.decline)!;
+    assert.deepEqual(eventDeltas(yes.effects, { A: 'P2' }, rel).living, ['P2']);
+    const d = eventDeltas(no.effects, { A: 'P2' }, rel);
+    assert.deepEqual(d.living, []);
+    assert.ok([...d.affinity.values()].every((v) => v >= 0));
+    assert.deepEqual(letterDeltas(yes.effects, { A: 'P2' }, rel).living, ['P2'], 'a letter keeps it');
+  });
+  it('after a refusal, once more after 60 days, and never a third time', () => {
+    const once = (last: string, count: number, date: string) =>
+      can(night({ date, seen: new Map([['eva_lover_03', { count: 1, last: '2028-06-01' }], ['eva_living_01', { count, last }]]) }));
+    assert.equal(once('2028-10-05', 1, '2028-12-03'), false, '59 days');
+    assert.equal(once('2028-10-05', 1, '2028-12-04'), true, '60 days');
+    assert.equal(once('2028-12-04', 2, '2029-06-01'), false, 'asked twice');
+  });
+  it('while living together, other confessions become the friendship version, even with several partners', () => {
+    const conf = byId('sophie_route_03');
+    const friend = byId('sophie_route_03f');
+    assert.equal(conf.requires.dating, 'OPEN');
+    assert.equal(friend.requires.dating, 'TAKEN');
+    const talk = (people: EventContext['people'], partners: 'ONE' | 'MANY') => ctx({ trigger: 'TALK', partner: 'P1', settings: { fanService: 3, romance: 2, partners }, people, seen: new Map(conf.requires.after.map((a) => [a, { count: 1, last: '2028-01-01' }])) });
+    assert.equal(eventOpen(conf, talk([eva, sophie], 'MANY')), true, 'dating alone does not stop it with several allowed');
+    assert.equal(eventOpen(friend, talk([eva, sophie], 'MANY')), false);
+    const living = [{ ...eva, living: '2028-10-05' }, sophie];
+    for (const p of ['MANY', 'ONE'] as const) {
+      assert.equal(eventOpen(conf, talk(living, p)), false, p);
+      assert.equal(eventOpen(friend, talk(living, p)), true, p);
+    }
+    assert.equal(eventOpen(conf, talk([{ ...eva, living: '2028-10-05', home: false }, sophie], 'MANY')), true, 'not when she left the club');
+  });
+  it('the living events need living together and dating; the nights before it do not happen after', () => {
+    const living = events.filter((e) => e.requires.living['A'] === 'LIVING');
+    assert.ok(living.length >= 4);
+    const at = (people: EventContext['people']) => night({ seen: new Map([['eva_lover_03', { count: 1, last: '2028-06-01' }], ['eva_living_01', { count: 1, last: '2028-09-01' }]]) }, people);
+    for (const e of living) {
+      assert.equal(e.romance, 2, e.id);
+      assert.equal(e.requires.relation['A'], 'DATING', e.id);
+      assert.equal(eventCast(e, at([eva, sophie])), undefined, e.id);
+      assert.deepEqual(eventCast(e, at([{ ...eva, living: '2028-09-01' }, sophie])), { A: 'P2' }, e.id);
+    }
+    assert.equal(eventCast(byId('eva_lover_04'), at([{ ...eva, living: '2028-09-01' }, sophie])), undefined, 'stay over: not once living together');
+  });
+  it('the lineup, contracts, trades and the match engine never read living (only the events)', () => {
+    const files: string[] = [];
+    const walk = (d: string) => {
+      for (const n of readdirSync(d)) {
+        const p = join(d, n);
+        if (statSync(p).isDirectory()) walk(p);
+        else if (n.endsWith('.ts') && !/\.test\.tsx?$/.test(n)) files.push(p);
+      }
+    };
+    const root = new URL('../../../', import.meta.url).pathname;
+    for (const d of ['packages/engine/src', 'packages/core/src', 'apps/desktop/src/worker']) walk(join(root, d));
+    const readers = files.filter((p) => /\bliving\b/.test(readFileSync(p, 'utf8'))).map((p) => p.slice(root.length)).sort();
+    assert.deepEqual(readers, ['apps/desktop/src/worker/events.ts', 'packages/core/src/events/engine.ts']);
+  });
+});
+
 describe('seasonal and playoff events (T7-23)', () => {
   const people = [
     { playerId: 'P1', char: 'sophie', position: 'WR', personality: 'COOL', age: 23, level: 3, home: true },

@@ -1,0 +1,586 @@
+{
+  "id": "eva_living",
+  "events": [
+    {
+      "cast": [
+        {
+          "role": "A",
+          "char": "eva"
+        }
+      ],
+      "id": "eva_living_01",
+      "kind": "DAILY",
+      "trigger": "AUTO",
+      "repeatable": true,
+      "cooldownDays": 60,
+      "maxTimes": 2,
+      "fanService": 0,
+      "romance": 2,
+      "weight": 3,
+      "titleJa": "屋根裏の合鍵",
+      "when": {
+        "dayKinds": [
+          "OFF"
+        ],
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "requires": {
+        "after": [
+          "eva_lover_03"
+        ],
+        "level": {
+          "A": 5
+        },
+        "relation": {
+          "A": "DATING"
+        },
+        "living": {
+          "A": "NOT_LIVING"
+        },
+        "solePartner": "A"
+      },
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "オフの日の夜。屋根裏の小さな部屋で、ふたりで夕食の皿を洗い終えたところだった。斜めの天井の小さな窓から、パリの屋根が見える。",
+          "location": "apartment"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "エヴァはフランネルのシャツの胸ポケットに手を入れて、しばらく迷ってから、小さな鍵をテーブルに置いた。キーホルダーは、プラスチックのチェリーがふたつ。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "この部屋の合鍵です。……GM、ここで一緒に暮らしませんか。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "狭いのは分かってます。天井は斜めだし、ブラウン管は場所を取るし、冬は窓の隙間から風が入る。でも、帰ってきたときにGMがいる部屋がいいんです。",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "A",
+          "textJa": "練習場では、今までどおり選手とGMです。それは約束します。……返事は、今じゃなくてもいいです。鍵は、逃げませんから。",
+          "expression": "NORMAL"
+        }
+      ],
+      "choices": [
+        {
+          "id": "accept",
+          "textJa": "鍵を受け取る。一緒に暮らそう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "L"
+            },
+            {
+              "type": "LIVING_START",
+              "role": "A"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……本当に？ ……よかった。断られたときの台詞まで、三通り考えてたんです。全部いらなくなりました。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "NARRATION",
+              "textJa": "エヴァは鍵を受け取ったGMの手を、両手でぎゅっと包んだ。それから、こらえきれないように胸に額を押しつけた。"
+            },
+            {
+              "speaker": "A",
+              "textJa": "明日、壁のプレー図を半分はがします。GMの棚を作らないと。……チェリーのキーホルダー、外さないでくださいね。おそろいなので。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "not_yet",
+          "textJa": "まだ今は、と正直に伝える",
+          "decline": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……はい。正直に言ってくれて、ありがとうございます。",
+              "expression": "NORMAL"
+            },
+            {
+              "speaker": "A",
+              "textJa": "鍵は、わたしが持っておきます。急ぐ話じゃないので。……でも、また聞いてもいいですか。少し先に、もう一回だけ。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "NARRATION",
+              "textJa": "エヴァは鍵を胸ポケットに戻して、いつもどおり、GMの肩に頭をのせた。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "cast": [
+        {
+          "role": "A",
+          "char": "eva"
+        }
+      ],
+      "id": "eva_living_02",
+      "kind": "DAILY",
+      "trigger": "AUTO",
+      "repeatable": false,
+      "fanService": 0,
+      "romance": 2,
+      "weight": 2,
+      "titleJa": "いってきます、ただいま",
+      "when": {
+        "dayKinds": [
+          "PRACTICE"
+        ],
+        "slots": [
+          "DAY"
+        ]
+      },
+      "requires": {
+        "relation": {
+          "A": "DATING"
+        },
+        "living": {
+          "A": "LIVING"
+        },
+        "after": [
+          "eva_living_01"
+        ]
+      },
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "朝六時。屋根裏の部屋の狭い玄関で、デニムにブーツのエヴァが、まとめ髪をきゅっと結び直している。今日も、誰より早くグラウンドへ行くつもりだ。",
+          "location": "apartment"
+        },
+        {
+          "speaker": "A",
+          "textJa": "いってきます。……日本語で言うと、ちゃんと帰ってくる約束みたいで好きなんです。古いアニメで覚えました。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "ドアノブに手をかけたまま、エヴァが振り返った。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……GM。行く前に、一回だけ。ぎゅってしてもいいですか。ハドルの前の、気合い入れです。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "hug",
+          "textJa": "腕を広げる",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "エヴァは勢いよく飛びこんできて、三秒きっかり数えてから離れた。耳まで赤い。"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……充電完了です。グラウンドでは、知らない顔をしますからね。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "NARRATION",
+              "textJa": "その夜。GMが帰ると、先に帰っていたエヴァがパーカーのまま玄関に駆けてきた。"
+            },
+            {
+              "speaker": "A",
+              "textJa": "ただいま！ ……あ、違う。帰ってきたのはGMでした。おかえりなさい、です。ややこしいですね、日本語。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "later",
+          "textJa": "続きは、ただいまのときに",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……ずるい言い方です。一日じゅう、そのことを考えちゃうじゃないですか。",
+              "expression": "FRUSTRATED"
+            },
+            {
+              "speaker": "NARRATION",
+              "textJa": "その夜、玄関のドアが開くより先に、階段を駆け上がってくるブーツの音がした。"
+            },
+            {
+              "speaker": "A",
+              "textJa": "ただいま！ ……続き、お願いします。朝の分も合わせて、二回です。",
+              "expression": "SHY"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "cast": [
+        {
+          "role": "A",
+          "char": "eva"
+        }
+      ],
+      "id": "eva_living_03",
+      "kind": "DAILY",
+      "trigger": "AUTO",
+      "repeatable": false,
+      "fanService": 1,
+      "romance": 2,
+      "weight": 2,
+      "titleJa": "洗面所の陣地",
+      "when": {
+        "dayKinds": [
+          "OFF",
+          "RECOVERY"
+        ],
+        "slots": [
+          "DAY"
+        ]
+      },
+      "requires": {
+        "relation": {
+          "A": "DATING"
+        },
+        "living": {
+          "A": "LIVING"
+        },
+        "after": [
+          "eva_living_01"
+        ]
+      },
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "朝の洗面所。ひとり分の広さしかない屋根裏の洗面台の前で、歯ブラシを持ったふたりの肩がぶつかる。",
+          "location": "apartment"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "エヴァは、GMのグレーのパーカーをそのまま着ていた。袖が長すぎて、指先しか出ていない。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……パーカー、借りました。洗濯したての自分のより、こっちのほうがあったかいので。理由はそれだけです。",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "A",
+          "textJa": "それより、作戦会議です。洗面台の左半分はわたしの陣地。ヘアゴムとスパイクの手入れ道具は、ここから動かしません。",
+          "expression": "SERIOUS"
+        }
+      ],
+      "choices": [
+        {
+          "id": "right",
+          "textJa": "右半分で手を打とう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "交渉成立です。……あ、でも鏡は共有です。真ん中のラインは、ハッシュマークと同じ扱いで。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "NARRATION",
+              "textJa": "歯みがきのあいだ、エヴァは鏡ごしにちらちらとGMを見て、目が合うたびに泡だらけの顔で笑った。"
+            }
+          ]
+        },
+        {
+          "id": "hoodie",
+          "textJa": "そのパーカー、返してくれる？",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……だめです。今日はオフなので、一日じゅう着ます。",
+              "expression": "FRUSTRATED"
+            },
+            {
+              "speaker": "A",
+              "textJa": "代わりに、わたしのパーカーを貸します。……サイズ、たぶん合いませんけど。合わないのも、ちょっと見たいです。",
+              "expression": "SHY"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "cast": [
+        {
+          "role": "A",
+          "char": "eva"
+        }
+      ],
+      "id": "eva_living_04",
+      "kind": "DAILY",
+      "trigger": "AUTO",
+      "repeatable": false,
+      "fanService": 0,
+      "romance": 2,
+      "weight": 2,
+      "titleJa": "窓辺の洗濯物とチェリーパイ",
+      "when": {
+        "dayKinds": [
+          "OFF"
+        ],
+        "slots": [
+          "DAY"
+        ]
+      },
+      "requires": {
+        "relation": {
+          "A": "DATING"
+        },
+        "living": {
+          "A": "LIVING"
+        },
+        "after": [
+          "eva_living_01"
+        ]
+      },
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "よく晴れたオフの日。屋根裏の小さな窓から細いロープが渡され、ふたり分のTシャツと練習着が並んで揺れている。",
+          "location": "apartment"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "オーブンからは、甘酸っぱい匂い。フランネルのシャツの袖をまくったエヴァが、焼き上がったチェリーパイをそっと取り出した。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "今回は焦げてません。縁まで、ちゃんときつね色。……母に写真を送ったら、「やっと一人前ね」って。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "一人前じゃなくて、二人前なんですけどね。……最初のひと切れは、GMの分です。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "eat",
+          "textJa": "ありがたく、ひと口目をもらう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "フォークを口に運ぶまで、エヴァはテーブルの向かいで身を乗り出して、じっと見ていた。"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……どうです？ ……おいしい？ よし。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "A",
+              "textJa": "じゃあ、わたしのひと口目は……GMのフォークから、がいいです。……ふたりのときだけ、なので。",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "laundry",
+          "textJa": "先に洗濯物を取りこもう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "あ、そうでした。夕方は風が冷たくなるので。……GMのシャツ、わたしのと一緒にたたんでおきますね。",
+              "expression": "NORMAL"
+            },
+            {
+              "speaker": "NARRATION",
+              "textJa": "たたみ終わった洗濯物の山のいちばん上に、なぜかGMのパーカーだけが見当たらなかった。"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……知りません。パイ、冷めないうちに食べましょう。",
+              "expression": "SHY"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "cast": [
+        {
+          "role": "A",
+          "char": "eva"
+        }
+      ],
+      "id": "eva_living_05",
+      "kind": "DAILY",
+      "trigger": "AUTO",
+      "repeatable": false,
+      "fanService": 2,
+      "romance": 2,
+      "weight": 2,
+      "titleJa": "ブラウン管の最終回",
+      "when": {
+        "dayKinds": [
+          "OFF"
+        ],
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "requires": {
+        "relation": {
+          "A": "DATING"
+        },
+        "living": {
+          "A": "LIVING"
+        },
+        "after": [
+          "eva_living_01"
+        ]
+      },
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "夜の屋根裏。明かりを消した部屋で、小さなブラウン管だけが青く光っている。ふたりは毛布を一枚かぶって、床のクッションに並んで座っていた。",
+          "location": "apartment"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "土曜の朝のロボットアニメの最終回。エンディングの歌が流れはじめると、エヴァは毛布の中でGMの腕にしがみついたまま、鼻をすすった。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……何回見ても、ここで泣きます。最後まで立ってた人が、やっと座れる場面なので。",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "テープが止まり、画面が砂嵐に変わる。エヴァはリモコンでテレビを消すと、暗がりのなかで、GMの肩に頬をのせた。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "GM。……今夜は、まだ寝たくないです。もう少しだけ、このままでいてもいいですか。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "stay",
+          "textJa": "毛布ごと、そっと抱き寄せる",
+          "intimate": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……あったかい。ブラウン管より、ずっと。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "NARRATION",
+              "textJa": "エヴァが、毛布の端を引いて、ふたりの上にかけ直した。"
+            },
+            {
+              "speaker": "NARRATION",
+              "textJa": "――灯りの消えた屋根裏に、窓の外の街の明かりだけが残る。"
+            },
+            {
+              "speaker": "NARRATION",
+              "textJa": "翌朝。めずらしく、目覚ましが三つとも止められていた。隣で毛布にくるまったエヴァが、寝ぼけた声で言う。"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……おはようございます。今日だけは、二番乗りでいいです。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "sleep",
+          "textJa": "今夜はもう寝よう、と頭をなでる",
+          "decline": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……はい。じゃあ、寝るまで頭、なでててください。それで十分です。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "NARRATION",
+              "textJa": "三回なでたところで、小さな寝息が聞こえはじめた。ブラウン管の上の古いビデオテープが、窓の明かりにぼんやり光っていた。"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

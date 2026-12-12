@@ -25,6 +25,8 @@ export interface EventPerson {
   readonly home: boolean;
   /** The day she and the GM started dating ('YYYY-MM-DD'; T7-17), if they do. */
   readonly dating?: string;
+  /** The day she and the GM started living together ('YYYY-MM-DD'; ADR-029), if they do. */
+  readonly living?: string;
 }
 
 export interface EventContext {
@@ -89,12 +91,16 @@ export function eventOpen(e: EventDef, ctx: EventContext): boolean {
   const seen = ctx.seen.get(e.id);
   if (seen && !e.repeatable) return false;
   if (seen && e.cooldownDays > 0 && dayNumber(ctx.date) - dayNumber(seen.last) < e.cooldownDays) return false;
+  if (seen && e.maxTimes !== undefined && seen.count >= e.maxTimes) return false;
   if (e.requires.after.some((a) => !ctx.seen.has(a))) return false;
   if (e.requires.notFlags.some((f) => ctx.flags.has(`GLOBAL:${f}`))) return false;
   if (e.requires.dating) {
     // T7-17: a confession only when the GM may start dating someone new; its friendship version
-    // only when one partner is allowed and the GM already dates someone.
-    const taken = ctx.settings.partners === 'ONE' && ctx.people.some((p) => p.home && p.dating !== undefined);
+    // only when one partner is allowed and the GM already dates someone. ADR-029: while the GM lives
+    // with a partner, the friendship version whatever the setting.
+    const taken =
+      ctx.people.some((p) => p.home && p.living !== undefined) ||
+      (ctx.settings.partners === 'ONE' && ctx.people.some((p) => p.home && p.dating !== undefined));
     if ((e.requires.dating === 'TAKEN') !== taken) return false;
   }
   return true;
@@ -135,6 +141,11 @@ export function eventCast(e: EventDef, ctx: EventContext): Record<string, string
     }
     const rel = e.requires.relation[c.role];
     if (rel) pool = pool.filter((p) => (p.dating !== undefined) === (rel === 'DATING'));
+    // Living together (ADR-029): with her or not, and her as the GM's only partner.
+    const living = e.requires.living[c.role];
+    if (living) pool = pool.filter((p) => (p.living !== undefined) === (living === 'LIVING'));
+    if (e.requires.solePartner === c.role)
+      pool = pool.filter((p) => p.dating !== undefined && !ctx.people.some((q) => q.home && q.dating !== undefined && q.playerId !== p.playerId));
     // A yearly anniversary (T7-17): the same day, a year or more later.
     if (e.when.anniversaryOf === c.role) pool = pool.filter((p) => p.dating !== undefined && p.dating.slice(5) === ctx.date.slice(5) && p.dating < ctx.date);
     if (pool.length === 0) return undefined;
@@ -247,6 +258,8 @@ export interface EventDeltas {
   readonly costumes: readonly string[];
   /** Player ids who start dating the GM (T7-17). */
   readonly dating: readonly string[];
+  /** Player ids who start living with the GM (ADR-029). */
+  readonly living: readonly string[];
 }
 
 /** What a list of effects does, with the cast in place and the amounts of `relationship.json`. */
@@ -257,6 +270,7 @@ export function eventDeltas(effects: readonly EventEffect[], cast: Readonly<Reco
   const knacks = new Map<string, number>();
   const costumes: string[] = [];
   const dating: string[] = [];
+  const living: string[] = [];
   for (const x of effects) {
     if (x.type === 'AFFINITY') {
       const id = cast[x.role]!;
@@ -269,9 +283,10 @@ export function eventDeltas(effects: readonly EventEffect[], cast: Readonly<Reco
       knacks.set(id, (knacks.get(id) ?? 0) + x.levels);
     } else if (x.type === 'COSTUME') costumes.push(`${cast[x.role]!}:${x.outfit}`);
     else if (x.type === 'DATING') dating.push(cast[x.role]!);
+    else if (x.type === 'LIVING_START') living.push(cast[x.role]!);
     else flags.push(`${x.role ? cast[x.role]! : 'GLOBAL'}:${x.flag}`);
   }
-  return { affinity, morale, flags, knacks, costumes, dating };
+  return { affinity, morale, flags, knacks, costumes, dating, living };
 }
 
 /** One size down (a letter's effects, T15-03): L→M→S→none. */
@@ -280,7 +295,7 @@ const SMALLER = { L: 'M', M: 'S', S: undefined } as const;
 /**
  * The effects of a scene read from a letter (T15-03, docs/02 §10.12 の2): one step smaller —
  * affinity L→M→S→none, morale halved (the deltas' `moraleFactor`), a knack's levels halved and
- * rounded down; flags, outfits and dating stay as they are (the story goes on).
+ * rounded down; flags, outfits, dating and living together stay as they are (the story goes on).
  * @see docs/02_gdd.md §10.12 の2
  */
 export function letterDeltas(effects: readonly EventEffect[], cast: Readonly<Record<string, string>>, rel: Relationship): EventDeltas {
