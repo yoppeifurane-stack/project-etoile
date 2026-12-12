@@ -681,6 +681,120 @@
           ]
         }
       ]
+    },
+    {
+      "cast": [
+        {
+          "role": "A",
+          "char": "eva"
+        },
+        {
+          "role": "B",
+          "char": "camille"
+        }
+      ],
+      "id": "eva_fan_08",
+      "kind": "FANSERVICE",
+      "trigger": "AUTO",
+      "repeatable": true,
+      "fanService": 2,
+      "titleJa": "整備士のつなぎ",
+      "when": {
+        "dayKinds": [
+          "OFF"
+        ],
+        "slots": [
+          "DAY"
+        ]
+      },
+      "romance": 0,
+      "requires": {
+        "after": [
+          "eva_date_10"
+        ],
+        "level": {
+          "A": 3
+        }
+      },
+      "cooldownDays": 365,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "パリのアニメの祭りの、二日目。ロビーの人ごみの中で、名前を呼ばれて振り向くと、見慣れない姿のエヴァが立っていた。",
+          "location": "festival"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "油じみの模様まで描きこんだ、オレンジ色の整備士のつなぎ。上半身は脱いで袖を腰で結び、白いタンクトップから、鍛えた肩と腕がのぞいている。腰のベルトには、本物のスパナ。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……来年の約束だったのに、カミーユが一年早く仕上げてきたんです。徹夜で。断れないじゃないですか。",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "B",
+          "textJa": "土曜の朝のロボットアニメの、整備士の女の子！ エヴァの肩幅、ぴったりなんだから。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "写真を頼まれるたびに、どんな顔をしたらいいか分からなくて。……GM、変じゃないですか。正直に。",
+          "expression": "FRUSTRATED"
+        }
+      ],
+      "choices": [
+        {
+          "id": "fits",
+          "textJa": "よく似合ってる。いちばん本物っぽい",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "AFFINITY",
+              "role": "B",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……本物っぽい、ですか。それなら、まあ。整備士は、ロボットの次に好きな役なので。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "A",
+              "textJa": "じゃあ、写真の列に戻ります。スパナの持ち方、主人公の整備士と同じにしてるんです。……誰も気づいてくれませんけど。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "photo",
+          "textJa": "記念に一枚、撮らせてほしい",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "スパナを肩にかついだエヴァが、少しだけ顎を上げた。試合前の顔と、照れた顔の、ちょうど中間だった。"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……一枚だけですよ。チームのSNSには載せないでください。ナオミに規則の話をされるので。",
+              "expression": "SHY"
+            }
+          ]
+        }
+      ]
     }
   ]
 }

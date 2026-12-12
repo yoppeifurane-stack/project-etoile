@@ -1206,6 +1206,307 @@
           ]
         }
       ]
+    },
+    {
+      "cast": [
+        {
+          "role": "A",
+          "char": "eva"
+        }
+      ],
+      "id": "eva_daily_16",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "repeatable": true,
+      "fanService": 0,
+      "titleJa": "土曜の朝のロボット",
+      "when": {},
+      "romance": 0,
+      "cooldownDays": 90,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "昼休みの食堂。エヴァがスマホの小さな画面で、色のにじんだ古いアニメを見ている。巨大なロボットが、夕焼けの荒野で片ひざをついていた。",
+          "location": "cafeteria"
+        },
+        {
+          "speaker": "A",
+          "textJa": "あ、GM。……子どものころ、テキサスの土曜の朝にやってた吹き替えのアニメです。日本の、90年代のロボットアニメ。",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "A",
+          "textJa": "母さんがパンケーキを焼いて、わたしはパジャマのままテレビの前。この回、主人公がいちばん下手なパイロットで、何回倒れても立ち上がるんです。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "これを見た次の週に、近所の男の子たちのフットボールに混ぜてもらいました。……ひざをやる、ずっと前の話です。",
+          "expression": "SMILE"
+        }
+      ],
+      "choices": [
+        {
+          "id": "story",
+          "textJa": "どんな話なんだ？",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "寄せ集めの部隊が、壊れかけのロボット一機で街を守る話です。誰も期待してない。でも、最後まで立ってる。",
+              "expression": "SERIOUS"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……言ってて気づきました。うちのチームみたいですね。拡張球団で、寄せ集めで。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "origin",
+          "textJa": "「次の1プレー」は、そこから？",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "size": "S",
+              "role": "A"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……バレました？ 主人公が倒れるたびに言うんです。吹き替えだと、なぜかテキサス訛りで。",
+              "expression": "SURPRISED"
+            },
+            {
+              "speaker": "A",
+              "textJa": "リハビリの夜も、ビデオで見返してました。言い訳の代わりに、あの台詞を言うことにしたんです。",
+              "expression": "SHY"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "cast": [
+        {
+          "role": "A",
+          "char": "eva"
+        },
+        {
+          "role": "B",
+          "char": "sophie"
+        }
+      ],
+      "id": "eva_daily_17",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "repeatable": true,
+      "fanService": 0,
+      "titleJa": "決めぜりふのフランス語",
+      "when": {},
+      "romance": 0,
+      "cooldownDays": 100,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "ロッカールームの前の廊下。エヴァが拳を握って、真剣な顔で何かを唱えている。その横で、{B}が肩を震わせて笑っていた。",
+          "location": "locker"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……ここは任せて、先に行け！ ……GM、今の日本語、合ってました？ 古いアニメの決めぜりふです。字幕で覚えたので、発音に自信がなくて。",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "B",
+          "textJa": "ね、聞いた？ エヴァったら、日本語のほうがフランス語より上手なの。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "B",
+          "textJa": "フランスでも、わたしたちの子どものころは、水曜の朝に吹き替えのアニメをやってたのよ。決めぜりふは、ぜんぶフランス語だった。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "じゃあ、フランス語の決めぜりふも覚えます。ハドルで使えるやつ。",
+          "expression": "SERIOUS"
+        }
+      ],
+      "choices": [
+        {
+          "id": "french",
+          "textJa": "フランス語版を教えてもらおう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "AFFINITY",
+              "role": "B",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "size": "S",
+              "role": "A"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "B",
+              "textJa": "いいわ。「On ne lâche rien !」——「わたしたちは何も手放さない」。つまり、最後まであきらめない。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "A",
+              "textJa": "オン・ヌ・ラッシュ・リアン！ ……ラッシュじゃなくて、ラーシュ？ もう一回。決めぜりふは、発音が命なので。",
+              "expression": "SERIOUS"
+            },
+            {
+              "speaker": "B",
+              "textJa": "ほら、言ってみて？ ……うん、テキサスっぽいけど、気持ちは伝わる。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "japanese",
+          "textJa": "日本語のほうも、なかなかだ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "本当ですか。……カミーユのお母さんに聞いてもらおうかな。笑われたら、そのときはそのときです。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "A",
+              "textJa": "次のブレイクの掛け声、日本語とフランス語のどっちにするか、真剣に悩みます。……英語は、もう飽きたので。",
+              "expression": "NORMAL"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "cast": [
+        {
+          "role": "A",
+          "char": "eva"
+        }
+      ],
+      "id": "eva_daily_18",
+      "kind": "DAILY",
+      "trigger": "AUTO",
+      "repeatable": true,
+      "fanService": 0,
+      "titleJa": "あと一話の夜",
+      "when": {
+        "dayKinds": [
+          "PRACTICE"
+        ],
+        "slots": [
+          "DAY"
+        ]
+      },
+      "romance": 0,
+      "cooldownDays": 120,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "練習開始の一分前。クラブハウスの駐車場を、エヴァが全力で走ってきた。髪はまとめきれずに跳ねていて、無地のパーカーは裏返しだった。",
+          "location": "practice_field"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……間に合いました。残り時間から逆算して、着替えを2ミニッツドリルみたいに組み立てたので。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "ゆうべ、屋根裏のブラウン管で古いアニメのビデオを見てたんです。「あと一話だけ」を、六回くり返して。……気づいたら、テープが巻き戻る音で朝でした。",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "トレーナーがエヴァのパーカーの縫い目を指さす。エヴァは無言で、その場で表に着直した。"
+        }
+      ],
+      "choices": [
+        {
+          "id": "rule",
+          "textJa": "ぎりぎりの逆転は、試合だけにしてくれ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "size": "S",
+              "role": "A"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……言い訳はしません。今夜は一話だけ。目覚ましは三つかけます。",
+              "expression": "FRUSTRATED"
+            },
+            {
+              "speaker": "A",
+              "textJa": "でも、最後のドライブで間に合わせる練習には、なりましたよね。……なってないですか。すみません。",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "show",
+          "textJa": "そんなに面白いなら、見てみたい",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "本当ですか。じゃあ今度のオフ、屋根裏で上映会をしましょう。マヤとカミーユも誘います。小さいブラウン管なので、みんなで床に座って見るんです。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "A",
+              "textJa": "部屋、狭いですよ。六人入ると床がきしみます。……ポップコーンじゃなくて、チェリーパイを出します。",
+              "expression": "NORMAL"
+            }
+          ]
+        }
+      ]
     }
   ]
 }

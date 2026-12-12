@@ -773,6 +773,189 @@
         "place": "the deck of a sightseeing boat on the Seine in Paris at sunset, passing under an old stone bridge",
         "time": "sunset"
       }
+    },
+    {
+      "cast": [
+        {
+          "role": "A",
+          "char": "eva"
+        }
+      ],
+      "id": "eva_date_09",
+      "kind": "DATE",
+      "trigger": "OUTING",
+      "repeatable": true,
+      "fanService": 0,
+      "titleJa": "路地裏の中古の箱",
+      "when": {
+        "locations": [
+          "shopping"
+        ]
+      },
+      "romance": 0,
+      "cooldownDays": 150,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "マレの路地の奥。古着屋の並びの端に、マンガとアニメの中古の店があった。フランネルのシャツの袖をまくったエヴァが、棚の前でぴたりと止まる。",
+          "location": "shopping"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……GM。これ。土曜の朝のロボットアニメの、DVDの箱です。日本で出た、全話そろってるやつ。フランス語の字幕つき。",
+          "expression": "SURPRISED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "テキサスの家にあるのは、母さんがテレビから録ったビデオだけなんです。途中で天気予報が入ってて、最終回は録り損ねてる。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "値札を見て、エヴァは箱を棚に戻しかけた。それから、もう一度手に取った。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……甘いもの巡り、三か月分です。でも、最終回が入ってる。",
+          "expression": "SERIOUS"
+        }
+      ],
+      "choices": [
+        {
+          "id": "buy",
+          "textJa": "最終回を見る価値はある",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "ですよね。……買います。週に一軒のルール、三か月お休みです。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "A",
+              "textJa": "最終回、ずっと見ないでおいたんです。いつか、ちゃんとした形で見たくて。……ちゃんとした形が、今日来ました。",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "dig",
+          "textJa": "ほかの棚も一緒に探そう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "一時間後、エヴァの腕の中には、DVDの箱のほかに、ロボットの古いプラモデルの箱がひとつ増えていた。"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……これは、計算外です。服を見るより、百倍楽しい買い物でした。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "cast": [
+        {
+          "role": "A",
+          "char": "eva"
+        }
+      ],
+      "id": "eva_date_10",
+      "kind": "DATE",
+      "trigger": "OUTING",
+      "repeatable": true,
+      "fanService": 0,
+      "titleJa": "劇場のアニメの祭り",
+      "when": {
+        "locations": [
+          "cinema"
+        ]
+      },
+      "romance": 0,
+      "cooldownDays": 300,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "グラン・ブールヴァールの古い大劇場。この週末だけ、日本のアニメの上映とファンの集まりの会場になっている。ロビーから通りまで、手作りの衣装のファンの列が続いていた。",
+          "location": "festival"
+        },
+        {
+          "speaker": "A",
+          "textJa": "すごい……。パリにこんなにいるんですね。古いロボットアニメの上映、朝からずっと並んでる人もいるって。",
+          "expression": "SURPRISED"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "エヴァはいつものデニムにグレーのパーカー。ただ、トートバッグの持ち手に、色あせたロボットの缶バッジがひとつ光っていた。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "カミーユに、来年は衣装を作って一緒に出ようって誘われてるんです。土曜の朝のアニメの、整備士の女の子のつなぎ。……着るかどうかは、まだ決めてません。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "costume",
+          "textJa": "その衣装、見てみたい",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……見たいって言いましたね。覚えておきますから。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "A",
+              "textJa": "つなぎなら、動きやすいし、ポケットもたくさんある。……そう考えると、悪くないかもしれません。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "line",
+          "textJa": "一緒に上映の列に並ぼう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "二時間の列は、エヴァの解説であっという間に過ぎた。上映が始まると、彼女は主人公の決めぜりふを、声を出さずに口だけで合わせていた。"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……最後のシーン、大きな画面で見たの、初めてでした。テキサスのブラウン管の、二十倍くらいありました。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
     }
   ]
 }
