@@ -1222,7 +1222,7 @@
       "titleJa": "土曜の朝のロボット",
       "when": {},
       "romance": 0,
-      "cooldownDays": 90,
+      "cooldownDays": 240,
       "scenes": [
         {
           "speaker": "NARRATION",
@@ -1318,7 +1318,7 @@
       "titleJa": "決めぜりふのフランス語",
       "when": {},
       "romance": 0,
-      "cooldownDays": 100,
+      "cooldownDays": 240,
       "scenes": [
         {
           "speaker": "NARRATION",
@@ -1432,7 +1432,7 @@
         ]
       },
       "romance": 0,
-      "cooldownDays": 120,
+      "cooldownDays": 240,
       "scenes": [
         {
           "speaker": "NARRATION",
